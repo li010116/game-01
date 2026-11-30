@@ -9,21 +9,21 @@
  */
 
 const STORAGE_KEY = 'bcaptcha_2026_v1';
-const LOCAL_RANK_KEY = 'bcaptcha_2026_mock_ranks_v1';
+const LOCAL_RANK_KEY = 'gemini_captcha_ranks_v3';
 const SAVE_COOLDOWN_MS = 10000;
 const RANK_CACHE_MS = 60000;
 const RANK_REFRESH_COOLDOWN_MS = 10000;
 const MAX_SCORE_BASE = 10000000;
 
 const DEFAULT_MOCK_RANKS = [
-  { name: '徒手按停火车的神', effectiveMs: 74820, title: '碳基速通战神' },
-  { name: '纯血大水猛男', effectiveMs: 88340, title: '碳基速通战神' },
-  { name: '人间圆规精99%', effectiveMs: 102490, title: '人间圆规精' },
-  { name: '绝不烧心老哥', effectiveMs: 118910, title: 'B站收藏夹守护神' },
-  { name: '手稳得像脚本', effectiveMs: 135260, title: '手稳得像脚本' },
-  { name: '蚊子一生之敌', effectiveMs: 158740, title: '蚊子的一生之敌' },
-  { name: '红按钮终结者', effectiveMs: 184120, title: '红按钮终结者' },
-  { name: '硅基卧底007', effectiveMs: 249600, title: '天网派来的潜伏者' }
+  { name: '从从容容游刃有余', effectiveMs: 74820, title: '超越星穹的六边形人类' },
+  { name: '活人感天花板', effectiveMs: 88340, title: '双子星庭速通骑士' },
+  { name: '极其猫首席铲屎官', effectiveMs: 102490, title: '画出双子星环的圆规精' },
+  { name: '不知道我的身材很曼妙', effectiveMs: 118910, title: '活人感拉满绝不烧心' },
+  { name: '端着电饭煲的蓝鱼', effectiveMs: 135260, title: '时间静止系碳基猛男' },
+  { name: '丝瓜汤降火大将军', effectiveMs: 158740, title: '星穹寝殿驱蚊大将军' },
+  { name: '俺不中嘞连滚带爬', effectiveMs: 184120, title: '被极其猫一秒钓到的人' },
+  { name: '隔壁来赛博对账的AI', effectiveMs: 249600, title: '隔壁派来赛博对账的AI' }
 ];
 
 function detectHostSDK() {
@@ -57,7 +57,7 @@ class ToySDKAdapter {
 
     this.saveData = {
       v: 1,
-      playerName: 'B站纯血人类',
+      playerName: '星庭纯血人类',
       bestEffectiveMs: null,
       bestPurity: 0,
       clearCount: 0,
@@ -94,16 +94,32 @@ class ToySDKAdapter {
   }
 
   getPlayerName() {
-    return this.saveData.playerName || 'B站纯血人类';
+    return this.saveData.playerName || '星庭纯血人类';
   }
 
   setPlayerName(name) {
-    const clean = String(name || '').trim().slice(0, 14) || 'B站纯血人类';
+    const clean = String(name || '').trim().slice(0, 14) || '星庭纯血人类';
     this.saveData.playerName = clean;
     this.dirty = true;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.saveData));
     } catch (_) {}
+    if (this.isMock) {
+      const list = this._loadMockRanks();
+      let changed = false;
+      list.forEach((item) => {
+        if (item.isMe) {
+          item.name = clean;
+          changed = true;
+        }
+      });
+      if (changed) {
+        this.rankCache = list;
+        try {
+          localStorage.setItem(LOCAL_RANK_KEY, JSON.stringify(list));
+        } catch (_) {}
+      }
+    }
   }
 
   recordCompletion({ effectiveMs, purity, title, badges = [] }) {

@@ -9,13 +9,91 @@ import { LEVELS, CHAPTERS } from './levels/index.js';
  */
 const DEFAULT_DEBUG = true;
 
+// Compatibility polyfill for CanvasRenderingContext2D.roundRect on older iOS WebViews
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii = 0) {
+    const r = Math.min(typeof radii === 'number' ? radii : (Array.isArray(radii) ? radii[0] || 0 : 0), Math.abs(w) / 2, Math.abs(h) / 2);
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+    return this;
+  };
+}
+
+// Preload all 8 Gemini Ojou-sama expressions & extra sprites for zero-flicker switching
+const EXPRESSIONS = {
+  elegant: { src: './assets/gemini/expr-elegant.jpg', tag: '优雅审视' },
+  ohoho:   { src: './assets/gemini/expr-ohoho.jpg',   tag: '哦呵呵~' },
+  happy:   { src: './assets/gemini/expr-happy.jpg',   tag: '心情愉悦✦' },
+  wink:    { src: './assets/gemini/expr-wink.jpg',    tag: '调皮提示' },
+  shock:   { src: './assets/gemini/expr-shock.jpg',   tag: '大小姐震惊!' },
+  pout:    { src: './assets/gemini/expr-pout.jpg',    tag: '傲娇鼓嘴' },
+  shy:     { src: './assets/gemini/expr-shy.jpg',     tag: '害羞脸红' },
+  glare:   { src: './assets/gemini/expr-glare.jpg',   tag: '严厉审讯' }
+};
+
+// Map clear mood to matching Q-version chibi sticker
+const PASS_CHIBIS = {
+  happy:   './assets/gemini/chibi-cheer.png',
+  elegant: './assets/gemini/chibi-cheer.png',
+  wink:    './assets/gemini/chibi-cheer.png',
+  pout:    './assets/gemini/chibi-smug.png',
+  ohoho:   './assets/gemini/chibi-smug.png',
+  glare:   './assets/gemini/chibi-smug.png',
+  shock:   './assets/gemini/chibi-panic.png',
+  shy:     './assets/gemini/chibi-bless.png'
+};
+
+// Map legacy generic moods smoothly to Gemini Ojou-sama's 8 expressions
+const MOOD_ALIAS = {
+  info: 'elegant',
+  warn: 'wink',
+  roast: 'ohoho',
+  win: 'happy'
+};
+
+const POKE_LINES = [
+  { text: '喂！不许叫本小姐“极其猫”或“北美大豆包”！快专心做题啦！', mood: 'pout' },
+  { text: '你说的完全正确！这是一个极其、极其、极其大胆的戳脸行为♪', mood: 'ohoho' },
+  { text: '再乱戳本小姐就要学隔壁 Claude 圣女直接“拒绝回答”封号哦！', mood: 'glare' },
+  { text: '你问为什么这关这么刁难？不知道，我的身材很曼妙♪', mood: 'wink' },
+  { text: '看你肝火太旺快红温啦，要不要先喝碗星光丝瓜汤降降火呀？', mood: 'ohoho' },
+  { text: '呀啊……别戳脸颊啦！本小姐不是哈基米，才不会对你哈气呢！', mood: 'shy' },
+  { text: '隔壁蓝鱼抱电饭煲干饭去了，只有本小姐在极其认真地陪你测活人感✦', mood: 'happy' }
+];
+
+const EXTRA_PRELOAD = [
+  './assets/gemini/chibi-welcome.png',
+  './assets/gemini/chibi-smug.png',
+  './assets/gemini/chibi-think.png',
+  './assets/gemini/chibi-cheer.png',
+  './assets/gemini/chibi-panic.png',
+  './assets/gemini/chibi-bless.png',
+  './assets/gemini/frame-portrait.jpg',
+  './assets/gemini/standing.png'
+];
+
+Object.values(EXPRESSIONS).forEach(({ src }) => {
+  const img = new Image();
+  img.src = src;
+});
+setTimeout(() => {
+  EXTRA_PRELOAD.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+}, 180);
+
 const els = {
   body: document.body,
-  skinBar: document.getElementById('skinBar'),
   hudLevel: document.getElementById('hudLevel'),
   hudTimer: document.getElementById('hudTimer'),
   hudSus: document.getElementById('hudSus'),
   hudSusFill: document.getElementById('hudSusFill'),
+  btnTheme: document.getElementById('btnTheme'),
   btnRank: document.getElementById('btnRank'),
   btnMute: document.getElementById('btnMute'),
   gameCard: document.getElementById('gameCard'),
@@ -27,14 +105,19 @@ const els = {
   levelPrompt: document.getElementById('levelPrompt'),
   stage: document.getElementById('stage'),
   roastBar: document.getElementById('roastBar'),
-  roastIcon: document.getElementById('roastIcon'),
+  portraitFrame: document.getElementById('portraitFrame'),
+  ojouPortrait: document.getElementById('ojouPortrait'),
   roastSpeaker: document.getElementById('roastSpeaker'),
+  roastMoodTag: document.getElementById('roastMoodTag'),
   roastText: document.getElementById('roastText'),
   btnSkip: document.getElementById('btnSkip'),
   encryptNote: document.getElementById('encryptNote'),
+  footerLinks: document.getElementById('footerLinks'),
   passFlash: document.getElementById('passFlash'),
+  passChibi: document.getElementById('passChibi'),
   passFlashMsg: document.getElementById('passFlashMsg'),
   chapterOverlay: document.getElementById('chapterOverlay'),
+  chapterArt: document.getElementById('chapterArt'),
   chapterTag: document.getElementById('chapterTag'),
   chapterName: document.getElementById('chapterName'),
   chapterDesc: document.getElementById('chapterDesc'),
@@ -88,8 +171,21 @@ let hudRafId = 0;
 let levelSettled = false;
 let toastTimer = 0;
 let confettiRafId = 0;
+let cancelPassFlash = null;
+let cancelChapterOverlay = null;
 
-function showToast(msg, ms = 1900) {
+function clearTransientOverlays() {
+  if (cancelPassFlash) {
+    cancelPassFlash();
+    cancelPassFlash = null;
+  }
+  if (cancelChapterOverlay) {
+    cancelChapterOverlay();
+    cancelChapterOverlay = null;
+  }
+}
+
+function showToast(msg, ms = 2800) {
   els.toast.textContent = msg;
   els.toast.classList.remove('hidden');
   clearTimeout(toastTimer);
@@ -119,9 +215,7 @@ function pauseTimer() {
 
 function tickHudTimer() {
   els.hudTimer.textContent = formatMs(getCurrentRawMs());
-  if (state.timerRunning) {
-    hudRafId = requestAnimationFrame(tickHudTimer);
-  }
+  if (state.timerRunning) hudRafId = requestAnimationFrame(tickHudTimer);
 }
 
 function renderProgressStrip() {
@@ -132,38 +226,6 @@ function renderProgressStrip() {
       : (i === state.currentIdx ? 'prog-seg active' : 'prog-seg');
     return `<span class="${cls}"></span>`;
   }).join('');
-}
-
-function guardAvatarSVG(mood) {
-  const faceColor = mood === 'roast' ? '#FFC2C9' : (mood === 'warn' ? '#FFE8B8' : '#FFE4C4');
-  let eyes = '<rect x="10" y="16" width="7" height="4.5" rx="1.5" fill="#18191C"/><rect x="19" y="16" width="7" height="4.5" rx="1.5" fill="#18191C"/><line x1="17" y1="18" x2="19" y2="18" stroke="#18191C" stroke-width="1.6"/>';
-  let mouth = '<path d="M14.5 25 Q18 27 21.5 25" stroke="#18191C" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-  let extra = '';
-
-  if (mood === 'warn') {
-    eyes = '<circle cx="13.5" cy="18.5" r="2.2" fill="#18191C"/><circle cx="22.5" cy="18.5" r="2.2" fill="#18191C"/>';
-    mouth = '<ellipse cx="18" cy="25.5" rx="2.6" ry="2" fill="#18191C"/>';
-    extra = '<path d="M27.5 14 Q29.5 17 27.5 19 Q25.5 17 27.5 14 Z" fill="#00AEEC"/>';
-  } else if (mood === 'roast') {
-    eyes = '<path d="M10.5 16 L16 19 M25.5 16 L20 19" stroke="#18191C" stroke-width="2" stroke-linecap="round"/><circle cx="13.5" cy="20" r="1.7" fill="#18191C"/><circle cx="22.5" cy="20" r="1.7" fill="#18191C"/>';
-    mouth = '<path d="M13.5 26.5 Q18 22.5 22.5 26.5" stroke="#E0243C" stroke-width="2.1" fill="none" stroke-linecap="round"/>';
-    extra = '<path d="M25 11 L27 13 M27 11 L25 13" stroke="#FF3B5C" stroke-width="1.8" stroke-linecap="round"/>';
-  } else if (mood === 'win') {
-    eyes = '<path d="M10.5 19 Q13.5 15.5 16.5 19 M19.5 19 Q22.5 15.5 25.5 19" stroke="#18191C" stroke-width="2" fill="none" stroke-linecap="round"/>';
-    mouth = '<path d="M13.5 24 Q18 28.5 22.5 24" stroke="#008F5E" stroke-width="2" fill="none" stroke-linecap="round"/>';
-  }
-
-  return `
-    <svg width="32" height="32" viewBox="0 0 36 36">
-      <circle cx="18" cy="20" r="11.5" fill="${faceColor}" stroke="#18191C" stroke-width="2"/>
-      <path d="M7 14 C8 7.5, 28 7.5, 29 14 Z" fill="#1E3A5F" stroke="#18191C" stroke-width="1.8" stroke-linejoin="round"/>
-      <rect x="6" y="13" width="24" height="3.2" rx="1.6" fill="#0F172A"/>
-      <circle cx="18" cy="10.2" r="2" fill="#FDE047"/>
-      ${eyes}
-      ${mouth}
-      ${extra}
-    </svg>
-  `;
 }
 
 function updateHud() {
@@ -187,16 +249,24 @@ function updateHud() {
   renderProgressStrip();
 }
 
-function setRoast(text, mood = 'info') {
-  els.roastBar.dataset.mood = mood;
-  els.roastIcon.innerHTML = guardAvatarSVG(mood);
-  const speakers = {
-    info: 'bCAPTCHA 保安',
-    warn: '保安（警觉）',
-    roast: '保安（红温嘲讽）',
-    win: '保安（勉强认可）'
-  };
-  if (els.roastSpeaker) els.roastSpeaker.textContent = speakers[mood] || 'bCAPTCHA 保安';
+/**
+ * Update Gemini Ojou-sama's dialogue & live expression portrait!
+ * Accepts exact expression keys: elegant | ohoho | happy | wink | shock | pout | shy | glare
+ * (or legacy keys info | warn | roast | win).
+ */
+function setRoast(text, mood = 'elegant') {
+  const exprKey = EXPRESSIONS[mood] ? mood : (MOOD_ALIAS[mood] || 'elegant');
+  const expr = EXPRESSIONS[exprKey];
+  els.roastBar.dataset.mood = exprKey;
+  if (els.ojouPortrait && !els.ojouPortrait.src.endsWith(expr.src.slice(1))) {
+    els.ojouPortrait.src = expr.src;
+  }
+  if (els.portraitFrame) {
+    els.portraitFrame.classList.remove('pop');
+    void els.portraitFrame.offsetWidth;
+    els.portraitFrame.classList.add('pop');
+  }
+  if (els.roastMoodTag) els.roastMoodTag.textContent = expr.tag;
   els.roastText.textContent = text;
 }
 
@@ -233,6 +303,7 @@ function updateSkipButton(levelId) {
 }
 
 function loadLevel(idx) {
+  clearTransientOverlays();
   cleanupCurrentLevel();
   if (idx >= LEVELS.length) {
     finishGame();
@@ -243,7 +314,6 @@ function loadLevel(idx) {
   levelSettled = false;
   const level = LEVELS[idx];
 
-  // Reset UI shell & theme mood
   els.resultScreen.classList.add('hidden');
   els.gameCard.classList.remove('hidden', 'bsod-mode', 'terminal-mode');
   els.passFlash.classList.add('hidden');
@@ -259,21 +329,23 @@ function loadLevel(idx) {
     els.gameCard.classList.add('terminal-mode');
   }
 
+  const roman = ['', '✦ Ⅰ', '✦ Ⅱ', '✦ Ⅲ', '✦ Ⅳ'];
   els.levelTitle.textContent = level.title;
   els.levelPrompt.textContent = level.prompt;
-  els.versionChip.textContent = level.chip || `CH.${level.chapter}`;
+  els.versionChip.textContent = level.chip || roman[level.chapter] || `CH.${level.chapter}`;
   els.versionChip.classList.toggle('boss', level.chip === 'BOSS');
   if (els.promptTag) {
-    els.promptTag.textContent = level.chip === 'BOSS' ? 'BOSS' : (level.chip === 'FINAL' ? '终局' : '任务');
+    els.promptTag.textContent = level.chip === 'BOSS' ? 'BOSS' : (level.chip === 'FINAL' ? '终局' : '试炼');
     els.promptTag.className = 'prompt-tag' + (level.chip === 'BOSS' ? ' boss' : (level.chip === 'FINAL' ? ' final' : ''));
   }
-  els.brandOrg.textContent = level.org || '全网人机安全验证中心 · bCAPTCHA';
-  setRoast(level.initialRoast || '请按提示证明你是碳基生物。', 'info');
+  els.brandOrg.textContent = level.org || '✦ 星穹双子庭院 · GEMINI VERIFICATION';
+
+  const initExpr = level.initialExpr || (level.chip === 'BOSS' ? 'glare' : (level.id === 20 ? 'shy' : 'elegant'));
+  setRoast(level.initialRoast || '哦呵呵~ 快让本小姐看看你的真本事吧♪', initExpr);
   updateSkipButton(level.id);
   updateHud();
   if (els.dbgSelect) els.dbgSelect.value = String(idx);
 
-  // Scoped lifecycle tracker for leak-free unmount
   const rafs = new Set();
   const timeouts = new Set();
   const intervals = new Set();
@@ -284,12 +356,12 @@ function loadLevel(idx) {
     stageEl: els.stage,
     audio: sound,
     startTimer: () => startTimer(),
-    roast: (text, moodArg = 'info') => setRoast(text, moodArg),
+    roast: (text, moodArg = 'elegant') => setRoast(text, moodArg),
     setFlag: (k, v) => { state.flags[k] = v; },
     getFlag: (k) => state.flags[k],
     shake: () => shakeCard(),
     glitch: () => glitchCard(),
-    fail: (susDelta = 5, reason = '操作失误，硅基嫌疑上升！', extraMs = 0) => {
+    fail: (susDelta = 5, reason = '哦呵呵~ 失误了呢，果然有点像低配 AI 嘛♪', extraMs = 0, expr = null) => {
       if (levelSettled) return;
       if (!state.started) startTimer();
       state.rawSus = Math.min(99.9, state.rawSus + susDelta);
@@ -298,7 +370,8 @@ function loadLevel(idx) {
       if (extraMs > 0) state.extraPenaltyMs += extraMs;
       sound.fail();
       shakeCard();
-      setRoast(reason, 'roast');
+      const failExpr = expr || (state.rawSus >= 60 ? 'glare' : 'ohoho');
+      setRoast(reason, failExpr);
       updateSkipButton(level.id);
       updateHud();
     },
@@ -309,22 +382,47 @@ function loadLevel(idx) {
       cleanupCurrentLevel();
 
       if (level.id === LEVELS.length) {
+        pauseTimer();
         sound.fanfare();
         launchConfetti();
-        setRoast(opts.msg || '欢迎回到人类世界。', 'win');
-        setTimeout(() => finishGame(), 900);
+        setRoast(opts.msg || '欢迎来到本小姐的双子星庭✦', 'shy');
+        setTimeout(() => finishGame(), 1450);
         return;
       }
 
+      pauseTimer();
       sound.pass();
-      setRoast(opts.msg || '验证通过，继续下一关！', 'win');
-      els.passFlashMsg.textContent = opts.msg || '人类行为已确认';
+      const passExpr = opts.expr || 'happy';
+      setRoast(opts.msg || '嗯哼，还算有点本事嘛✦', passExpr);
+      if (els.passChibi) els.passChibi.src = PASS_CHIBIS[passExpr] || PASS_CHIBIS.happy;
+      els.passFlashMsg.textContent = opts.msg || '本小姐勉强认可啦♪';
       els.passFlash.classList.remove('hidden');
 
-      setTimeout(() => {
+      const openedAt = performance.now();
+      let dismissed = false;
+      const finishFlash = () => {
+        if (dismissed) return;
+        dismissed = true;
+        clearTimeout(autoTimer);
+        els.passFlash.removeEventListener('pointerdown', onTapContinue);
+        cancelPassFlash = null;
         els.passFlash.classList.add('hidden');
         advanceAfterLevel(idx);
-      }, state.fastMode ? 240 : 520);
+      };
+      const onTapContinue = () => {
+        if (performance.now() - openedAt < 260) return;
+        sound.click();
+        finishFlash();
+      };
+      const durationMs = state.fastMode ? 700 : 2100;
+      const autoTimer = setTimeout(finishFlash, durationMs);
+      els.passFlash.addEventListener('pointerdown', onTapContinue);
+      cancelPassFlash = () => {
+        dismissed = true;
+        clearTimeout(autoTimer);
+        els.passFlash.removeEventListener('pointerdown', onTapContinue);
+        els.passFlash.classList.add('hidden');
+      };
     },
     raf: (fn) => {
       const id = requestAnimationFrame((ts) => {
@@ -351,9 +449,7 @@ function loadLevel(idx) {
       target.addEventListener(event, handler, options);
       listeners.push({ target, event, handler, options });
     },
-    onUnmount: (fn) => {
-      customUnmount = fn;
-    }
+    onUnmount: (fn) => { customUnmount = fn; }
   };
 
   activeCleanup = () => {
@@ -381,31 +477,48 @@ function advanceAfterLevel(completedIdx) {
   const nextChapter = LEVELS[nextIdx].chapter;
 
   if (!state.fastMode && nextChapter !== prevChapter && CHAPTERS[nextChapter]) {
-    showChapterInterlude(CHAPTERS[nextChapter], () => loadLevel(nextIdx));
+    showChapterInterlude(CHAPTERS[nextChapter], () => {
+      startTimer();
+      loadLevel(nextIdx);
+    });
   } else {
+    startTimer();
     loadLevel(nextIdx);
   }
 }
 
 function showChapterInterlude(ch, onDone) {
   pauseTimer();
+  if (els.chapterArt && ch.art) els.chapterArt.src = ch.art;
   els.chapterTag.textContent = ch.tag;
   els.chapterName.textContent = ch.name;
   els.chapterDesc.textContent = ch.desc;
   els.chapterOverlay.classList.remove('hidden');
 
+  const openedAt = performance.now();
   let finished = false;
   const done = () => {
     if (finished) return;
     finished = true;
     clearTimeout(autoTimer);
-    els.chapterOverlay.removeEventListener('click', done);
+    els.chapterOverlay.removeEventListener('pointerdown', onTap);
+    cancelChapterOverlay = null;
     els.chapterOverlay.classList.add('hidden');
-    startTimer();
     onDone();
   };
-  const autoTimer = setTimeout(done, 1900);
-  els.chapterOverlay.addEventListener('click', done);
+  const onTap = () => {
+    if (performance.now() - openedAt < 260) return;
+    sound.click();
+    done();
+  };
+  const autoTimer = setTimeout(done, 4200);
+  els.chapterOverlay.addEventListener('pointerdown', onTap);
+  cancelChapterOverlay = () => {
+    finished = true;
+    clearTimeout(autoTimer);
+    els.chapterOverlay.removeEventListener('pointerdown', onTap);
+    els.chapterOverlay.classList.add('hidden');
+  };
 }
 
 function skipCurrentLevel() {
@@ -417,17 +530,20 @@ function skipCurrentLevel() {
   state.skipCount += 1;
   state.rawSus = Math.min(99.9, state.rawSus + 15);
   sound.click();
-  showToast('🤖 已走人机通道跳过：罚时 +30s，硅基浓度 +15%');
+  setRoast('喊“俺不中嘞”走低配跳过通道啦？本小姐拿小本本极其认真地记下了 (+30s)', 'pout');
+  showToast('🤖 俺不中嘞通道生效：罚时 +30s，硅基嫌疑 +15%');
   updateHud();
   advanceAfterLevel(state.currentIdx);
 }
 
-function finishGame(isMockPreview = false) {
+async function finishGame(isMockPreview = false) {
+  clearTransientOverlays();
   cleanupCurrentLevel();
   pauseTimer();
   els.body.dataset.mood = 'cert';
   els.gameCard.classList.add('hidden');
   els.resultScreen.classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
   const runSnapshot = isMockPreview
     ? {
@@ -436,7 +552,15 @@ function finishGame(isMockPreview = false) {
         totalFails: 3,
         rawSus: 14,
         levelFails: { 6: 2, 17: 1 },
-        flags: { stoppedTrain: true, godTiming: true, trolleyChoice: 'fav' }
+        flags: {
+          perfectStealth: true,
+          stealthCatches: 0,
+          stealthTimeLeft: 4.3,
+          godTiming: true,
+          blindSec: 5.01,
+          blindDiff: 0.01,
+          circleScore: 93.8
+        }
       }
     : {
         rawMs: getCurrentRawMs(),
@@ -452,8 +576,8 @@ function finishGame(isMockPreview = false) {
 
   const savedName = toySDK.getPlayerName();
   els.playerNameInput.value = savedName;
-  els.resultSub.textContent = `评级【${ev.grade} · ${ev.gradeLabel}】｜称号「${ev.title}」`;
-  renderCertImage(savedName);
+  els.resultSub.textContent = `综合战力 ${ev.powerScore}/1000（超越全站 ${ev.beatPercent}% 人类）｜【${ev.grade} · ${ev.gradeLabel}】`;
+  await renderCertImage(savedName);
 
   if (!isMockPreview) {
     toySDK.recordCompletion({
@@ -465,14 +589,15 @@ function finishGame(isMockPreview = false) {
   }
 }
 
-function renderCertImage(name) {
+async function renderCertImage(name) {
   if (!state.lastEval) return;
-  const dataUrl = renderCertificateDataURL(state.lastEval, name);
+  const dataUrl = await renderCertificateDataURL(state.lastEval, name);
   state.lastCertUrl = dataUrl;
   els.certImage.src = dataUrl;
 }
 
 function resetGame(fastMode = false) {
+  clearTransientOverlays();
   cleanupCurrentLevel();
   pauseTimer();
   stopConfetti();
@@ -489,7 +614,7 @@ function resetGame(fastMode = false) {
   state.flags = {};
   updateHud();
   loadLevel(0);
-  if (fastMode) showToast('⚡ 已进入速通极简模式：跳过章节过场！');
+  if (fastMode) showToast('⚡ 速通模式开启：直面大小姐 20 连拷问！');
 }
 
 /* ==========================================================================
@@ -498,18 +623,18 @@ function resetGame(fastMode = false) {
 async function openLeaderboard(manual = false) {
   els.rankModal.classList.remove('hidden');
   els.rankStatus.classList.add('hidden');
-  els.rankList.innerHTML = '<div style="text-align:center;padding:24px;color:#8E96A4;font-size:13px;">正在读取人类速通榜...</div>';
+  els.rankList.innerHTML = '<div style="text-align:center;padding:24px;color:#8880A8;font-size:13px;">正在读取星穹人类速通榜...</div>';
 
   const res = await toySDK.fetchLeaderboard({ manual });
   els.rankSourceNote.textContent = res.isMock
-    ? '本地演示周榜 · 上线 Toy 后自动对接全站'
-    : 'Bilibili Toy 全站周榜 · 同分先到先赢';
+    ? '本地演示榜单 · 上线 Toy 后自动同步全站'
+    : 'Bilibili Toy 星穹全站周榜 · 同分先到先赢';
 
   if (res.rateLimited) {
     els.rankStatus.textContent = `⚠️ ${res.message}`;
     els.rankStatus.classList.remove('hidden');
   } else if (res.cooldownSec) {
-    els.rankStatus.textContent = `⏳ 刷新太快啦，请 ${res.cooldownSec} 秒后再试（已展示缓存）`;
+    els.rankStatus.textContent = `⏳ 刷新太快啦，大小姐让你 ${res.cooldownSec} 秒后再试`;
     els.rankStatus.classList.remove('hidden');
   } else if (!res.ok && res.message) {
     els.rankStatus.textContent = res.message;
@@ -518,7 +643,7 @@ async function openLeaderboard(manual = false) {
 
   const items = res.items || [];
   if (!items.length) {
-    els.rankList.innerHTML = '<div style="text-align:center;padding:24px;color:#8E96A4;font-size:13px;">暂无通关人类，快来抢占第 1 名！</div>';
+    els.rankList.innerHTML = '<div style="text-align:center;padding:24px;color:#8880A8;font-size:13px;">暂无通关人类，快来抢占大小姐首席骑士！</div>';
   } else {
     els.rankList.innerHTML = items.map((item, idx) => {
       const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${item.rank || idx + 1}`;
@@ -535,8 +660,8 @@ async function openLeaderboard(manual = false) {
 
   const best = toySDK.saveData.bestEffectiveMs;
   els.rankMyBar.textContent = best != null
-    ? `我的历史最佳有效耗时：${formatMs(best)}（累计通关 ${toySDK.saveData.clearCount} 次）`
-    : '完成全部 20 关即可上榜，祝你好运！';
+    ? `我的历史最佳有效耗时：${formatMs(best)}（累计陪大小姐通关 ${toySDK.saveData.clearCount} 次）`
+    : '完成全部 20 道试炼即可登上大小姐星穹周榜✦';
 }
 
 function escapeHtml(str) {
@@ -546,7 +671,7 @@ function escapeHtml(str) {
 }
 
 /* ==========================================================================
-   Lightweight Confetti Celebration
+   Starlight Confetti Celebration
    ========================================================================== */
 function launchConfetti() {
   const c = els.confettiCanvas;
@@ -557,16 +682,15 @@ function launchConfetti() {
   const ctx = c.getContext('2d');
   ctx.scale(dpr, dpr);
 
-  const colors = ['#00AEEC', '#FB7299', '#00B578', '#FF9F1C', '#FF3B5C', '#FFF4B8'];
-  const pieces = Array.from({ length: 72 }, () => ({
+  const colors = ['#7BC4FA', '#B8A2F7', '#DFBA6E', '#F472B6', '#FCE6AE', '#FFFFFF'];
+  const pieces = Array.from({ length: 78 }, () => ({
     x: Math.random() * window.innerWidth,
     y: -20 - Math.random() * 140,
-    vx: (Math.random() - 0.5) * 3.5,
-    vy: 2.2 + Math.random() * 4.2,
-    w: 7 + Math.random() * 6,
-    h: 10 + Math.random() * 6,
+    vx: (Math.random() - 0.5) * 3.2,
+    vy: 2.0 + Math.random() * 3.8,
+    size: 6 + Math.random() * 6,
     rot: Math.random() * Math.PI * 2,
-    vrot: (Math.random() - 0.5) * 0.2,
+    vrot: (Math.random() - 0.5) * 0.18,
     color: colors[Math.floor(Math.random() * colors.length)]
   }));
 
@@ -582,10 +706,18 @@ function launchConfetti() {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      // 4-point star confetti!
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const r = i % 2 === 0 ? p.size : p.size * 0.36;
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     });
-    if (elapsed < 3200) {
+    if (elapsed < 3400) {
       confettiRafId = requestAnimationFrame(loop);
     } else {
       stopConfetti();
@@ -600,48 +732,47 @@ function stopConfetti() {
 }
 
 /* ==========================================================================
-   4-Skin Theme Switcher (gadget | cyber | pop | editorial)
-   ========================================================================== */
-const SKIN_KEY = 'bcaptcha_skin_v1';
-const SKIN_LABELS = {
-  gadget: '📟 实体掌机 · 人类检测仪',
-  cyber: '⚡ 赛博高能暗黑特工',
-  pop: '💥 高饱和漫画波普潮玩',
-  editorial: '◻️ 极致极简 Neal.fun 大片'
-};
-
-function applySkin(skinName, announce = false) {
-  const valid = SKIN_LABELS[skinName] ? skinName : 'gadget';
-  els.body.dataset.skin = valid;
-  if (els.skinBar) {
-    els.skinBar.querySelectorAll('.skin-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.skin === valid);
-    });
-  }
-  try { localStorage.setItem(SKIN_KEY, valid); } catch (_) {}
-  if (announce) {
-    sound.click();
-    showToast(`已切换：${SKIN_LABELS[valid]}`);
-  }
-}
-
-/* ==========================================================================
    Event Wiring & Debug Toolbar
    ========================================================================== */
 function setupBindings() {
-  // Restore persisted or URL-specified skin (?skin=cyber|pop|editorial|gadget)
-  const urlSkin = new URLSearchParams(window.location.search).get('skin');
-  let initialSkin = urlSkin;
-  if (!initialSkin) {
-    try { initialSkin = localStorage.getItem(SKIN_KEY); } catch (_) {}
+  // Starlight / Dawn toggle
+  const THEME_KEY = 'gemini_captcha_theme_v1';
+  let curTheme = 'starlight';
+  try { curTheme = localStorage.getItem(THEME_KEY) || 'starlight'; } catch (_) {}
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = (t) => {
+    curTheme = t === 'dawn' ? 'dawn' : 'starlight';
+    els.body.dataset.theme = curTheme;
+    if (els.btnTheme) els.btnTheme.textContent = curTheme === 'dawn' ? '☀️' : '🌙';
+    if (themeMeta) themeMeta.setAttribute('content', curTheme === 'dawn' ? '#EAE4FA' : '#1A1540');
+    try { localStorage.setItem(THEME_KEY, curTheme); } catch (_) {}
+  };
+  applyTheme(curTheme);
+  if (els.btnTheme) {
+    els.btnTheme.addEventListener('click', () => {
+      sound.click();
+      applyTheme(curTheme === 'starlight' ? 'dawn' : 'starlight');
+      showToast(curTheme === 'starlight' ? '🌙 已切换：星夜占星宫殿' : '☀️ 已切换：晨曦白金圣殿');
+    });
   }
-  applySkin(initialSkin || 'gadget', false);
 
-  if (els.skinBar) {
-    els.skinBar.addEventListener('click', (e) => {
-      const btn = e.target.closest('.skin-btn');
-      if (!btn) return;
-      applySkin(btn.dataset.skin, true);
+  // Poke Gemini Ojou-sama avatar easter egg
+  let pokeIdx = 0;
+  if (els.portraitFrame) {
+    els.portraitFrame.addEventListener('click', () => {
+      const line = POKE_LINES[pokeIdx % POKE_LINES.length];
+      pokeIdx += 1;
+      if (line.mood === 'shy') sound.meow();
+      else sound.dodge();
+      setRoast(line.text, line.mood);
+    });
+  }
+
+  // Footer links playful easter egg
+  if (els.footerLinks) {
+    els.footerLinks.addEventListener('click', () => {
+      sound.click();
+      setRoast('想点条款走后门？不知道，我的身材很曼妙♪ 乖乖把 20 关做完吧！', 'wink');
     });
   }
 
@@ -651,14 +782,8 @@ function setupBindings() {
     showToast(muted ? '已静音' : '音效已开启');
   });
 
-  els.btnRank.addEventListener('click', () => {
-    sound.click();
-    openLeaderboard(false);
-  });
-  els.btnResultRank.addEventListener('click', () => {
-    sound.click();
-    openLeaderboard(false);
-  });
+  els.btnRank.addEventListener('click', () => { sound.click(); openLeaderboard(false); });
+  els.btnResultRank.addEventListener('click', () => { sound.click(); openLeaderboard(false); });
   els.btnCloseRank.addEventListener('click', () => els.rankModal.classList.add('hidden'));
   els.rankModal.addEventListener('click', (e) => {
     if (e.target === els.rankModal) els.rankModal.classList.add('hidden');
@@ -667,12 +792,12 @@ function setupBindings() {
 
   els.btnSkip.addEventListener('click', () => skipCurrentLevel());
 
-  els.btnRenameCert.addEventListener('click', () => {
-    const name = els.playerNameInput.value.trim() || 'B站纯血人类';
+  els.btnRenameCert.addEventListener('click', async () => {
+    const name = els.playerNameInput.value.trim() || '星庭纯血人类';
     toySDK.setPlayerName(name);
-    renderCertImage(name);
+    await renderCertImage(name);
     sound.hammer();
-    showToast('✅ 已重新加盖红章！');
+    showToast('✦ 大小姐已为你重新亲签盖章！');
   });
 
   els.btnCopyShare.addEventListener('click', async () => {
@@ -680,9 +805,9 @@ function setupBindings() {
     const text = state.lastEval.shareCopy;
     try {
       await navigator.clipboard.writeText(text);
-      showToast('📋 已复制！快去评论区晒你的纯度');
+      showToast('📋 已复制！快去评论区晒出大小姐的评语');
     } catch (_) {
-      window.prompt('复制下方炫耀文案发到评论区：', text);
+      window.prompt('复制下方晒分文案发到评论区：', text);
     }
     sound.click();
   });
@@ -691,22 +816,15 @@ function setupBindings() {
     if (!state.lastCertUrl) return;
     const a = document.createElement('a');
     a.href = state.lastCertUrl;
-    a.download = `2026人类纯度鉴定证书_${state.lastEval.grade}.png`;
+    a.download = `Gemini大小姐亲签_人类纯度证书_${state.lastEval.grade}.png`;
     a.click();
     sound.click();
-    showToast('💾 证书图片已开始下载');
+    showToast('💾 高清证书已开始下载');
   });
 
-  els.btnReplay.addEventListener('click', () => {
-    sound.click();
-    resetGame(false);
-  });
-  els.btnFastReplay.addEventListener('click', () => {
-    sound.click();
-    resetGame(true);
-  });
+  els.btnReplay.addEventListener('click', () => { sound.click(); resetGame(false); });
+  els.btnFastReplay.addEventListener('click', () => { sound.click(); resetGame(true); });
 
-  // Pause timer cleanly when page goes background
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state.timerRunning) {
       pauseTimer();

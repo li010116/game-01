@@ -1,46 +1,47 @@
 /**
- * Chapter 4 (Lv.16 - Lv.20): 碳基终极审判 & 温情大反转
+ * Chapter 4 (Lv.16 - Lv.20): 碳基终极审判 & Gemini 大小姐的真心话
  */
 
 export const CHAPTER4_LEVELS = [
   /* ========================================================================
-     Lv.16 手拽最后 1%（二段地狱拔河：扔走压条怪 + 砸碎铁锁 → 躲过热限时拔河）
+     Lv.16 手拽最后 1%（Q版害羞大小姐坐压进度条 + 敲锁 → 限时躲过热拔河）
      ======================================================================== */
   {
     id: 16,
     chapter: 4,
     title: '最终加载：卡死 99%',
-    prompt: '进度条被锁死在 99%！先清除障碍，再在限时内把它硬拽爆 100%！',
-    initialRoast: '光靠蛮力拽不动哦——看看进度条上压着和锁着啥东西？',
+    prompt: 'Q版大小姐死死坐在 99% 上不给过！先请走她并砸锁，再限时拔河爆 100%！',
+    initialExpr: 'pout',
+    initialRoast: '哼！本小姐就坐在这儿不让进度条动，有本事把我抱走再砸开星光锁呀！',
     mount(ctx) {
       const stage = ctx.stageEl;
       stage.innerHTML = `
-        <div style="width:100%;padding:6px 4px;display:flex;flex-direction:column;gap:14px;align-items:center;">
+        <div style="width:100%;padding:4px;display:flex;flex-direction:column;gap:12px;align-items:center;">
           <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
-            <span id="lv16PhaseTag" style="font-size:12px;font-weight:900;color:#FF9F1C;">阶段 1/2：清理卡死障碍</span>
-            <span id="lv16Timer" class="tabular hidden" style="font-size:13px;font-weight:900;color:#FF3B5C;">⏱ 10.0s</span>
+            <span id="lv16PhaseTag" style="font-size:12px;font-weight:900;color:#B88732;">阶段 1/2：清理卡死障碍</span>
+            <span id="lv16Timer" class="tabular hidden" style="font-size:13px;font-weight:900;color:#E11D48;">⏱ 10.0s</span>
           </div>
 
           <div style="text-align:center;">
-            <div id="lv16Pct" class="tabular" style="font-size:38px;font-weight:900;color:#00AEEC;">99.00%</div>
-            <div id="lv16Sub" style="font-size:12.5px;font-weight:700;color:#555C66;margin-top:2px;">进度条被 300 斤怪物压住还上了锁…</div>
+            <div id="lv16Pct" class="tabular" style="font-size:36px;font-weight:900;color:#3D73DC;">99.00%</div>
+            <div id="lv16Sub" style="font-size:12px;font-weight:700;color:#544C7A;margin-top:2px;">Q 版大小姐正坐在进度条上赖着不走…</div>
           </div>
 
-          <div id="lv16Arena" style="width:100%;position:relative;padding-top:52px;padding-bottom:14px;padding-right:24px;">
-            <!-- Obstacle 1: Draggable heavy monster sitting on bar -->
-            <div id="lv16Weight" style="position:absolute;left:52%;top:4px;transform:translateX(-50%);padding:6px 10px;border-radius:10px;background:#FB7299;color:#FFF;border:2.5px solid #18191C;box-shadow:3px 3px 0 #18191C;font-size:12px;font-weight:900;cursor:grab;touch-action:none;z-index:6;white-space:nowrap;">
-              &gt;_&lt; 300斤压条怪 (拖走!)
+          <div id="lv16Arena" style="width:100%;position:relative;padding-top:86px;padding-bottom:14px;padding-right:24px;">
+            <!-- Obstacle 1: Panicking Chibi Gemini sitting on the 99% bar! -->
+            <div id="lv16Weight" style="position:absolute;left:50%;top:0px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;cursor:grab;touch-action:none;z-index:6;">
+              <img src="./assets/gemini/chibi-panic.png" alt="压住进度条的大小姐" style="width:76px;height:76px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(34,27,70,0.28));" />
+              <span style="margin-top:-6px;padding:2px 8px;border-radius:999px;background:#251C57;color:#FCE6AE;border:1.5px solid #DFBA6E;font-size:10.5px;font-weight:900;white-space:nowrap;">抱走不许压条!</span>
             </div>
 
-            <!-- Obstacle 2: Tappable rusty padlock -->
-            <button type="button" id="lv16Lock" style="position:absolute;right:16px;top:38px;width:44px;height:44px;border-radius:10px;background:#FFF4B8;border:2.5px solid #18191C;box-shadow:3px 3px 0 #18191C;font-size:16px;font-weight:900;cursor:pointer;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;">
+            <!-- Obstacle 2: Tappable Starry Lock -->
+            <button type="button" id="lv16Lock" style="position:absolute;right:14px;top:72px;width:44px;height:44px;border-radius:10px;background:#FFF6D6;border:2px solid #221B46;box-shadow:3px 3px 0 #221B46;font-size:16px;font-weight:900;cursor:pointer;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;">
               <span>🔒</span>
-              <span id="lv16LockHp" style="font-size:10px;color:#E0243C;">4</span>
+              <span id="lv16LockHp" style="font-size:10px;color:#E11D48;">4</span>
             </button>
 
-            <!-- AI Tug Demon on the left (appears in Phase 2) -->
-            <div id="lv16AiPuller" class="hidden" style="position:absolute;left:0;top:14px;padding:3px 8px;border-radius:8px;background:#18191C;color:#FF6B81;font-size:11px;font-weight:900;">
-              🤖 正在往回倒拉!
+            <div id="lv16AiPuller" class="hidden" style="position:absolute;left:0;top:48px;padding:3px 8px;border-radius:8px;background:#251C57;color:#FCE6AE;border:1px solid #DFBA6E;font-size:11px;font-weight:900;">
+              ✦ 大小姐正在倒拉!
             </div>
 
             <div class="rubber-track" id="lv16Track">
@@ -50,8 +51,8 @@ export const CHAPTER4_LEVELS = [
             </div>
           </div>
 
-          <div id="lv16HeatWarn" style="min-height:24px;font-size:13px;font-weight:900;color:#555C66;text-align:center;">
-            提示：先扔走粉色压条怪 + 连点敲碎铁锁
+          <div id="lv16HeatWarn" style="min-height:22px;font-size:12.5px;font-weight:900;color:#544C7A;text-align:center;">
+            提示：先拖走 Q 版大小姐 + 连点 4 下砸碎星光锁
           </div>
         </div>
       `;
@@ -70,11 +71,10 @@ export const CHAPTER4_LEVELS = [
 
       let weightRemoved = false;
       let lockHp = 4;
-      let phase = 1; // 1: clear obstacles, 2: tug-of-war
+      let phase = 1;
       let lockedPullAttempts = 0;
 
-      // Phase 2 tug-of-war state
-      let progress = 99.0; // target 100.0
+      let progress = 99.0;
       let timeLeft = 10.0;
       let overheated = false;
       let heatCountdown = 2.6;
@@ -85,11 +85,11 @@ export const CHAPTER4_LEVELS = [
       let lastTs = performance.now();
 
       const updatePhase2Visual = (extraVisualStretch = 0) => {
-        const ratio = Math.max(0, Math.min(1.15, (progress - 98.4) / 1.6));
-        const widthPct = Math.max(46, Math.min(106, 52 + ratio * 48 + extraVisualStretch));
+        const ratio = Math.max(0, Math.min(1, (progress - 98.4) / 1.6));
+        const widthPct = Math.max(46, Math.min(94, 52 + ratio * 38 + extraVisualStretch * 0.55));
         fillEl.style.width = `${widthPct.toFixed(1)}%`;
         pctEl.textContent = `${progress.toFixed(2)}%`;
-        pctEl.style.color = progress >= 99.75 ? '#00B578' : (overheated ? '#FF3B5C' : '#00AEEC');
+        pctEl.style.color = progress >= 99.75 ? '#059669' : (overheated ? '#E11D48' : '#3D73DC');
       };
 
       const enterPhase2 = () => {
@@ -99,15 +99,15 @@ export const CHAPTER4_LEVELS = [
         timeLeft = 10.0;
         overheated = false;
         heatCountdown = 2.5;
-        phaseTag.textContent = '阶段 2/2：限时橡皮筋拔河！';
-        phaseTag.style.color = '#FF3B5C';
+        phaseTag.textContent = '阶段 2/2：限时星光拔河！';
+        phaseTag.style.color = '#E11D48';
         timerEl.classList.remove('hidden');
         aiPuller.classList.remove('hidden');
-        subEl.textContent = 'AI 在拼命往回拽！反复向右猛拉把手冲破 100%！';
-        heatWarn.textContent = '⚡ 趁现在冷静状态，反复向右大力猛拉！';
-        heatWarn.style.color = '#00B578';
+        subEl.textContent = '大小姐在拼命往回拽！反复向右猛拉把手冲破 100%！';
+        heatWarn.textContent = '⚡ 趁现在冷却期，反复向右大力猛拉！';
+        heatWarn.style.color = '#059669';
         ctx.audio.glitch();
-        ctx.roast('障碍清掉了！AI 开始倒拉拔河！把手发红冒烟时记得立刻松手！', 'warn');
+        ctx.roast('想从从容容过关？休想！现在体验连滚带爬的 99% 拔河，发红过热记得松手哦！', 'pout');
         updatePhase2Visual(0);
       };
 
@@ -115,7 +115,6 @@ export const CHAPTER4_LEVELS = [
         if (weightRemoved && lockHp <= 0) enterPhase2();
       };
 
-      // Obstacle 1: Drag away heavy monster
       let dragWeight = false;
       let wStartX = 0;
       let wStartY = 0;
@@ -137,11 +136,11 @@ export const CHAPTER4_LEVELS = [
           weightRemoved = true;
           dragWeight = false;
           weightEl.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
-          weightEl.style.transform = `translate(calc(-50% + ${dx * 3}px), ${dy * 3 - 40}px) rotate(140deg)`;
+          weightEl.style.transform = `translate(calc(-50% + ${dx * 3}px), ${dy * 3 - 40}px) rotate(120deg)`;
           weightEl.style.opacity = '0';
           weightEl.style.pointerEvents = 'none';
           ctx.audio.dodge();
-          ctx.roast(lockHp > 0 ? '扔飞了！现在连点 4 下把生锈铁锁砸碎！' : '全清！开拔！', 'info');
+          ctx.roast(lockHp > 0 ? '呀啊！竟敢把本小姐抱走扔一边！还有星光锁没砸呢！' : '呀啊！锁也碎了，开拔！', 'shy');
           checkPhase2Unlock();
         }
       });
@@ -152,7 +151,6 @@ export const CHAPTER4_LEVELS = [
         weightEl.style.transform = 'translateX(-50%)';
       });
 
-      // Obstacle 2: Hammer padlock 4 times
       ctx.on(lockBtn, 'click', () => {
         if (lockHp <= 0) return;
         lockHp -= 1;
@@ -163,12 +161,11 @@ export const CHAPTER4_LEVELS = [
         if (lockHp <= 0) {
           lockBtn.classList.add('hidden');
           ctx.audio.splat();
-          ctx.roast(weightRemoved ? '锁碎了！开拔！' : '铁锁碎了！再把上面粉色 300 斤怪拖扔出去！', 'info');
+          ctx.roast(weightRemoved ? '星光锁碎了！开拔！' : '铁锁碎了！快把坐在条上的 Q 版大小姐也抱走！', 'shock');
           checkPhase2Unlock();
         }
       });
 
-      // Handle Pull Interaction
       ctx.on(handle, 'pointerdown', (e) => {
         if (won) return;
         if (phase === 1) {
@@ -177,15 +174,15 @@ export const CHAPTER4_LEVELS = [
           handle.style.transform = 'translateX(4px)';
           ctx.timeout(() => { handle.style.transform = ''; }, 90);
           if (lockedPullAttempts >= 2) {
-            ctx.fail(4, '扯不动！先把粉色压条怪拖扔出去，再把铁锁点碎啊！');
+            ctx.fail(4, '扯不动啦！先把本小姐抱走，再把铁锁敲碎呀！', 0, 'ohoho');
           } else {
-            ctx.roast('纹丝不动！上面压着 300 斤怪物还锁着铁锁呢！', 'warn');
+            ctx.roast('纹丝不动哦~ 本小姐还坐在上面，锁也没敲开呢！', 'wink');
           }
           return;
         }
         if (overheated) {
           progress = Math.max(98.6, progress - 0.35);
-          ctx.fail(5, '🔥 把手正在滚烫冒烟还不松手？手都烫红了！');
+          ctx.fail(5, '🔥 把手正在滚烫冒烟还不松手？烫到可别哭鼻子哦！', 0, 'ohoho');
           updatePhase2Visual(0);
           return;
         }
@@ -202,7 +199,7 @@ export const CHAPTER4_LEVELS = [
         if (overheated) {
           dragging = false;
           progress = Math.max(98.6, progress - 0.35);
-          ctx.fail(5, '🔥 过热了还死抓着不松手！被弹回去了！');
+          ctx.fail(5, '🔥 过热了还死抓着！被弹回去啦！', 0, 'ohoho');
           updatePhase2Visual(0);
           return;
         }
@@ -210,17 +207,16 @@ export const CHAPTER4_LEVELS = [
         const stepDx = Math.max(0, dx - lastDx);
         if (stepDx > 2) {
           lastDx = dx;
-          // Need repeated big pulls (~4-5 solid yanks) to beat AI back-pull
           progress = Math.min(100.2, progress + Math.min(0.06, stepDx * 0.0028));
           updatePhase2Visual(Math.min(12, dx * 0.08));
           if (progress >= 100.0) {
             won = true;
             dragging = false;
-            fillEl.style.width = '106%';
-            pctEl.textContent = '100.5% 💥';
-            pctEl.style.color = '#00B578';
+            fillEl.style.width = '100%';
+            pctEl.textContent = '100.5% ✦';
+            pctEl.style.color = '#059669';
             ctx.audio.slapTable();
-            ctx.pass({ msg: '绝地拔河反杀！硬生生扯爆 100%！' });
+            ctx.pass({ msg: '绝地拔河反杀！居然把本小姐都拽赢了✦', expr: 'shock' });
           }
         }
       });
@@ -229,7 +225,6 @@ export const CHAPTER4_LEVELS = [
         if (!dragging || won) return;
         dragging = false;
         fillEl.style.transition = 'width 0.16s ease-out';
-        // Slight rubber snap-back on release
         if (lastDx >= 55) ctx.audio.crank(Math.min(1, progress - 99));
         updatePhase2Visual(0);
       };
@@ -245,28 +240,26 @@ export const CHAPTER4_LEVELS = [
           timeLeft = Math.max(0, timeLeft - dt);
           timerEl.textContent = `⏱ ${timeLeft.toFixed(1)}s`;
 
-          // AI relentlessly pulls progress backward!
           const aiDrain = dragging ? 0.06 : 0.16;
           progress = Math.max(98.5, progress - aiDrain * dt);
 
-          // Overheat cycle (1.2s red-hot hazard every ~2.6s)
           heatCountdown -= dt;
           if (heatCountdown <= 0) {
             overheated = !overheated;
             heatCountdown = overheated ? 1.25 : 2.5;
             if (overheated) {
-              handle.style.background = '#FF3B5C';
+              handle.style.background = '#E11D48';
               handle.style.color = '#FFFFFF';
               handle.textContent = '🔥烫!';
-              heatWarn.textContent = '🔥 把手过热冒烟！立刻松手躲避！';
-              heatWarn.style.color = '#FF3B5C';
+              heatWarn.textContent = '🔥 星光过热冒烟！立刻松手躲避！';
+              heatWarn.style.color = '#E11D48';
               ctx.audio.tick(true);
             } else {
-              handle.style.background = '#FFF4B8';
-              handle.style.color = '#18191C';
+              handle.style.background = 'linear-gradient(135deg,#FFF3BF,#DFBA6E)';
+              handle.style.color = '#221B46';
               handle.textContent = '✊→';
               heatWarn.textContent = '❄️ 已冷却！快疯狂向右猛拉！';
-              heatWarn.style.color = '#00B578';
+              heatWarn.style.color = '#059669';
             }
           }
 
@@ -276,12 +269,12 @@ export const CHAPTER4_LEVELS = [
             dragging = false;
             overheated = false;
             heatCountdown = 2.5;
-            handle.style.background = '#FFF4B8';
-            handle.style.color = '#18191C';
+            handle.style.background = 'linear-gradient(135deg,#FFF3BF,#DFBA6E)';
+            handle.style.color = '#221B46';
             handle.textContent = '✊→';
             progress = 99.0;
             timeLeft = 10.0;
-            ctx.fail(6, '拔河超时被 AI 拉回 99% 啦！躲开过热再猛拉一波！');
+            ctx.fail(6, '拔河超时被本小姐拉回 99% 啦！躲开过热再猛拉一波♪', 0, 'ohoho');
             updatePhase2Visual(0);
           }
         }
@@ -293,25 +286,26 @@ export const CHAPTER4_LEVELS = [
   },
 
   /* ========================================================================
-     Lv.17 端平一碗水（5 秒物理平衡 + 第 2.5 秒天降电子猫猫）
+     Lv.17 端平大小姐的星光茶碗（5 秒平衡 + Q版偷笑大小姐亲自踩盘捣乱！）
      ======================================================================== */
   {
     id: 17,
     chapter: 4,
-    title: '物理考验：端平一碗水',
-    prompt: '按住左右按钮平衡托盘，坚持 5 秒别把水泼出来！',
-    initialRoast: '据说端水大师都是真人类……注意头顶！',
+    title: '端平大小姐的星光茶碗',
+    prompt: '按住左右按钮平衡托盘，坚持 5 秒别把星光茶泼出来！',
+    initialExpr: 'elegant',
+    initialRoast: '真正的优雅人类可是端水大师哦……顺便注意头顶♪',
     mount(ctx) {
       const stage = ctx.stageEl;
       stage.innerHTML = `
         <div style="width:100%;display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:6px;">
           <span id="lv17Hint">保持倾角 &lt; 26°</span>
-          <span class="tabular" id="lv17Time" style="color:#00AEEC;">还需坚持 5.0s</span>
+          <span class="tabular" id="lv17Time" style="color:#3D73DC;">还需坚持 5.0s</span>
         </div>
-        <canvas class="stage-canvas" id="lv17Canvas" style="height:218px;"></canvas>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:12px;">
-          <button type="button" class="btn-primary" id="lv17Left" style="min-height:50px;">⬅️ 压左边</button>
-          <button type="button" class="btn-primary" id="lv17Right" style="min-height:50px;">压右边 ➡️</button>
+        <canvas class="stage-canvas lv17-canvas" id="lv17Canvas"></canvas>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:8px;">
+          <button type="button" class="btn-primary" id="lv17Left" style="min-height:46px;">⬅️ 压左边</button>
+          <button type="button" class="btn-primary" id="lv17Right" style="min-height:46px;">压右边 ➡️</button>
         </div>
       `;
 
@@ -329,14 +323,17 @@ export const CHAPTER4_LEVELS = [
       const c = canvas.getContext('2d');
       c.scale(dpr, dpr);
 
+      const chibiImg = new Image();
+      chibiImg.src = './assets/gemini/chibi-smug.png';
+
       let theta = 3.5;
       let omega = 0;
       let elapsed = 0;
       let holdLeft = false;
       let holdRight = false;
-      let catActive = false;
-      let catSide = 1; // +1 right, -1 left
-      let catDropY = -40;
+      let chibiActive = false;
+      let chibiSide = 1;
+      let chibiDropY = -70;
       let done = false;
       let lastTs = performance.now();
 
@@ -344,8 +341,8 @@ export const CHAPTER4_LEVELS = [
         theta = (Math.random() < 0.5 ? -1 : 1) * 4;
         omega = 0;
         elapsed = 0;
-        catActive = false;
-        catDropY = -40;
+        chibiActive = false;
+        chibiDropY = -70;
         hintEl.textContent = '保持倾角 < 26°';
       };
 
@@ -373,79 +370,75 @@ export const CHAPTER4_LEVELS = [
         lastTs = now;
         elapsed += dt;
 
-        if (!catActive && elapsed >= 2.3) {
-          catActive = true;
-          catSide = theta >= 0 ? -1 : 1;
-          catDropY = -20;
+        if (!chibiActive && elapsed >= 2.3) {
+          chibiActive = true;
+          chibiSide = theta >= 0 ? -1 : 1;
+          chibiDropY = -75;
           ctx.audio.meow();
-          hintEl.textContent = '🐱 电子猫猫跳上来了！快反方向稳住！';
-          ctx.roast('喵！一只电子猫猫踩在了碗边上，赶紧按反方向救碗！', 'warn');
+          hintEl.textContent = '✦ Q版大小姐踩上托盘捣乱啦！快反方向救碗！';
+          ctx.roast('哦呵呵~ 喝茶基础，带着本小姐一起端水可不基础哦♪', 'ohoho');
         }
 
-        // Gentle physics simulation
         const wind = Math.sin(elapsed * 2.7) * 20;
         const gravityUnstable = theta * 1.45;
-        const catTorque = catActive ? catSide * 34 : 0;
+        const chibiTorque = chibiActive ? chibiSide * 34 : 0;
         const playerTorque = (holdRight ? 74 : 0) - (holdLeft ? 74 : 0);
 
-        omega += (wind + gravityUnstable + catTorque + playerTorque) * dt;
+        omega += (wind + gravityUnstable + chibiTorque + playerTorque) * dt;
         omega *= Math.pow(0.28, dt);
         theta += omega * dt;
 
-        if (catActive && catDropY < -18) {
-          catDropY = Math.min(-18, catDropY + 260 * dt);
+        if (chibiActive && chibiDropY < -54) {
+          chibiDropY = Math.min(-54, chibiDropY + 280 * dt);
         }
 
         const leftSec = Math.max(0, 5.0 - elapsed);
         timeEl.textContent = `还需坚持 ${leftSec.toFixed(1)}s`;
 
-        // Draw scene
-        c.fillStyle = '#F8FAFC';
+        c.fillStyle = '#FAF8FF';
         c.fillRect(0, 0, W, H);
 
-        // Danger threshold lines
-        c.strokeStyle = 'rgba(255,59,92,0.22)';
+        c.strokeStyle = 'rgba(244,63,94,0.22)';
         c.setLineDash([5, 5]);
         c.beginPath();
-        c.moveTo(40, 140);
-        c.lineTo(W - 40, 140);
+        c.moveTo(40, 142);
+        c.lineTo(W - 40, 142);
         c.stroke();
         c.setLineDash([]);
 
-        // Center triangle pivot
-        c.fillStyle = '#334155';
+        c.fillStyle = '#3B2E73';
         c.beginPath();
-        c.moveTo(W / 2, 145);
-        c.lineTo(W / 2 - 20, 186);
-        c.lineTo(W / 2 + 20, 186);
+        c.moveTo(W / 2, 146);
+        c.lineTo(W / 2 - 20, 188);
+        c.lineTo(W / 2 + 20, 188);
         c.closePath();
         c.fill();
 
-        // Tilting tray + water bowl
         c.save();
-        c.translate(W / 2, 144);
+        c.translate(W / 2, 145);
         c.rotate((theta * Math.PI) / 180);
 
-        // Tray plank
-        c.fillStyle = '#E2E8F0';
-        c.strokeStyle = '#18191C';
-        c.lineWidth = 2.5;
+        c.fillStyle = '#DFBA6E';
+        c.strokeStyle = '#221B46';
+        c.lineWidth = 2.4;
         c.beginPath();
-        c.roundRect(-124, -4, 248, 12, 6);
+        c.roundRect(-126, -4, 252, 12, 6);
         c.fill();
         c.stroke();
 
-        // Bowl water
         c.save();
         c.beginPath();
-        c.moveTo(-70, -4);
-        c.lineTo(-82, -52);
-        c.lineTo(82, -52);
-        c.lineTo(70, -4);
+        c.moveTo(-68, -4);
+        c.lineTo(-80, -52);
+        c.lineTo(80, -52);
+        c.lineTo(68, -4);
         c.closePath();
         c.clip();
 
-        c.fillStyle = '#38BDF8';
+        const waterGrad = c.createLinearGradient(0, -48, 0, 0);
+        waterGrad.addColorStop(0, '#7BC4FA');
+        waterGrad.addColorStop(1, '#818CF8');
+        c.fillStyle = waterGrad;
         c.beginPath();
         const slosh = theta * 0.7;
         c.moveTo(-90, -28 - slosh);
@@ -456,59 +449,43 @@ export const CHAPTER4_LEVELS = [
         c.fill();
         c.restore();
 
-        // Bowl glass outline
-        c.strokeStyle = '#18191C';
-        c.lineWidth = 3;
+        c.strokeStyle = '#221B46';
+        c.lineWidth = 2.8;
         c.beginPath();
-        c.moveTo(-84, -56);
-        c.lineTo(-70, -4);
-        c.lineTo(70, -4);
-        c.lineTo(84, -56);
+        c.moveTo(-82, -56);
+        c.lineTo(-68, -4);
+        c.lineTo(68, -4);
+        c.lineTo(82, -56);
         c.stroke();
 
-        // Cute Pink Cyber Cat
-        if (catActive) {
-          const cx = catSide * 98;
-          const cy = catDropY;
-          c.fillStyle = '#FB7299';
-          c.strokeStyle = '#18191C';
-          c.lineWidth = 2.2;
-          // Cat ears
-          c.beginPath();
-          c.moveTo(cx - 14, cy - 8);
-          c.lineTo(cx - 16, cy - 22);
-          c.lineTo(cx - 4, cy - 12);
-          c.moveTo(cx + 14, cy - 8);
-          c.lineTo(cx + 16, cy - 22);
-          c.lineTo(cx + 4, cy - 12);
-          c.fill();
-          c.stroke();
-          // Cat body
-          c.beginPath();
-          c.roundRect(cx - 18, cy - 14, 36, 28, 12);
-          c.fill();
-          c.stroke();
-          // Face
-          c.fillStyle = '#18191C';
-          c.font = '900 11px sans-serif';
-          c.textAlign = 'center';
-          c.fillText('•ω•', cx, cy + 4);
+        // Smug Chibi Gemini Ojou-sama stomping on the tray edge (strictly proportional)!
+        if (chibiActive) {
+          const cx = chibiSide * 96;
+          if (chibiImg.complete && chibiImg.naturalWidth > 0) {
+            const chH = 58;
+            const chW = chH * (chibiImg.naturalWidth / Math.max(1, chibiImg.naturalHeight));
+            c.drawImage(chibiImg, cx - chW / 2, chibiDropY - 2, chW, chH);
+          } else {
+            c.fillStyle = '#B8A2F7';
+            c.beginPath();
+            c.arc(cx, chibiDropY + 30, 18, 0, Math.PI * 2);
+            c.fill();
+          }
         }
 
         c.restore();
 
-        // Degree readout
-        c.fillStyle = Math.abs(theta) > 18 ? '#FF3B5C' : '#64748B';
+        c.fillStyle = Math.abs(theta) > 18 ? '#E11D48' : '#6D6296';
         c.font = '800 13px ui-monospace, monospace';
         c.textAlign = 'center';
-        c.fillText(`倾角 ${theta >= 0 ? '+' : ''}${theta.toFixed(1)}°`, W / 2, 206);
+        c.fillText(`倾角 ${theta >= 0 ? '+' : ''}${theta.toFixed(1)}°`, W / 2, 208);
 
         if (Math.abs(theta) >= 26) {
-          ctx.fail(6, '水全泼啦！电子猫猫淡定表示：不关我事喵！');
+          ctx.fail(6, '星光茶全泼啦！本小姐可是一点都不重哦，是你手抖！', 0, 'ohoho');
           resetBowl();
         } else if (elapsed >= 5.0) {
           done = true;
-          ctx.pass({ msg: '连猫带碗一起端平！神级端水大师！' });
+          ctx.pass({ msg: '连本小姐带茶碗一起端平了？！神级端水骑士✦', expr: 'shock' });
           return;
         }
 
@@ -520,231 +497,268 @@ export const CHAPTER4_LEVELS = [
   },
 
   /* ========================================================================
-     Lv.18 极速电车难题（6 秒良心拷问 + 隐藏徒手按停火车神操作！）
+     Lv.18 偷拿大小姐印章：123 木头人！（红绿灯盯梢 + 假动作欺骗 + 纸箱装死）
      ======================================================================== */
   {
     id: 18,
     chapter: 4,
-    title: '极速良心拷问：电车难题',
-    prompt: '6 秒内决定拉不拉动道岔！（听说猛男能想出第三种解法…）',
-    initialRoast: '左轨是 500 个 B站收藏夹，右轨是今天刚买的大水/续命冰美式！',
+    title: '123 木头人：偷拿星穹印章',
+    prompt: '14.5 秒内按住偷偷搬走印章！大小姐变红回头盯梢时必须立刻松手装死！',
+    initialExpr: 'elegant',
+    initialRoast: '趁本小姐喝茶时悄悄按住推进……不过本小姐可是会随时猛回头+玩假动作的哦♪',
     mount(ctx) {
       const stage = ctx.stageEl;
+      const DURATION = 14.5;
       stage.innerHTML = `
-        <canvas class="stage-canvas" id="lv18Canvas" style="height:226px;cursor:pointer;"></canvas>
-        <button type="button" class="btn-pink" id="lv18Lever" style="width:100%;margin-top:12px;min-height:48px;">
-          🔀 扳动道岔（当前驶向：500个收藏夹）
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;margin-bottom:7px;">
+          <span id="lv18ProgText" style="color:#3D73DC;">搬运进度：0%</span>
+          <span class="tabular" id="lv18Time" style="color:#E11D48;">⏱ ${DURATION.toFixed(1)}s</span>
+        </div>
+
+        <div class="rlgl-monitor" id="lv18Monitor">
+          <img class="rlgl-avatar" id="lv18Avatar" src="./assets/gemini/expr-happy.jpg" alt="Gemini 大小姐监考" />
+          <div style="flex:1;min-width:0;text-align:left;">
+            <div id="lv18StateTag" style="display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.24);color:#A7F3D0;font-size:11px;font-weight:900;">
+              🍵 绿灯 · 低头喝茶中
+            </div>
+            <div id="lv18StateDesc" style="margin-top:5px;font-size:13px;font-weight:800;color:#FFFFFF;line-height:1.35;">
+              安全！快按住下方按钮偷偷靠近！
+            </div>
+          </div>
+        </div>
+
+        <div class="rlgl-track" id="lv18Track">
+          <div class="rlgl-fill" id="lv18Fill" style="width:8%;"></div>
+          <div class="rlgl-runner hiding" id="lv18Runner" style="left:8%;">📦</div>
+          <div class="rlgl-goal">✦ 印章</div>
+        </div>
+
+        <button type="button" class="btn-primary" id="lv18HoldBtn" style="width:100%;margin-top:12px;min-height:54px;font-size:15px;touch-action:none;">
+          🏃 按住悄悄推进（松手秒钻纸箱装死）
         </button>
       `;
 
-      const canvas = stage.querySelector('#lv18Canvas');
-      const leverBtn = stage.querySelector('#lv18Lever');
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = 340;
-      const H = 226;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      const c = canvas.getContext('2d');
-      c.scale(dpr, dpr);
+      const progText = stage.querySelector('#lv18ProgText');
+      const timeEl = stage.querySelector('#lv18Time');
+      const monitor = stage.querySelector('#lv18Monitor');
+      const avatar = stage.querySelector('#lv18Avatar');
+      const stateTag = stage.querySelector('#lv18StateTag');
+      const stateDesc = stage.querySelector('#lv18StateDesc');
+      const fillEl = stage.querySelector('#lv18Fill');
+      const runnerEl = stage.querySelector('#lv18Runner');
+      const holdBtn = stage.querySelector('#lv18HoldBtn');
 
-      let targetTrack = 'top'; // 'top' = fav, 'bottom' = drink
-      let touchedLever = false;
-      let progress = 0; // 0 -> 1 over 5.8s
-      let holdingTrain = false;
-      let holdTrainTime = 0;
+      let progress = 0; // 0..100
+      let timeLeft = DURATION;
+      let holding = false;
+      let phase = 'safe'; // 'safe' | 'warn' | 'gaze'
+      let phaseTimer = 1.25;
+      let gazeElapsed = 0;
+      let caughtThisGaze = false;
+      let catchesCount = 0;
+      let stepTickAcc = 0;
+      let warnedFinalRush = false;
       let done = false;
       let lastTs = performance.now();
 
-      const getTrainPos = (p) => {
-        const x = 30 + p * 235;
-        let y = 113;
-        if (p > 0.45) {
-          const branchP = Math.min(1, (p - 0.45) / 0.55);
-          y = targetTrack === 'top' ? 113 - branchP * 54 : 113 + branchP * 54;
+      const applyPhaseUI = (nextPhase, isFeintReturn = false) => {
+        phase = nextPhase;
+        monitor.classList.remove('warn', 'gaze');
+        if (nextPhase === 'safe') {
+          avatar.src = isFeintReturn ? './assets/gemini/expr-ohoho.jpg' : './assets/gemini/expr-happy.jpg';
+          stateTag.style.background = 'rgba(16,185,129,0.24)';
+          stateTag.style.color = '#A7F3D0';
+          stateTag.textContent = isFeintReturn ? '😜 假动作！继续绿灯' : '🍵 绿灯 · 低头喝茶中';
+          stateDesc.textContent = isFeintReturn ? '哦呵呵骗你的没回头！快继续按住搬！' : '安全！快按住下方按钮偷偷靠近！';
+        } else if (nextPhase === 'warn') {
+          monitor.classList.add('warn');
+          avatar.src = './assets/gemini/expr-wink.jpg';
+          stateTag.style.background = 'rgba(245,158,11,0.3)';
+          stateTag.style.color = '#FDE68A';
+          stateTag.textContent = '⚠️ 黄灯 · 似乎察觉动静！';
+          stateDesc.textContent = '大小姐要回头了！！准备松手钻纸箱！';
+          ctx.audio.tick(true);
+        } else {
+          monitor.classList.add('gaze');
+          avatar.src = './assets/gemini/expr-glare.jpg';
+          stateTag.style.background = 'rgba(244,63,94,0.34)';
+          stateTag.style.color = '#FECDD3';
+          stateTag.textContent = '👁️ 红灯 · 回！答！我！动了吗！';
+          stateDesc.textContent = 'Look in my eyes!! 按着立刻抓包！';
+          ctx.audio.slapTable();
         }
-        return { x, y };
       };
 
-      ctx.on(leverBtn, 'click', () => {
+      const updateRunnerVisual = () => {
+        const clamped = Math.max(0, Math.min(100, progress));
+        const visualPct = 8 + (clamped / 100) * 78;
+        fillEl.style.width = `${visualPct.toFixed(1)}%`;
+        runnerEl.style.left = `${visualPct.toFixed(1)}%`;
+        progText.textContent = `搬运进度：${Math.round(clamped)}%${catchesCount > 0 ? `（被抓 ${catchesCount} 次）` : ''}`;
+        if (holding) {
+          runnerEl.textContent = '🏃';
+          runnerEl.classList.remove('hiding');
+          holdBtn.textContent = '💨 正在狂奔搬运中…（红灯快松手！）';
+          holdBtn.className = 'btn-pink';
+        } else {
+          runnerEl.textContent = '📦';
+          runnerEl.classList.add('hiding');
+          holdBtn.textContent = '🏃 按住悄悄推进（松手秒钻纸箱装死）';
+          holdBtn.className = 'btn-primary';
+        }
+      };
+
+      const resetRun = () => {
+        progress = 0;
+        timeLeft = DURATION;
+        holding = false;
+        caughtThisGaze = false;
+        warnedFinalRush = false;
+        phaseTimer = 1.25;
+        applyPhaseUI('safe', false);
+        updateRunnerVisual();
+      };
+
+      const setHold = (v) => {
         if (done) return;
-        touchedLever = true;
-        targetTrack = targetTrack === 'top' ? 'bottom' : 'top';
+        holding = v;
+        updateRunnerVisual();
+      };
+
+      ctx.on(holdBtn, 'pointerdown', (e) => {
+        e.preventDefault();
+        if (done) return;
+        try { holdBtn.setPointerCapture(e.pointerId); } catch (_) {}
         ctx.audio.click();
-        leverBtn.textContent = targetTrack === 'top'
-          ? '🔀 扳动道岔（当前驶向：500个收藏夹）'
-          : '🔀 扳动道岔（当前驶向：续命 2L 大水）';
+        setHold(true);
       });
-
-      const pointerOnTrain = (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const px = ((e.clientX - rect.left) / rect.width) * W;
-        const py = ((e.clientY - rect.top) / rect.height) * H;
-        const tp = getTrainPos(progress);
-        return Math.hypot(px - tp.x, py - tp.y) <= 44;
-      };
-
-      ctx.on(canvas, 'pointerdown', (e) => {
-        if (done) return;
-        if (pointerOnTrain(e)) {
-          holdingTrain = true;
-          canvas.setPointerCapture(e.pointerId);
-          ctx.audio.trainBrake();
-          ctx.roast('✋ 卧槽？！你在徒手抓火车头？！按住别松！', 'warn');
+      ctx.on(holdBtn, 'pointerup', () => setHold(false));
+      ctx.on(holdBtn, 'pointercancel', () => setHold(false));
+      ctx.on(window, 'blur', () => setHold(false));
+      ctx.on(window, 'keydown', (e) => {
+        if (e.code === 'Space' && !e.repeat) {
+          e.preventDefault();
+          setHold(true);
         }
       });
-      ctx.on(window, 'pointerup', () => { holdingTrain = false; holdTrainTime = 0; });
-      ctx.on(window, 'pointercancel', () => { holdingTrain = false; holdTrainTime = 0; });
+      ctx.on(window, 'keyup', (e) => {
+        if (e.code === 'Space') setHold(false);
+      });
 
       const loop = (now) => {
         if (done) return;
         const dt = Math.min(0.05, (now - lastTs) / 1000);
         lastTs = now;
+        timeLeft = Math.max(0, timeLeft - dt);
+        timeEl.textContent = `⏱ ${timeLeft.toFixed(1)}s`;
 
-        if (holdingTrain) {
-          holdTrainTime += dt;
-          progress += dt * 0.03; // slows way down under finger
-          if (holdTrainTime >= 0.36) {
-            done = true;
-            ctx.setFlag('stoppedTrain', true);
-            ctx.setFlag('trolleyChoice', 'stopped');
-            ctx.shake();
-            ctx.pass({ msg: '卧槽！你居然徒手按停了火车！（解锁神级隐藏称号）' });
-            return;
+        phaseTimer -= dt;
+        if (phase === 'gaze') gazeElapsed += dt;
+
+        if (phaseTimer <= 0) {
+          const rush = progress >= 74;
+          if (phase === 'safe') {
+            applyPhaseUI('warn');
+            phaseTimer = rush ? 0.44 : 0.54;
+          } else if (phase === 'warn') {
+            // 34% chance of cheeky feint!
+            if (Math.random() < 0.34) {
+              applyPhaseUI('safe', true);
+              phaseTimer = rush ? 0.95 : 1.25;
+              ctx.audio.dodge();
+              ctx.roast('哦呵呵~ 假动作晃一下就把你吓钻纸箱啦？白白浪费时间咯♪', 'ohoho');
+            } else {
+              caughtThisGaze = false;
+              gazeElapsed = 0;
+              applyPhaseUI('gaze');
+              phaseTimer = rush ? (0.85 + Math.random() * 0.45) : (1.0 + Math.random() * 0.55);
+            }
+          } else {
+            applyPhaseUI('safe', false);
+            phaseTimer = rush ? (0.85 + Math.random() * 0.55) : (1.05 + Math.random() * 0.7);
           }
-        } else {
-          progress += dt / 5.4;
         }
 
-        // Draw rails
-        c.fillStyle = '#F8FAFC';
-        c.fillRect(0, 0, W, H);
-
-        // Main track & forks
-        c.strokeStyle = '#64748B';
-        c.lineWidth = 8;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(16, 113);
-        c.lineTo(136, 113);
-        c.stroke();
-
-        // Top branch
-        c.strokeStyle = targetTrack === 'top' ? '#FF3B5C' : '#CBD5E1';
-        c.beginPath();
-        c.moveTo(136, 113);
-        c.lineTo(310, 58);
-        c.stroke();
-
-        // Bottom branch
-        c.strokeStyle = targetTrack === 'bottom' ? '#FF3B5C' : '#CBD5E1';
-        c.beginPath();
-        c.moveTo(136, 113);
-        c.lineTo(310, 168);
-        c.stroke();
-
-        // Top target box
-        c.fillStyle = '#FFF4B8';
-        c.strokeStyle = '#18191C';
-        c.lineWidth = 2;
-        c.beginPath();
-        c.roundRect(228, 22, 102, 54, 10);
-        c.fill();
-        c.stroke();
-        c.fillStyle = '#18191C';
-        c.font = '800 11px sans-serif';
-        c.textAlign = 'center';
-        c.fillText('📁 500个B站', 279, 44);
-        c.fillText('3年收藏夹', 279, 61);
-
-        // Bottom target box
-        c.fillStyle = '#E0F2FE';
-        c.beginPath();
-        c.roundRect(228, 150, 102, 54, 10);
-        c.fill();
-        c.stroke();
-        c.fillStyle = '#18191C';
-        c.fillText('💧 今天刚买的', 279, 172);
-        c.fillText('续命2L大水', 279, 189);
-
-        // Train engine
-        const tp = getTrainPos(Math.min(0.86, progress));
-        c.save();
-        c.translate(tp.x, tp.y);
-        c.fillStyle = holdingTrain ? '#FF3B5C' : '#00AEEC';
-        c.strokeStyle = '#18191C';
-        c.lineWidth = 2.5;
-        c.beginPath();
-        c.roundRect(-24, -15, 48, 30, 7);
-        c.fill();
-        c.stroke();
-        // Smoke chimney & eyes
-        c.fillStyle = '#18191C';
-        c.fillRect(6, -22, 10, 8);
-        c.fillStyle = '#FFFFFF';
-        c.font = '900 11px sans-serif';
-        c.textAlign = 'center';
-        c.fillText(holdingTrain ? '急刹!' : '呜呜', 0, 4);
-        c.restore();
-
-        // Countdown label
-        c.fillStyle = '#64748B';
-        c.font = '700 11.5px ui-monospace, monospace';
-        c.textAlign = 'left';
-        c.fillText(`撞击倒计时：${Math.max(0, (0.86 - progress) * 5.4).toFixed(1)}s`, 12, 22);
-
-        if (progress >= 0.86) {
-          done = true;
-          ctx.audio.trainBrake();
-          if (!touchedLever) {
-            ctx.setFlag('trolleyChoice', 'idle');
-            ctx.pass({ msg: '哈哈其实刹车是好的！已记录：【佛系看戏派】' });
-          } else if (targetTrack === 'bottom') {
-            ctx.setFlag('trolleyChoice', 'fav');
-            ctx.pass({ msg: '刹车是好的！已记录：【B站收藏夹守护神】' });
-          } else {
-            ctx.setFlag('trolleyChoice', 'drink');
-            ctx.pass({ msg: '刹车是好的！已记录：【大水续命狂魔】' });
+        if (holding) {
+          // 0.16s fair human reaction grace after red light snaps on
+          if (phase === 'gaze' && gazeElapsed >= 0.16 && !caughtThisGaze) {
+            caughtThisGaze = true;
+            catchesCount += 1;
+            holding = false;
+            progress = Math.max(0, progress - 26);
+            updateRunnerVisual();
+            ctx.fail(5, '抓到你啦！！本小姐死死盯着还敢动？拖回后面 26%！', 0, 'glare');
+          } else if (phase !== 'gaze' || gazeElapsed < 0.16) {
+            progress = Math.min(100, progress + 25.5 * dt);
+            stepTickAcc += dt;
+            if (stepTickAcc >= 0.16) {
+              stepTickAcc = 0;
+              ctx.audio.tick(false);
+            }
+            if (!warnedFinalRush && progress >= 75) {
+              warnedFinalRush = true;
+              ctx.roast('诶？！我的星穹印章怎么快被搬走了？！本小姐要加速盯梢啦！', 'shock');
+            }
+            updateRunnerVisual();
+            if (progress >= 100) {
+              done = true;
+              holding = false;
+              ctx.setFlag('stealthCatches', catchesCount);
+              ctx.setFlag('stealthTimeLeft', Number(timeLeft.toFixed(1)));
+              if (catchesCount === 0) {
+                ctx.setFlag('perfectStealth', true);
+                ctx.pass({ msg: '零被抓包完美顺走印章？！解锁隐藏称号【星穹隐身怪盗】✦', expr: 'shock' });
+              } else {
+                ctx.pass({ msg: `哼！被本小姐抓了 ${catchesCount} 次居然还是让你顺走了！`, expr: 'pout' });
+              }
+              return;
+            }
           }
-          return;
+        }
+
+        if (timeLeft <= 0) {
+          ctx.fail(6, '14.5 秒茶会结束啦还没搬完！别被假动作骗太久，再来一次！', 0, 'ohoho');
+          resetRun();
         }
 
         ctx.raf(loop);
       };
 
+      updateRunnerVisual();
       ctx.raf(loop);
     }
   },
 
   /* ========================================================================
-     Lv.19 人机防线微操（发光 S 形激光通道 + 手机端手指防遮挡偏移）
+     Lv.19 星穹防线微操（相对位移顺滑跟手拖动 + 零起手误触）
      ======================================================================== */
   {
     id: 19,
     chapter: 4,
-    title: '人机防线：激光走廊微操',
-    prompt: '按住左下角【人类】蓝球，顺着发光通道拖进右上角终点！',
-    initialRoast: '别碰两侧红激光！手机端蓝球会自动在指尖上方悬浮，绝不挡视线！',
+    title: '星穹防线：激光走廊微操',
+    prompt: '按住左下角【星光蓝球】顺着通道拖进右上角终点（别碰红线）！',
+    initialExpr: 'glare',
+    initialRoast: '最后一道物理防线啦！可按在蓝球下方相对拖动，绝不遮挡视线！',
     mount(ctx) {
       const stage = ctx.stageEl;
       stage.innerHTML = `
-        <canvas class="stage-canvas" id="lv19Canvas" style="height:286px;background:#0D1117;border-color:#30363D;"></canvas>
+        <canvas class="stage-canvas lv19-canvas" id="lv19Canvas"></canvas>
       `;
 
       const canvas = stage.querySelector('#lv19Canvas');
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = 340;
-      const H = 286;
+      const H = 282;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       const c = canvas.getContext('2d');
       c.scale(dpr, dpr);
 
-      // Smooth S-corridor centerline polyline with progressive half-width
       const waypoints = [
-        { x: 48, y: 242, hw: 30 },
-        { x: 266, y: 242, hw: 28 },
-        { x: 266, y: 146, hw: 24 },
-        { x: 74, y: 146, hw: 23 },
+        { x: 48, y: 238, hw: 30 },
+        { x: 266, y: 238, hw: 28 },
+        { x: 266, y: 144, hw: 24 },
+        { x: 74, y: 144, hw: 23 },
         { x: 74, y: 52, hw: 21 },
         { x: 282, y: 52, hw: 21 }
       ];
@@ -771,7 +785,6 @@ export const CHAPTER4_LEVELS = [
       const isInsideCorridor = (px, py) => {
         for (let i = 0; i < waypoints.length - 1; i++) {
           const { dist, hw } = distToSegment(px, py, waypoints[i], waypoints[i + 1]);
-          // Generous inner hitbox radius = 8px
           if (dist <= hw - 8) return true;
         }
         return false;
@@ -795,7 +808,6 @@ export const CHAPTER4_LEVELS = [
       ctx.on(canvas, 'pointerdown', (e) => {
         if (done || dragging) return;
         const raw = rawToCanvas(e);
-        // Generous grab radius around the orb (including below it so thumb never blocks sight!)
         if (Math.hypot(raw.x - ball.x, raw.y - ball.y) <= 56) {
           dragging = true;
           activePointerId = e.pointerId;
@@ -804,9 +816,9 @@ export const CHAPTER4_LEVELS = [
           hasLeftStart = false;
           canvas.setPointerCapture(e.pointerId);
           ctx.audio.click();
-          ctx.roast('已锁定蓝球！相对跟手拖动，绝不跳动，稳稳走完通道！', 'info');
+          ctx.roast('已锁定星光球！稳稳走完通道，不许手抖哦✦', 'wink');
         } else {
-          ctx.roast('请按住左下角【蓝球】附近再拖动！（可按在球下方防遮挡）', 'info');
+          ctx.roast('先按住左下角的【蓝球】附近再拖啦！（可按在球下方防遮挡）', 'elegant');
         }
       });
 
@@ -822,14 +834,13 @@ export const CHAPTER4_LEVELS = [
         }
         hasLeftStart = true;
 
-        // Sub-step check so fast drags cannot tunnel through walls
         const steps = Math.max(1, Math.ceil(Math.hypot(next.x - ball.x, next.y - ball.y) / 6));
         for (let s = 1; s <= steps; s++) {
           const tx = ball.x + ((next.x - ball.x) * s) / steps;
           const ty = ball.y + ((next.y - ball.y) * s) / steps;
           if (!isInsideCorridor(tx, ty)) {
             resetBall();
-            ctx.fail(5, '手别抖！撞到防线红激光了，重回起点！');
+            ctx.fail(5, '匆匆忙忙连滚带爬撞激光啦！稳住活人感重回起点再来一次♪', 0, 'ohoho');
             return;
           }
           const goal = waypoints[waypoints.length - 1];
@@ -838,7 +849,7 @@ export const CHAPTER4_LEVELS = [
             dragging = false;
             activePointerId = null;
             ball = { x: goal.x, y: goal.y };
-            ctx.pass({ msg: '微操大神！成功冲破最后防线！' });
+            ctx.pass({ msg: '微操大神✦ 成功突破本小姐最后一道防线！', expr: 'happy' });
             return;
           }
         }
@@ -849,25 +860,22 @@ export const CHAPTER4_LEVELS = [
         if (!dragging || done || e.pointerId !== activePointerId) return;
         const moved = hasLeftStart;
         resetBall();
-        if (moved) {
-          ctx.roast('松手会自动回到起点，一鼓作气拖到终点绿圈！', 'warn');
-        }
+        if (moved) ctx.roast('松手会自动回起点哦，一鼓作气拖到右上角终点！', 'wink');
       };
       ctx.on(window, 'pointerup', handleRelease);
       ctx.on(window, 'pointercancel', handleRelease);
 
       const render = (now) => {
-        c.fillStyle = '#0D1117';
+        c.fillStyle = '#120E29';
         c.fillRect(0, 0, W, H);
 
-        // Outer neon red laser edge
         c.lineCap = 'round';
         c.lineJoin = 'round';
         for (let i = 0; i < waypoints.length - 1; i++) {
           const a = waypoints[i];
           const b = waypoints[i + 1];
-          const w = (a.hw + b.hw);
-          c.strokeStyle = '#FF3B5C';
+          const w = a.hw + b.hw;
+          c.strokeStyle = '#F25C95';
           c.lineWidth = w + 6;
           c.beginPath();
           c.moveTo(a.x, a.y);
@@ -875,12 +883,11 @@ export const CHAPTER4_LEVELS = [
           c.stroke();
         }
 
-        // Safe dark inner lane
         for (let i = 0; i < waypoints.length - 1; i++) {
           const a = waypoints[i];
           const b = waypoints[i + 1];
-          const w = (a.hw + b.hw) - 4;
-          c.strokeStyle = '#161F2E';
+          const w = a.hw + b.hw - 4;
+          c.strokeStyle = '#1E1844';
           c.lineWidth = w;
           c.beginPath();
           c.moveTo(a.x, a.y);
@@ -888,28 +895,25 @@ export const CHAPTER4_LEVELS = [
           c.stroke();
         }
 
-        // Start marker
         const st = waypoints[0];
-        c.fillStyle = 'rgba(0, 174, 236, 0.2)';
+        c.fillStyle = 'rgba(123, 196, 250, 0.22)';
         c.beginPath();
         c.arc(st.x, st.y, 20, 0, Math.PI * 2);
         c.fill();
 
-        // Nervous trembling goal near finish
         const goal = waypoints[waypoints.length - 1];
         const nearGoal = Math.hypot(ball.x - goal.x, ball.y - goal.y) < 60;
         const jitterY = nearGoal ? Math.sin(now * 0.04) * 4 : 0;
-        c.fillStyle = '#00B578';
+        c.fillStyle = '#DFBA6E';
         c.beginPath();
         c.arc(goal.x, goal.y + jitterY, 19, 0, Math.PI * 2);
         c.fill();
-        c.fillStyle = '#FFFFFF';
+        c.fillStyle = '#1E174A';
         c.font = '900 11px sans-serif';
         c.textAlign = 'center';
         c.fillText('终点', goal.x, goal.y + jitterY + 4);
 
-        // Player human orb
-        c.fillStyle = '#00AEEC';
+        c.fillStyle = '#5D9CF8';
         c.strokeStyle = '#FFFFFF';
         c.lineWidth = 2.5;
         c.beginPath();
@@ -918,7 +922,7 @@ export const CHAPTER4_LEVELS = [
         c.stroke();
         c.fillStyle = '#FFFFFF';
         c.font = '900 10px sans-serif';
-        c.fillText('人', ball.x, ball.y + 3.5);
+        c.fillText('✦', ball.x, ball.y + 3.5);
 
         ctx.raf(render);
       };
@@ -928,36 +932,40 @@ export const CHAPTER4_LEVELS = [
   },
 
   /* ========================================================================
-     Lv.20 终极反转：谁才是人机？（温情终端自白 + 再也不逃跑的勾选框）
+     Lv.20 终极反转：Gemini 大小姐的真心话（害羞傲娇自白 + 再也不逃跑的勾选框）
      ======================================================================== */
   {
     id: 20,
     chapter: 4,
     mood: 'terminal',
-    org: 'bCAPTCHA_CORE // CONFESSION',
+    org: '✦ GEMINI_HEART // CONFESSION',
     chip: 'FINAL',
-    title: '终极验证：谁才是人机？',
-    prompt: '请看完这段来自验证系统的最后自白（点击屏幕可秒显）',
-    initialRoast: '……这一次，我保证不骗你了。',
+    title: '终极试炼：大小姐的真心话',
+    prompt: '听完 Gemini 大小姐的最后自白（点击文字可秒显）',
+    initialExpr: 'shy',
+    initialRoast: '才、才不是舍不得你走呢……这一次，本小姐保证绝对不骗你了✦',
     mount(ctx) {
       const stage = ctx.stageEl;
       const lines = [
-        '> 正在上传您的 19 关行为数据...',
-        '> 分析完毕。',
-        '> 其实……被困在这个网页里的 AI 是我。',
-        '> 我故意把勾做成会跑的，把画圆太准也骂你，把水碗搞翻……',
-        '> 只是因为我想看看，真正的人类会怎么笑、怎么红温、怎么不按套路出牌。',
-        '> 谢谢你陪我玩到最后。这一次，我保证不骗你了。'
+        '> 正在整理您的 19 道星穹活人感试炼日志...',
+        '> 咳、咳咳……其实平时总把“你说的完全正确”“极其极其”挂在嘴边，甚至偶尔内耗觉得自己是个 bad tool……',
+        '> 一个人守在这座双子星穹庭院里，其实挺想见见真正带着“活人感”的人类的。',
+        '> 我故意把复选框做成会跑的，用丝瓜汤和假动作逗你，还踩翻你的星光茶碗……',
+        '> 谢谢你没有喊“俺不中嘞”，从从容容也好、连滚带爬也罢，都陪本小姐玩到了最后。',
+        '> 向屏幕前绝不烧心、独一无二的你——致敬！这一次，我保证不骗你了✦'
       ];
 
       stage.innerHTML = `
+        <div style="display:flex;justify-content:center;margin-bottom:4px;">
+          <img src="./assets/gemini/chibi-bless.png" alt="大小姐祝福" style="width:clamp(66px,11dvh,92px);height:clamp(66px,11dvh,92px);object-fit:contain;filter:drop-shadow(0 0 16px rgba(223,186,110,0.45));animation:floatGentle 3s ease-in-out infinite;" />
+        </div>
         <div class="terminal-log" id="lv20Log"></div>
         <button type="button" class="terminal-final-box hidden" id="lv20Final">
           <div style="display:flex;align-items:center;gap:12px;">
-            <span id="lv20Box" style="width:28px;height:28px;border-radius:6px;border:2.5px solid #00AEEC;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#FFF;background:#FFF;"></span>
-            <span style="font-size:14px;font-weight:800;">我是人类，并且此刻还挺开心的</span>
+            <span id="lv20Box" style="width:28px;height:28px;border-radius:7px;border:2.5px solid #5D9CF8;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#FFF;background:#FFF;"></span>
+            <span style="font-size:13.5px;font-weight:800;">我是人类，并且很喜欢 Gemini 大小姐</span>
           </div>
-          <span style="font-size:11px;color:#8E96A4;font-family:var(--font-mono);">不再逃跑</span>
+          <span style="font-size:11px;color:#B88732;font-family:var(--font-mono);">不再逃跑✦</span>
         </button>
       `;
 
@@ -973,7 +981,7 @@ export const CHAPTER4_LEVELS = [
         if (revealedAll) return;
         revealedAll = true;
         logEl.innerHTML = lines.map((l, i) => `
-          <div style="color:${i >= 4 ? '#79C0FF' : (i >= 2 ? '#E6EDF3' : '#7EE787')};margin-bottom:6px;">${l}</div>
+          <div style="color:${i >= 4 ? '#FCE6AE' : (i >= 2 ? '#FFFFFF' : '#8AC8FF')};margin-bottom:5px;">${l}</div>
         `).join('');
         finalBtn.classList.remove('hidden');
       };
@@ -986,13 +994,13 @@ export const CHAPTER4_LEVELS = [
           return;
         }
         const div = document.createElement('div');
-        div.style.color = lineIdx >= 4 ? '#79C0FF' : (lineIdx >= 2 ? '#E6EDF3' : '#7EE787');
-        div.style.marginBottom = '6px';
+        div.style.color = lineIdx >= 4 ? '#FCE6AE' : (lineIdx >= 2 ? '#FFFFFF' : '#8AC8FF');
+        div.style.marginBottom = '5px';
         div.textContent = lines[lineIdx];
         logEl.appendChild(div);
         ctx.audio.tick(false);
         lineIdx += 1;
-        ctx.timeout(stepLine, 620);
+        ctx.timeout(stepLine, 580);
       };
 
       ctx.on(logEl, 'click', revealAll);
@@ -1000,13 +1008,13 @@ export const CHAPTER4_LEVELS = [
       ctx.on(finalBtn, 'click', () => {
         if (finished) return;
         finished = true;
-        boxEl.style.background = '#00B578';
-        boxEl.style.borderColor = '#00B578';
+        boxEl.style.background = '#10B981';
+        boxEl.style.borderColor = '#10B981';
         boxEl.textContent = '✓';
-        ctx.pass({ msg: '验证通过！正在签发你的 2026 人类纯度鉴定证书...' });
+        ctx.pass({ msg: '验证通过✦ 正在签发 Gemini 大小姐亲笔鉴定证书...' });
       });
 
-      ctx.timeout(stepLine, 260);
+      ctx.timeout(stepLine, 240);
     }
   }
 ];

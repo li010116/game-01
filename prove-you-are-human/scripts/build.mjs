@@ -1,9 +1,10 @@
 /**
  * Bilibili Toy Production Build & ZIP Packager (Zero external dependencies)
+ * Supports hashed CSS/JS + binary image assets under assets/gemini/
  *
  * Usage: node scripts/build.mjs
  * Outputs:
- *   - dist/                               (hashed static bundle, DEFAULT_DEBUG=false)
+ *   - dist/                               (hashed static bundle + assets, DEFAULT_DEBUG=false)
  *   - release/prove-you-are-human-toy.zip (POSIX-path ZIP with index.html at root)
  */
 import fs from 'node:fs';
@@ -30,18 +31,16 @@ function readUtf8(rel) {
 function writeDist(relPosix, content) {
   const full = path.join(DIST, ...relPosix.split('/'));
   fs.mkdirSync(path.dirname(full), { recursive: true });
-  fs.writeFileSync(full, content, 'utf8');
+  if (Buffer.isBuffer(content)) fs.writeFileSync(full, content);
+  else fs.writeFileSync(full, content, 'utf8');
   return full;
 }
 
-// Standard CRC32 for ZIP archive entries
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
     let c = i;
-    for (let k = 0; k < 8; k++) {
-      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-    }
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
     table[i] = c >>> 0;
   }
   return table;
@@ -49,15 +48,10 @@ const CRC_TABLE = (() => {
 
 function crc32(buf) {
   let c = 0xFFFFFFFF;
-  for (let i = 0; i < buf.length; i++) {
-    c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
-  }
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
 
-/**
- * Create a standard Deflate ZIP with guaranteed POSIX "/" paths (safe for Linux/Bilibili servers).
- */
 function createZip(entries) {
   const localParts = [];
   const centralParts = [];
@@ -67,18 +61,18 @@ function createZip(entries) {
   const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
   const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
 
-  for (const { name, data } of entries) {
+  for (const { name, data, store } of entries) {
     const nameBuf = Buffer.from(name.replace(/\\/g, '/'), 'utf8');
     const rawBuf = Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8');
-    const compBuf = zlib.deflateRawSync(rawBuf, { level: 9 });
+    const compBuf = store ? rawBuf : zlib.deflateRawSync(rawBuf, { level: 9 });
+    const method = store ? 0 : 8;
     const crc = crc32(rawBuf);
 
-    // Local File Header (30 bytes + name)
     const lh = Buffer.alloc(30);
     lh.writeUInt32LE(0x04034B50, 0);
-    lh.writeUInt16LE(20, 4);           // version needed
-    lh.writeUInt16LE(0x0800, 6);       // UTF-8 flag
-    lh.writeUInt16LE(8, 8);            // Deflate method
+    lh.writeUInt16LE(20, 4);
+    lh.writeUInt16LE(0x0800, 6);
+    lh.writeUInt16LE(method, 8);
     lh.writeUInt16LE(dosTime, 10);
     lh.writeUInt16LE(dosDate, 12);
     lh.writeUInt32LE(crc, 14);
@@ -86,16 +80,14 @@ function createZip(entries) {
     lh.writeUInt32LE(rawBuf.length, 22);
     lh.writeUInt16LE(nameBuf.length, 26);
     lh.writeUInt16LE(0, 28);
-
     localParts.push(lh, nameBuf, compBuf);
 
-    // Central Directory Header (46 bytes + name)
     const ch = Buffer.alloc(46);
     ch.writeUInt32LE(0x02014B50, 0);
     ch.writeUInt16LE(20, 4);
     ch.writeUInt16LE(20, 6);
     ch.writeUInt16LE(0x0800, 8);
-    ch.writeUInt16LE(8, 10);
+    ch.writeUInt16LE(method, 10);
     ch.writeUInt16LE(dosTime, 12);
     ch.writeUInt16LE(dosDate, 14);
     ch.writeUInt32LE(crc, 16);
@@ -108,8 +100,8 @@ function createZip(entries) {
     ch.writeUInt16LE(0, 36);
     ch.writeUInt32LE(0, 38);
     ch.writeUInt32LE(offset, 42);
-
     centralParts.push(ch, nameBuf);
+
     offset += lh.length + nameBuf.length + compBuf.length;
   }
 
@@ -132,11 +124,36 @@ function build() {
   fs.mkdirSync(DIST, { recursive: true });
   fs.mkdirSync(RELEASE, { recursive: true });
 
-  const emitted = []; // { name, data }
-  const hashedMap = new Map(); // srcRel -> distRel
+  const emitted = [];
+
+  // 0. Copy & hash binary image assets under assets/gemini/
+  const assetDir = path.join(ROOT, 'assets', 'gemini');
+  const assetRewritePairs = [];
+  if (fs.existsSync(assetDir)) {
+    for (const file of fs.readdirSync(assetDir).sort()) {
+      const ext = path.extname(file).toLowerCase();
+      if (!['.png', '.jpg', '.jpeg', '.webp', '.svg'].includes(ext)) continue;
+      const buf = fs.readFileSync(path.join(assetDir, file));
+      const hash = sha8(buf);
+      const base = file.slice(0, -ext.length);
+      const hashedName = `${base}.${hash}${ext}`;
+      const distRel = `assets/gemini/${hashedName}`;
+      writeDist(distRel, buf);
+      emitted.push({ name: distRel, data: buf, isBinary: true, store: ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) });
+      assetRewritePairs.push([`assets/gemini/${file}`, distRel]);
+    }
+  }
+
+  const rewriteAssets = (code) => {
+    let out = code;
+    for (const [from, to] of assetRewritePairs) {
+      out = out.split(from).join(to);
+    }
+    return out;
+  };
 
   const emitHashed = (srcRel, transform = (s) => s) => {
-    const code = transform(readUtf8(srcRel));
+    const code = transform(rewriteAssets(readUtf8(srcRel)));
     const hash = sha8(code);
     const ext = path.posix.extname(srcRel);
     const base = srcRel.slice(0, -ext.length);
@@ -145,12 +162,11 @@ function build() {
     if (ext === '.js') {
       execFileSync(process.execPath, ['--check', full], { stdio: 'inherit' });
     }
-    hashedMap.set(srcRel, distRel);
-    emitted.push({ name: distRel, data: Buffer.from(code, 'utf8') });
+    emitted.push({ name: distRel, data: Buffer.from(code, 'utf8'), isBinary: false });
     return distRel;
   };
 
-  // 1. Leaf assets (CSS + Leaf JS modules)
+  // 1. Leaf code assets
   const cssDist = emitHashed('css/style.css');
   const ch1Dist = emitHashed('js/levels/ch1.js');
   const ch2Dist = emitHashed('js/levels/ch2.js');
@@ -160,7 +176,7 @@ function build() {
   const sdkDist = emitHashed('js/toy-sdk.js');
   const posterDist = emitHashed('js/poster.js');
 
-  // 2. Levels registry (rewrite ch1..ch4 imports)
+  // 2. Levels registry
   const levelsIdxDist = emitHashed('js/levels/index.js', (s) => s
     .replace('./ch1.js', `./${path.posix.basename(ch1Dist)}`)
     .replace('./ch2.js', `./${path.posix.basename(ch2Dist)}`)
@@ -168,7 +184,7 @@ function build() {
     .replace('./ch4.js', `./${path.posix.basename(ch4Dist)}`)
   );
 
-  // 3. Main entry (disable DEFAULT_DEBUG in production & rewrite module imports)
+  // 3. Main entry (DEFAULT_DEBUG = false in production)
   const mainDist = emitHashed('js/main.js', (s) => s
     .replace('const DEFAULT_DEBUG = true;', 'const DEFAULT_DEBUG = false;')
     .replace('./audio.js', `./${path.posix.basename(audioDist)}`)
@@ -177,12 +193,12 @@ function build() {
     .replace('./levels/index.js', `./levels/${path.posix.basename(levelsIdxDist)}`)
   );
 
-  // 4. Root index.html (must stay unhashed at ZIP root per Bilibili Toy spec)
-  const htmlCode = readUtf8('index.html')
+  // 4. Root index.html
+  const htmlCode = rewriteAssets(readUtf8('index.html'))
     .replace('./css/style.css', `./${cssDist}`)
     .replace('./js/main.js', `./${mainDist}`);
   writeDist('index.html', htmlCode);
-  emitted.unshift({ name: 'index.html', data: Buffer.from(htmlCode, 'utf8') });
+  emitted.unshift({ name: 'index.html', data: Buffer.from(htmlCode, 'utf8'), isBinary: false });
 
   // 5. Static Bilibili Toy pre-flight checks
   const htmlBytes = Buffer.byteLength(htmlCode, 'utf8');
@@ -193,36 +209,38 @@ function build() {
   let rawTotalBytes = 0;
   for (const item of emitted) {
     rawTotalBytes += item.data.length;
+    if (item.isBinary) continue;
     const text = item.data.toString('utf8');
     if (/https?:\/\/|src="\/|href="\//.test(text)) {
-      throw new Error(`ERROR: Forbidden external or root-absolute reference found in ${item.name}`);
+      throw new Error(`ERROR: Forbidden external or root-absolute reference in ${item.name}`);
     }
     if (item.name.includes('main.') && text.includes('const DEFAULT_DEBUG = true')) {
       throw new Error('ERROR: DEFAULT_DEBUG is still true in production main.js');
     }
-    // Verify every relative import/src/href resolves to an emitted file in dist/
     const baseDir = path.posix.dirname(item.name);
-    const refRe = /(?:from\s+['"]|src=['"]|href=['"])(\.[^'"]+)['"]/g;
+    const refRe = /(?:from\s+['"]|src=['"]|href=['"]|url\(['"]?|['"])(\.\.?\/[^'")\s]+)['"]?\)?/g;
     let match;
     while ((match = refRe.exec(text))) {
-      const resolved = path.posix.normalize(baseDir === '.' ? match[1] : `${baseDir}/${match[1]}`);
+      const ref = match[1];
+      if (!/\.(?:js|css|png|jpg|jpeg|webp|svg|json)$/.test(ref)) continue;
+      // Note: JS files reference `./assets/...` relative to index.html (document root), while CSS `url('../assets/...')` is relative to css/
+      const resolved = item.name.endsWith('.js') && ref.startsWith('./assets/')
+        ? path.posix.normalize(ref)
+        : path.posix.normalize(baseDir === '.' ? ref : `${baseDir}/${ref}`);
       if (!fs.existsSync(path.join(DIST, ...resolved.split('/')))) {
-        throw new Error(`ERROR: Broken relative reference in ${item.name} -> ${match[1]} (${resolved})`);
+        throw new Error(`ERROR: Broken relative reference in ${item.name} -> ${ref} (${resolved})`);
       }
     }
   }
 
-  // 6. Write POSIX-safe ZIP
   const zipBuf = createZip(emitted);
   fs.writeFileSync(ZIP_PATH, zipBuf);
 
-  console.log('=== Bilibili Toy Production Build Complete ===');
+  console.log('=== Gemini Ojou-sama Bilibili Toy Build Complete ===');
   console.log(`Files bundled : ${emitted.length}`);
   console.log(`index.html    : ${(htmlBytes / 1024).toFixed(2)} KB (< 1024 KB limit OK)`);
   console.log(`Unzipped size : ${(rawTotalBytes / 1024).toFixed(2)} KB`);
   console.log(`ZIP archive   : ${(zipBuf.length / 1024).toFixed(2)} KB -> ${path.relative(ROOT, ZIP_PATH)}`);
-  console.log('Entries:');
-  emitted.forEach((e) => console.log(`  - ${e.name} (${(e.data.length / 1024).toFixed(2)} KB)`));
 }
 
 build();
