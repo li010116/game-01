@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F102B" />
+  <title>魔导拼装：放学后的弹幕无双 · Spell Craft Academy</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="cabinet-shell" id="cabinetShell">
+
+    <!-- ===================================================================
+         SCREEN 1: ANIME TITLE & STARTER LOADOUT SCREEN
+         =================================================================== -->
+    <section class="title-screen" id="titleScreen">
+      <div class="title-bg" id="titleBg"></div>
+      <div class="title-scrim"></div>
+
+      <div class="title-top-bar">
+        <span class="title-badge">✦ BILIBILI TOY · 魔导拼装肉鸽</span>
+        <div class="title-top-actions">
+          <button class="icon-pill" id="btnTitleRank" type="button" title="魔导高分榜" style="display:inline-flex;align-items:center;gap:5px;"><span id="icoTitleTrophy">🏆</span> 榜单</button>
+          <button class="icon-pill" id="btnTitleMute" type="button" title="开关音效">🔊</button>
+        </div>
+      </div>
+
+      <div class="title-hero">
+        <img id="titleHeroImg" class="title-hero-img" alt="白银凛" />
+        <div class="title-logo-wrap">
+          <div class="title-eyebrow">AFTER-SCHOOL ARCANE DANMAKU</div>
+          <h1 class="title-main">魔导拼装<br><span>放学后的弹幕无双</span></h1>
+          <p class="title-sub">把「多重 · 追踪 · 分裂 · 命中触发」串进法杖，亲手拼出清屏核爆 BD！</p>
+        </div>
+      </div>
+
+      <div class="starter-section">
+        <div class="starter-head">选择初始法杖流派（局内可随时自由改法杖）</div>
+        <div class="starter-grid" id="starterGrid"></div>
+      </div>
+
+      <div class="title-cta-wrap">
+        <div class="diff-bar" id="diffBar" role="radiogroup" aria-label="难度选择">
+          <button class="diff-pill" data-diff="easy" type="button">🌱 学院见习</button>
+          <button class="diff-pill active" data-diff="normal" type="button">🔥 魔导实战</button>
+          <button class="diff-pill nightmare" data-diff="nightmare" type="button">💀 深渊噩梦 +50%分</button>
+        </div>
+        <button class="btn-start-glow" id="btnStartGame" type="button">
+          ✨ 展开魔导结界 · 开始战斗
+        </button>
+        <div class="title-control-tip">单指拖拽 / 鼠标 / WASD 走位闪避 · 魔杖自动索敌连发</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 2: FULL-VIEWPORT 60FPS BATTLEFIELD
+         =================================================================== -->
+    <section class="battle-screen hidden" id="battleScreen">
+      <canvas class="game-canvas" id="gameCanvas"></canvas>
+
+      <!-- Floating Top Arcane HUD -->
+      <header class="battle-hud">
+        <div class="bhud-row">
+          <div class="bhud-stat-group">
+            <span class="bhud-wave" id="hudWave">WAVE 01/15</span>
+            <span class="bhud-score tabular" id="hudScore">0</span>
+          </div>
+          <div class="bhud-center-bars">
+            <div class="hp-bar-wrap" title="学园结界耐久">
+              <span class="bar-icon" id="icoHudShield">🛡️</span>
+              <div class="bar-track"><i class="bar-fill hp" id="hudHpFill" style="width:100%"></i></div>
+              <span class="bar-val tabular" id="hudHpText">100/100</span>
+            </div>
+            <div class="exp-bar-wrap" title="魔导等级经验">
+              <span class="bar-icon" id="hudLvText">LV.1</span>
+              <div class="bar-track thin"><i class="bar-fill exp" id="hudExpFill" style="width:0%"></i></div>
+              <span class="bar-dps tabular" id="hudDps">0 DPS</span>
+            </div>
+          </div>
+          <div class="bhud-btns">
+            <button class="hud-mini-btn" id="btnClarity" type="button" title="切换清晰赏画模式（淡化我方弹幕）">✨</button>
+            <button class="hud-mini-btn" id="btnOpenWorkshop" type="button" title="法杖拼装工坊">🪄</button>
+            <button class="hud-mini-btn" id="btnBattleMute" type="button" title="音效">🔊</button>
+          </div>
+        </div>
+
+        <!-- Boss HP Banner with HD Boss Art Portrait (hidden unless boss alive) -->
+        <div class="boss-hud hidden" id="bossHud">
+          <img class="boss-portrait" id="bossPortrait" alt="Boss" />
+          <div class="boss-hud-body">
+            <div class="boss-hud-top">
+              <span class="boss-name" id="bossName">👑 终焉暗黑魔女 · 诺克斯</span>
+              <span class="boss-hp-num tabular" id="bossHpNum">100%</span>
+            </div>
+            <div class="boss-bar-track"><i id="bossHpFill" style="width:100%"></i></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Wave Announcement Toast -->
+      <div class="wave-banner hidden" id="waveBanner">
+        <div class="wave-banner-sub" id="waveBannerSub">ARCANE WAVE</div>
+        <div class="wave-banner-title" id="waveBannerTitle">第 1 波 · 暗影史莱姆来袭</div>
+      </div>
+
+      <!-- Anime Ultimate EX Cut-In Showcase -->
+      <div class="cutin-overlay hidden" id="cutinOverlay" data-theme="sakura">
+        <div class="cutin-speedlines"></div>
+        <div class="cutin-flash"></div>
+        <div class="cutin-strip">
+          <img id="cutinImg" class="cutin-img" alt="终极奥义" />
+          <div class="cutin-shine"></div>
+          <div class="cutin-caption">
+            <div class="cutin-tag-row">
+              <span class="cutin-badge" id="cutinBadge">EX BURST · 魔导奥义</span>
+              <span class="cutin-sub-en">✦ ULTIMATE ARCANE ✦</span>
+            </div>
+            <strong class="cutin-title" id="cutinTitle">🌸 千本樱极光风暴！！</strong>
+            <div class="cutin-desc" id="cutinDesc">消弹化晶 · 三段裂空樱刃暴风斩 · 魔导觉醒</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Live Wand Dock & Ultimate Button -->
+      <footer class="battle-dock">
+        <button class="wand-strip-btn" id="wandStripBtn" type="button" title="点击暂停并编辑法杖顺序">
+          <div class="wand-strip-head">
+            <span>🪄 当前法术链（点此改顺序）</span>
+            <span class="wand-warn hidden" id="wandWarnTag">⚠️ 增幅需放法术前面</span>
+          </div>
+          <div class="wand-strip-slots" id="wandStripSlots"></div>
+        </button>
+
+        <button class="ult-btn" id="btnUltimate" type="button" disabled>
+          <span class="ult-ring" id="ultRing"></span>
+          <span class="ult-icon" id="ultIconSlot">🌟</span>
+          <span class="ult-label" id="ultLabel">0%</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ===================================================================
+         MODAL 1: LEVEL-UP / WAVE CLEAR 3-PICK RUNE REWARD
+         =================================================================== -->
+    <div class="modal-mask hidden" id="upgradeModal">
+      <div class="modal-box upgrade-box">
+        <div class="modal-eyebrow">✦ LEVEL UP · 魔导共鸣 ✦</div>
+        <h2 class="modal-title" id="upgradeTitle">选择一枚新符文或圣遗物</h2>
+        <div class="upgrade-chain-preview" id="upgradeChainPreview"></div>
+        <div class="upgrade-cards" id="upgradeCards"></div>
+        <button class="btn-ghost-sm" id="btnUpgradeWorkshop" type="button">🪄 顺便去法杖工坊调整顺序</button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 2: MAGICRAFT WAND WORKSHOP (REORDER + FUSE + AUTO-OPTIMIZE)
+         =================================================================== -->
+    <div class="modal-mask hidden" id="workshopModal">
+      <div class="modal-box workshop-box">
+        <div class="ws-head">
+          <div>
+            <div class="modal-eyebrow">✦ ARCANE WAND WORKSHOP ✦</div>
+            <h2 class="modal-title">星辉法杖拼装工坊</h2>
+          </div>
+          <button class="btn-resume-sm" id="btnCloseWorkshop" type="button">▶ 继续战斗</button>
+        </div>
+
+        <div class="ws-rule-tip">
+          💡 <strong>拼装口诀</strong>：蓝色<code>[增幅]</code>强化紧跟在后的粉色<code>[法术]</code>；紫色<code>[🔗触发]</code>让前法术命中时自动释放后法术！点两格即可互换。
+        </div>
+
+        <div class="ws-section-head">
+          <span>🪄 法杖激活槽位（从左到右依次触发）</span>
+          <div class="ws-tools">
+            <button class="ws-tool-btn gold hidden" id="btnFuseAll" type="button">⬆️ 同名升星</button>
+            <button class="ws-tool-btn" id="btnAutoSort" type="button">✨ 一键最优排阵</button>
+          </div>
+        </div>
+        <div class="ws-wand-grid" id="wsWandGrid"></div>
+        <div class="ws-compiled-info" id="wsCompiledInfo"></div>
+
+        <div class="ws-section-head" style="margin-top:8px;">
+          <span>🎒 备用符文背包（点击任意槽位互换）</span>
+          <span class="ws-sel-hint" id="wsSelHint">点击任意符文开始交换</span>
+        </div>
+        <div class="ws-bag-grid" id="wsBagGrid"></div>
+
+        <div class="ws-inspect" id="wsInspect">选中符文查看详细效果，或把「多重 + 追踪 + 核心法术 + 触发 + 火球」串在一起试试！</div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 2B: ARCADE GAME OVER OVERLAY (EDITORIAL ANIME PRESENTATION)
+         =================================================================== -->
+    <div class="modal-mask defeat-mask hidden" id="defeatModal">
+      <div class="defeat-stage">
+        <img class="defeat-bg-rin" id="defeatRinImg" alt="" />
+        <div class="defeat-vignette"></div>
+
+        <div class="defeat-panel">
+          <div class="defeat-header">
+            <div class="defeat-h-left">
+              <div class="defeat-kicker" id="defeatEyebrow">STAGE 01 · 防线崩解</div>
+              <h2 class="defeat-title" id="defeatTitle">GAME OVER</h2>
+              <div class="defeat-rank-sub" id="defeatRankSub">称号 · 差点被史莱姆淹没</div>
+            </div>
+            <div class="defeat-seal" id="defeatSeal">C</div>
+          </div>
+
+          <div class="defeat-killer-line">
+            <img class="defeat-boss-thumb" id="defeatNemesisImg" alt="" />
+            <div class="defeat-killer-meta">
+              <span class="defeat-killer-lbl">致命来源</span>
+              <strong class="defeat-cause-val" id="defeatCause">暗影史莱姆 强行突破结界</strong>
+              <span class="defeat-nemesis-sub" id="defeatNemesisName">暗影史莱姆皇 · 100%</span>
+            </div>
+          </div>
+
+          <div class="defeat-ledger">
+            <div class="d-cell"><span class="d-k">本局得分</span><strong class="d-v tabular" id="defeatScore">0</strong></div>
+            <div class="d-cell"><span class="d-k">讨伐首领</span><strong class="d-v tabular" id="defeatBosses">0</strong></div>
+            <div class="d-cell"><span class="d-k">击破魔物</span><strong class="d-v tabular" id="defeatKills">0</strong></div>
+            <div class="d-cell"><span class="d-k">峰值秒伤</span><strong class="d-v tabular" id="defeatDps">0</strong></div>
+          </div>
+
+          <div class="defeat-wand-row">
+            <span class="defeat-wand-lbl">终局构筑</span>
+            <div class="defeat-wand-chain" id="defeatWandChain"></div>
+          </div>
+
+          <div class="defeat-actions">
+            <button class="btn-arcade-retry" id="btnDefeatQuickRetry" type="button">再来一局</button>
+            <div class="defeat-sub-btns">
+              <button class="btn-arcade-sub" id="btnDefeatReport" type="button">战报海报</button>
+              <button class="btn-arcade-sub" id="btnDefeatRank" type="button">排行榜</button>
+              <button class="btn-arcade-sub" id="btnDefeatBackTitle" type="button">回标题</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SCREEN 3: RESULT & SHAREABLE BD REPORT CARD
+         =================================================================== -->
+    <section class="result-screen hidden" id="resultScreen">
+      <div class="result-panel">
+        <div class="result-badge" id="resultBadge">✦ VICTORY · 魔女讨伐完成 ✦</div>
+        <h2 class="result-title" id="resultTitle">放学后的魔导防线守卫成功！</h2>
+        <p class="result-sub" id="resultSub">最高波次 W.15 · 峰值 1,280 DPS</p>
+
+        <div class="poster-wrap">
+          <img id="bdPosterImg" class="poster-img" alt="魔导法杖 BD 战报卡" />
+          <div class="poster-tip">📱 手机长按保存《魔导法杖 BD 战报卡》，去评论区晒出你的离谱法术链！</div>
+        </div>
+
+        <div class="name-row">
+          <label for="playerNameInput">署名</label>
+          <input id="playerNameInput" type="text" maxlength="14" placeholder="输入 B 站昵称重新盖章" />
+          <button class="ws-tool-btn" id="btnRenamePoster" type="button">刷新战报</button>
+        </div>
+
+        <div class="result-btn-stack">
+          <button class="btn-start-glow hidden" id="btnEnterEndless" type="button">🔥 保留当前神装法杖 · 挑战无尽深渊！</button>
+          <button class="btn-copy-bd" id="btnCopyBD" type="button">📋 一键复制 BD 战绩晒分文案</button>
+          <div class="result-btn-row">
+            <button class="btn-sec" id="btnDownloadBD" type="button">💾 保存高清战报</button>
+            <button class="btn-sec" id="btnResultRank" type="button">🏆 魔导高分周榜</button>
+          </div>
+          <button class="btn-ghost-sm" id="btnBackTitle" type="button">🔄 返回选流派再开一局</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MODAL 3: WEEKLY LEADERBOARD
+         =================================================================== -->
+    <div class="modal-mask hidden" id="rankModal">
+      <div class="modal-box rank-box">
+        <div class="ws-head">
+          <div>
+            <div class="modal-eyebrow">✦ WEEKLY HALL OF FAME ✦</div>
+            <h2 class="modal-title">🏆 星辉学园 · 魔导高分周榜</h2>
+          </div>
+          <button class="icon-pill" id="btnCloseRank" type="button">✕</button>
+        </div>
+        <div class="rank-meta">
+          <span id="rankSourceNote">全站高分周榜</span>
+          <button class="ws-tool-btn" id="btnRefreshRank" type="button">↻ 刷新</button>
+        </div>
+        <div class="rank-status hidden" id="rankStatus"></div>
+        <div class="rank-list" id="rankList"></div>
+        <div class="rank-my-foot" id="rankMyFoot"></div>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

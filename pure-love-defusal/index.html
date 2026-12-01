@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF5C8D" />
+  <title>纯爱战神：紧急拆雷 · 樱丘学园恋爱番救场行动</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body data-theme="sakura" data-chapter="1" data-heat="0">
+  <!-- Anime Backdrop & Drifting Sakura Petals -->
+  <div class="scene-backdrop" id="sceneBackdrop" aria-hidden="true"></div>
+  <div class="scene-tint" aria-hidden="true"></div>
+  <canvas class="petal-canvas" id="petalCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell" id="appShell">
+
+    <!-- Top Romcom HUD -->
+    <header class="hud" id="hud">
+      <div class="hud-track">
+        <div class="hud-metric">
+          <span class="hud-k">SCENE</span>
+          <span class="hud-v hud-lv tabular" id="hudLevel">01/16</span>
+        </div>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <div class="hud-metric">
+          <span class="hud-k">TIME</span>
+          <span class="hud-v tabular" id="hudTimer">00:00.00</span>
+        </div>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <div class="hud-metric hud-pain-wrap" id="hudPainWrap" title="胃痛指数（BE 风险）">
+          <span class="hud-k">胃痛指数</span>
+          <div class="hud-pain-row">
+            <span class="hud-v hud-pain tabular" id="hudPain">0%</span>
+            <span class="pain-mini-bar"><i id="hudPainFill" style="width:0%"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="hud-icon-btn" id="btnTheme" type="button" aria-label="切换樱花/晚霞主题" title="切换樱花/晚霞主题">🌅</button>
+        <button class="hud-icon-btn" id="btnRank" type="button" aria-label="纯爱速通周榜" title="纯爱速通周榜">🏆</button>
+        <button class="hud-icon-btn" id="btnMute" type="button" aria-label="音效开关" title="音效开关">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Galgame Defusal Episode Card -->
+    <main class="card" id="gameCard">
+      <span class="corner-sakura tl" aria-hidden="true">✿</span>
+      <span class="corner-sakura tr" aria-hidden="true">✿</span>
+      <span class="corner-sakura bl" aria-hidden="true">✿</span>
+      <span class="corner-sakura br" aria-hidden="true">✿</span>
+
+      <!-- 16-Episode Progress Strip -->
+      <div class="progress-strip" id="progressStrip" aria-hidden="true"></div>
+
+      <!-- Episode Header -->
+      <div class="card-header" id="cardHeader">
+        <div class="brand-group">
+          <div class="sakura-emblem" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="16" fill="#FFF0F5" stroke="#FF8BB3" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <g transform="translate(18,18)" fill="#FF5C8D">
+                <ellipse cx="0" cy="-7" rx="4" ry="6.2"/>
+                <ellipse cx="6.6" cy="-2.2" rx="4" ry="6.2" transform="rotate(72 6.6 -2.2)"/>
+                <ellipse cx="4.1" cy="5.7" rx="4" ry="6.2" transform="rotate(144 4.1 5.7)"/>
+                <ellipse cx="-4.1" cy="5.7" rx="4" ry="6.2" transform="rotate(216 -4.1 5.7)"/>
+                <ellipse cx="-6.6" cy="-2.2" rx="4" ry="6.2" transform="rotate(288 -6.6 -2.2)"/>
+              </g>
+              <circle cx="18" cy="18" r="3.4" fill="#FFE082"/>
+            </svg>
+            <span class="live-pulse"></span>
+          </div>
+          <div class="brand-meta">
+            <div class="brand-org" id="brandOrg">🌸 樱丘学园剧组 · PURE LOVE DEFUSAL</div>
+            <h1 class="level-title" id="levelTitle">长腿的直球选项</h1>
+          </div>
+        </div>
+        <span class="ep-chip" id="epChip">EP.01</span>
+      </div>
+
+      <!-- Mission Banner -->
+      <div class="level-prompt-wrap">
+        <span class="prompt-tag" id="promptTag">拆雷</span>
+        <div class="level-prompt" id="levelPrompt">抓住逃跑的直球告白选项，绝不选钢铁直男回复！</div>
+      </div>
+
+      <!-- Interactive Anime Episode Stage -->
+      <div class="stage-bezel">
+        <section class="stage" id="stage" aria-live="polite"></section>
+      </div>
+
+      <!-- Hoshino Sakura Live 8-Expression Galgame Dialogue Box -->
+      <div class="vn-bar" id="vnBar" data-mood="happy">
+        <button class="heroine-portrait-frame" id="portraitFrame" type="button" title="戳一戳星野樱" aria-label="戳一戳星野樱">
+          <img id="heroinePortrait" class="heroine-portrait" alt="星野樱" />
+          <span class="portrait-petal" aria-hidden="true">✿</span>
+        </button>
+        <div class="vn-bubble">
+          <div class="vn-speaker-row">
+            <span class="vn-speaker" id="vnSpeaker">🌸 星野 樱</span>
+            <span class="vn-mood-tag" id="vnMoodTag">温柔微笑</span>
+          </div>
+          <span class="vn-text" id="vnText">这周末樱花开了呢……你要不要，和我两个人一起去神社呀？</span>
+        </div>
+      </div>
+
+      <!-- Card Footer -->
+      <footer class="card-footer" id="cardFooter">
+        <div class="footer-left">
+          <button class="skip-btn hidden" id="btnSkip" type="button">
+            💊 先吃胃药跳过本集 (+30s)
+          </button>
+          <span class="status-note" id="statusNote">
+            <span class="live-dot"></span> 纯爱结界实时守护中
+          </span>
+        </div>
+        <button class="footer-links" id="footerLinks" type="button">纯爱 · 拆雷 · 绝不胃痛</button>
+      </footer>
+
+      <!-- Pass Flash Overlay with Chibi Sticker -->
+      <div class="pass-flash hidden" id="passFlash">
+        <div class="pass-flash-inner">
+          <img class="pass-chibi" id="passChibi" alt="纯爱救场成功" />
+          <div class="pass-flash-body">
+            <span class="pass-badge-pill">♥ FLAG DEFUSED</span>
+            <span class="pass-flash-msg" id="passFlashMsg">完美拆雷！青梅好感度暴涨♪</span>
+            <span class="pass-flash-tip">轻点任意处进入下一名场面 ✿</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Chapter Interlude Overlay -->
+    <div class="overlay hidden" id="chapterOverlay">
+      <div class="chapter-card">
+        <div class="chapter-art-wrap">
+          <img id="chapterArt" class="chapter-art" alt="星野樱" />
+        </div>
+        <div class="chapter-tag" id="chapterTag">ACT 02 · 物理拆 UI</div>
+        <h2 class="chapter-name" id="chapterName">天台与修罗场的物理拆弹</h2>
+        <p class="chapter-desc" id="chapterDesc">胃痛编剧加大火力了！准备好徒手撕掉所有 BE 剧本了吗？</p>
+        <div class="chapter-hint">点击任意处继续守卫纯爱 ♥</div>
+      </div>
+    </div>
+
+    <!-- Final Result & Shareable Certificate Poster Screen -->
+    <section class="result-screen hidden" id="resultScreen">
+      <div class="result-card">
+        <div class="result-head">
+          <div class="result-eyebrow">♥ SAKURA-GAOKA PURE LOVE CERTIFIED ♥</div>
+          <h2>🎉 16 个名场面全部 HE 救场成功！</h2>
+          <p class="result-sub" id="resultSub">《星野樱亲签 · 特级纯爱战神执勤评估书》已盖章</p>
+        </div>
+
+        <div class="cert-wrap">
+          <div class="cert-frame">
+            <img id="certImage" class="cert-img" alt="纯爱战神执勤评估书" />
+          </div>
+          <div class="cert-tip">📱 手机长按保存评估书，晒出【纯爱战力 + 五维雷达图】去评论区约战！</div>
+        </div>
+
+        <div class="name-row">
+          <label for="playerNameInput">署名</label>
+          <input id="playerNameInput" type="text" maxlength="14" placeholder="输入B站昵称让樱重新盖章" />
+          <button id="btnRenameCert" class="btn-mini" type="button">重新盖章</button>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn-primary" id="btnCopyShare" type="button">📋 一键复制评论区晒分文案</button>
+          <div class="result-actions-row">
+            <button class="btn-secondary" id="btnDownloadCert" type="button">💾 下载高清评估书</button>
+            <button class="btn-secondary" id="btnResultRank" type="button">🏆 纯爱速通周榜</button>
+          </div>
+          <div class="result-actions-row">
+            <button class="btn-outline" id="btnReplay" type="button">🔄 再守护樱一次</button>
+            <button class="btn-pink" id="btnFastReplay" type="button">⚡ 速通无过场模式</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Speedrun Leaderboard Modal -->
+    <div class="modal-backdrop hidden" id="rankModal">
+      <div class="modal-panel">
+        <div class="modal-head">
+          <div class="modal-title-group">
+            <h3>🏆 樱丘学园 · 纯爱战神速通榜</h3>
+            <span class="modal-sub">按有效耗时排序 · 谁是最快拆光 BE 雷的纯爱真神？</span>
+          </div>
+          <button class="modal-close" id="btnCloseRank" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="rank-meta-bar">
+          <span id="rankSourceNote">全站周榜 · 同分先到先赢</span>
+          <button class="btn-mini" id="btnRefreshRank" type="button">↻ 刷新</button>
+        </div>
+        <div class="rank-status hidden" id="rankStatus"></div>
+        <div class="rank-list" id="rankList"></div>
+        <div class="rank-my-bar" id="rankMyBar"></div>
+      </div>
+    </div>
+
+    <!-- Collapsible Debug Toolbar (Auto-disabled in production build) -->
+    <aside class="debug-bar hidden" id="debugBar">
+      <button class="dbg-toggle" id="dbgToggle" type="button">🛠️ DBG</button>
+      <div class="dbg-controls" id="dbgControls">
+        <button class="dbg-btn" id="dbgPrev" type="button">⏮</button>
+        <select class="dbg-select" id="dbgSelect" aria-label="选择关卡"></select>
+        <button class="dbg-btn" id="dbgNext" type="button">⏭</button>
+        <button class="dbg-btn" id="dbgCert" type="button">📄 评估书</button>
+        <button class="dbg-btn" id="dbg307" type="button">307044</button>
+      </div>
+    </aside>
+
+    <!-- Floating Toast -->
+    <div class="toast hidden" id="toast"></div>
+  </div>
+
+  <!-- Celebration Confetti & Sakura Burst Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
