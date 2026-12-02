@@ -55,10 +55,14 @@ const els = {
   battleScreen: document.getElementById('battleScreen'),
   gameCanvas: document.getElementById('gameCanvas'),
   hudWave: document.getElementById('hudWave'),
+  hudStageName: document.getElementById('hudStageName'),
+  hudDiffTag: document.getElementById('hudDiffTag'),
   hudScore: document.getElementById('hudScore'),
   hudHpFill: document.getElementById('hudHpFill'),
+  hudHpTrail: document.getElementById('hudHpTrail'),
   hudHpText: document.getElementById('hudHpText'),
   hudLvText: document.getElementById('hudLvText'),
+  hudFormBadge: document.getElementById('hudFormBadge'),
   hudExpFill: document.getElementById('hudExpFill'),
   hudDps: document.getElementById('hudDps'),
   hudGraze: document.getElementById('hudGraze'),
@@ -71,12 +75,14 @@ const els = {
   bossName: document.getElementById('bossName'),
   bossHpNum: document.getElementById('bossHpNum'),
   bossHpFill: document.getElementById('bossHpFill'),
+  bossHpTrail: document.getElementById('bossHpTrail'),
   waveBanner: document.getElementById('waveBanner'),
   waveBannerSub: document.getElementById('waveBannerSub'),
   waveBannerTitle: document.getElementById('waveBannerTitle'),
   cutinOverlay: document.getElementById('cutinOverlay'),
   cutinImg: document.getElementById('cutinImg'),
   cutinBadge: document.getElementById('cutinBadge'),
+  cutinTierPill: document.getElementById('cutinTierPill'),
   cutinTitle: document.getElementById('cutinTitle'),
   cutinDesc: document.getElementById('cutinDesc'),
   wandDockPanel: document.getElementById('wandDockPanel'),
@@ -91,6 +97,7 @@ const els = {
 
   upgradeModal: document.getElementById('upgradeModal'),
   upgradeTitle: document.getElementById('upgradeTitle'),
+  upgradeEvoBanner: document.getElementById('upgradeEvoBanner'),
   upgradeChainPreview: document.getElementById('upgradeChainPreview'),
   upgradeCards: document.getElementById('upgradeCards'),
   btnUpgradeWorkshop: document.getElementById('btnUpgradeWorkshop'),
@@ -197,7 +204,10 @@ const els = {
   customStarterModal: document.getElementById('customStarterModal'),
   btnCloseCustomStarter: document.getElementById('btnCloseCustomStarter'),
   customSlotBar: document.getElementById('customSlotBar'),
+  customChainLive: document.getElementById('customChainLive'),
+  customFilterTabs: document.getElementById('customFilterTabs'),
   customRunePool: document.getElementById('customRunePool'),
+  btnRandomCustomStarter: document.getElementById('btnRandomCustomStarter'),
   btnCopyCustomCode: document.getElementById('btnCopyCustomCode'),
   btnSaveCustomStarter: document.getElementById('btnSaveCustomStarter'),
 
@@ -222,6 +232,7 @@ const app = {
   customStarterRunes: loadSavedCustomStarter(),
   customDraftRunes: loadSavedCustomStarter(),
   customEditSlot: 0,
+  customFilter: 'all',
   difficulty: 'normal',
   maxSlots: 6,
   wandSlots: [],
@@ -542,14 +553,35 @@ function renderCustomStarterModal() {
   if (!els.customSlotBar || !els.customRunePool) return;
   els.customSlotBar.innerHTML = app.customDraftRunes.map((id, idx) => {
     const def = RUNE_DEFS[id] || RUNE_DEFS.whale_tide;
-    return `
-      <button class="custom-slot-btn ${app.customEditSlot === idx ? 'active' : ''}" data-slot="${idx}" type="button">
-        <span>槽位 0${idx + 1} · ${def.kind === 'core' ? '核心' : (def.kind === 'trigger' ? '触发' : '修饰')}</span>
+    const isAct = app.customEditSlot === idx;
+    const arrow = idx > 0 ? '<span class="custom-slot-arrow">→</span>' : '';
+    return `${arrow}
+      <button class="custom-slot-btn kind-${def.kind} ${isAct ? 'active' : ''}" data-slot="${idx}" type="button">
+        ${isAct ? '<span class="custom-slot-editing">修改中</span>' : ''}
+        <span>0${idx + 1} · ${def.kind === 'core' ? '核心' : (def.kind === 'trigger' ? '触发' : '修饰')}</span>
         ${renderIconHtml(`icon-${def.id}`, def.code, '')}
         <strong>${def.short}</strong>
       </button>
     `;
   }).join('');
+
+  if (els.customChainLive) {
+    const runes = app.customDraftRunes.map((id) => createRune(id, 1));
+    const compiled = compileWand(runes);
+    const castCount = compiled.casts.length;
+    const avgCd = castCount
+      ? (compiled.casts.reduce((s, c) => s + (c.cooldown || 0.6), 0) / castCount).toFixed(2)
+      : '—';
+    const syns = detectSynergies(runes);
+    const synNote = syns.length ? ` · 已凑齐「${syns[0].short}」共鸣！` : '';
+    els.customChainLive.textContent = `链路预览：${castCount} 枚核心自动轮射（平均间隔 ${avgCd}s）${synNote}`;
+  }
+
+  if (els.customFilterTabs) {
+    els.customFilterTabs.querySelectorAll('.custom-filter-tab').forEach((t) => {
+      t.classList.toggle('active', t.dataset.kind === app.customFilter);
+    });
+  }
 
   els.customSlotBar.querySelectorAll('.custom-slot-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -559,15 +591,24 @@ function renderCustomStarterModal() {
     });
   });
 
-  const poolRunes = Object.values(RUNE_DEFS).filter((r) => r.kind !== 'relic');
+  const poolRunes = Object.values(RUNE_DEFS).filter((r) => {
+    if (r.kind === 'relic') return false;
+    return app.customFilter === 'all' || r.kind === app.customFilter;
+  });
   const currentId = app.customDraftRunes[app.customEditSlot];
   els.customRunePool.innerHTML = poolRunes.map((def) => {
-    const kindLabel = def.kind === 'core' ? '施法核心' : (def.kind === 'trigger' ? '触发' : '修饰');
+    const kindLabel = def.kind === 'core' ? '施法核心' : (def.kind === 'trigger' ? '触发连接' : '弹道修饰');
+    const statTag = def.kind === 'core' ? `伤${def.baseDamage} · ${def.cooldown}s` : kindLabel;
     return `
-      <button class="custom-pool-btn ${def.id === currentId ? 'selected' : ''}" data-rune="${def.id}" type="button">
-        ${renderIconHtml(`icon-${def.id}`, def.code, '')}
-        <span>${kindLabel}</span>
-        <strong>${def.short}</strong>
+      <button class="custom-pool-btn kind-${def.kind} ${def.id === currentId ? 'selected' : ''}" data-rune="${def.id}" type="button">
+        <div class="custom-pool-head">
+          ${renderIconHtml(`icon-${def.id}`, def.code, '')}
+          <div class="custom-pool-meta">
+            <strong>${def.short}</strong>
+            <span class="custom-pool-kind">${statTag}</span>
+          </div>
+        </div>
+        <p class="custom-pool-desc">${def.desc}</p>
       </button>
     `;
   }).join('');
@@ -675,8 +716,41 @@ function startBattle(customStartRunes = null) {
 /* =========================================================================
    LEVEL-UP 3-PICK UPGRADE MODAL (WITH LIVE IMPACT PREVIEW)
    ========================================================================= */
-function openUpgradeModal(reason) {
+function openUpgradeModal(reason, evolution = null, nextForm = null, curLevel = 1) {
   els.upgradeTitle.textContent = reason || '选择新词条或圣遗物';
+  if (els.upgradeEvoBanner) {
+    if (evolution) {
+      els.upgradeEvoBanner.classList.remove('is-progress');
+      els.upgradeEvoBanner.style.setProperty('--evo-c1', evolution.color || '#38BDF8');
+      els.upgradeEvoBanner.style.setProperty('--evo-c2', evolution.color2 || '#FDE047');
+      els.upgradeEvoBanner.innerHTML = `
+        <div class="evo-banner-head">
+          <span class="evo-banner-tag">${evolution.code} · 形态进化</span>
+          <strong>${evolution.title}</strong>
+        </div>
+        <div class="evo-banner-perk">✦ ${evolution.perkSummary}</div>
+        <div class="evo-banner-ult">⚡ ${evolution.ultUpgradeDesc}</div>
+      `;
+      els.upgradeEvoBanner.classList.remove('hidden');
+    } else if (nextForm) {
+      const remain = Math.max(1, nextForm.minLevel - curLevel);
+      els.upgradeEvoBanner.classList.add('is-progress');
+      els.upgradeEvoBanner.style.setProperty('--evo-c1', nextForm.color || '#38BDF8');
+      els.upgradeEvoBanner.style.setProperty('--evo-c2', nextForm.color2 || '#FDE047');
+      els.upgradeEvoBanner.innerHTML = `
+        <div class="evo-banner-head">
+          <span class="evo-banner-tag">进化预告</span>
+          <strong>下一形态：${nextForm.title}</strong>
+          <span class="evo-banner-remain">LV.${nextForm.minLevel} 解锁 · 还差 ${remain} 级</span>
+        </div>
+      `;
+      els.upgradeEvoBanner.classList.remove('hidden');
+    } else {
+      els.upgradeEvoBanner.classList.add('hidden');
+      els.upgradeEvoBanner.classList.remove('is-progress');
+      els.upgradeEvoBanner.innerHTML = '';
+    }
+  }
   els.upgradeChainPreview.innerHTML = app.wandSlots.filter(Boolean).map((r) => {
     const def = RUNE_DEFS[r.id];
     return `<span class="defeat-rune-chip kind-${def.kind}">${renderIconHtml(`icon-${r.id}`, def.code, 'defeat-rune-ico')}<span class="defeat-rune-name">${def.short}${r.level > 1 ? `★${r.level}` : ''}</span></span>`;
@@ -1077,7 +1151,7 @@ async function handleRunEnd(res) {
   }
 
   els.defeatScore.textContent = ev.score.toLocaleString();
-  els.defeatBosses.textContent = `${ev.bossesSlain}/15`;
+  els.defeatBosses.textContent = `${ev.bossesSlain}/16`;
   els.defeatGraze.textContent = String(ev.grazeCount || 0);
   els.defeatDps.textContent = String(ev.peakDps || 0);
 
@@ -1102,7 +1176,7 @@ async function showResultPoster(res, ev = evaluateBattleRun(res)) {
   els.resultScreen.classList.remove('hidden');
 
   els.resultBadge.textContent = ev.victory
-    ? 'VICTORY // 15/15 终焉神殿踏破'
+    ? 'VICTORY // 16/16 终焉神殿踏破'
     : `BENCHMARK RECORD // 止步第 ${ev.wave} 关`;
   els.resultTitle.textContent = ev.victory
     ? '闭源神殿单通完成'
@@ -1252,7 +1326,7 @@ function renderCodexView() {
   const synDone = new Set(toySDK.saveData.codexSynergies || []);
   const clearedCount = BOSS_CODEX.filter((b) => (rec[b.sprite]?.wins || 0) > 0).length;
 
-  els.codexTitle.textContent = `全收录图鉴 (Boss ${clearedCount}/15 · 词条 15 · 小怪 12)`;
+  els.codexTitle.textContent = `全收录图鉴 (Boss ${clearedCount}/16 · 词条 15 · 小怪 14)`;
   els.codexTabs?.querySelectorAll('.codex-tab').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === codexState.tab);
   });
@@ -1492,7 +1566,18 @@ async function boot() {
     },
     onUltimateCutin(theme) {
       els.cutinOverlay.dataset.theme = theme.id || 'whale';
+      els.cutinOverlay.dataset.tier = String(theme.tier || 1);
+      if (theme.formColor) els.cutinOverlay.style.setProperty('--evo-c1', theme.formColor);
+      if (theme.formColor2) els.cutinOverlay.style.setProperty('--evo-c2', theme.formColor2);
       els.cutinBadge.textContent = theme.badge;
+      if (els.cutinTierPill) {
+        if ((theme.tier || 1) > 1) {
+          els.cutinTierPill.textContent = theme.tierCode || `STAGE ${theme.tierRoman || theme.tier}`;
+          els.cutinTierPill.classList.remove('hidden');
+        } else {
+          els.cutinTierPill.classList.add('hidden');
+        }
+      }
       els.cutinTitle.textContent = theme.title;
       els.cutinDesc.textContent = theme.desc;
       els.cutinImg.src = getArtUrl(getSkinDef(app.skin).cutin);
@@ -1513,48 +1598,85 @@ async function boot() {
       }, 1340);
     },
     onHudUpdate(h) {
-      els.hudWave.textContent = h.endless ? `∞ W.${h.wave}` : `W.${String(h.wave).padStart(2, '0')}/15`;
+      els.hudWave.textContent = h.endless ? `∞ W.${h.wave}` : `W.${String(h.wave).padStart(2, '0')}/16`;
+      if (els.hudStageName) els.hudStageName.textContent = h.stageShort || '';
+      if (els.hudDiffTag) {
+        const diffShort = h.diffKey === 'easy' ? '见习' : (h.diffKey === 'nightmare' ? '噩梦' : '魔导');
+        els.hudDiffTag.textContent = diffShort;
+        els.hudDiffTag.dataset.diff = h.diffKey || 'normal';
+      }
       els.hudScore.textContent = h.score.toLocaleString();
-      els.hudHpFill.style.width = `${Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100))}%`;
+      const hpPct = Math.max(0, Math.min(100, (h.hp / Math.max(1, h.maxHp)) * 100));
+      els.hudHpFill.style.width = `${hpPct}%`;
+      els.hudHpFill.dataset.low = hpPct < 35 ? '1' : '0';
+      if (els.hudHpTrail) els.hudHpTrail.style.width = `${hpPct}%`;
       els.hudHpText.textContent = `${h.hp}/${h.maxHp}`;
       els.hudLvText.textContent = `LV.${h.level}`;
+      if (els.hudFormBadge) {
+        const tier = h.formTier || 1;
+        els.hudFormBadge.textContent = h.nextFormLevel
+          ? `${h.formRoman || 'I'}阶→${h.nextFormLevel}`
+          : `${h.formRoman || 'V'}阶MAX`;
+        els.hudFormBadge.dataset.tier = String(tier);
+        if (h.formColor) els.hudFormBadge.style.setProperty('--form-color', h.formColor);
+      }
       els.hudExpFill.style.width = `${h.expPct}%`;
+      if (h.formColor) els.hudExpFill.style.setProperty('--exp-color', h.formColor);
       els.hudDps.textContent = `${h.dps} DPS`;
       els.hudGraze.textContent = `擦弹 ${h.graze}`;
       els.hudGraze.classList.toggle('hot', h.graze > 0);
 
       const ready = h.ultPct >= 100;
+      const tier = h.formTier || 1;
       els.btnUltimate.disabled = !ready;
       els.btnUltimate.classList.toggle('ready', ready);
+      els.btnUltimate.dataset.tier = String(tier);
       els.btnUltimate.style.setProperty('--ult-pct', String(h.ultPct));
       if (els.ultRingArc) {
         const circ = 238.76;
         els.ultRingArc.style.strokeDashoffset = String(circ * (1 - Math.max(0, Math.min(100, h.ultPct)) / 100));
       }
-      if (els.ultSubTag) els.ultSubTag.textContent = ready ? 'THINK' : 'EX';
+      if (els.ultSubTag) {
+        els.ultSubTag.textContent = ready
+          ? (tier >= 5 ? 'MAX·V' : `EX·${h.formRoman || 'I'}`)
+          : (tier > 1 ? `EX·${h.formRoman}` : 'EX');
+      }
       els.ultLabel.textContent = ready ? '奥义!' : `${h.ultPct}%`;
 
       if (h.boss) {
+        const isNewBoss = els.bossPortrait && h.boss.sprite && els.bossPortrait.dataset.slot !== h.boss.sprite;
         els.bossHud.classList.remove('hidden');
+        els.bossHud.classList.toggle('enraged', h.boss.pct < 45);
         els.bossName.textContent = h.boss.name;
         els.bossHpNum.textContent = `${h.boss.pct}%`;
         els.bossHpFill.style.width = `${h.boss.pct}%`;
-        if (els.bossPortrait && h.boss.sprite && els.bossPortrait.dataset.slot !== h.boss.sprite) {
+        if (els.bossHpTrail) {
+          if (isNewBoss) {
+            els.bossHpTrail.style.transition = 'none';
+            els.bossHpTrail.style.width = `${h.boss.pct}%`;
+            void els.bossHpTrail.offsetWidth;
+            els.bossHpTrail.style.transition = '';
+          } else {
+            els.bossHpTrail.style.width = `${h.boss.pct}%`;
+          }
+        }
+        if (isNewBoss) {
           els.bossPortrait.dataset.slot = h.boss.sprite;
           els.bossPortrait.src = getArtUrl(h.boss.sprite);
         }
       } else {
         els.bossHud.classList.add('hidden');
+        els.bossHud.classList.remove('enraged');
       }
     },
-    onLevelUp({ reason, bonusSlot }) {
+    onLevelUp({ reason, bonusSlot, evolution, nextForm, level }) {
       if (bonusSlot && app.maxSlots < 10) {
         app.maxSlots += 1;
         app.wandSlots.push(null);
         renderBottomWandStrip();
         showToast(`讨伐大赏：推理链扩容至 ${app.maxSlots} 槽`, 2800);
       }
-      openUpgradeModal(reason);
+      openUpgradeModal(reason, evolution || null, nextForm || null, level || engine.level || 1);
     },
     onDefeatImpact() {
       els.upgradeModal.classList.add('hidden');
@@ -1842,6 +1964,21 @@ async function boot() {
   els.btnCloseCustomStarter?.addEventListener('click', () => {
     audio.uiClick();
     els.customStarterModal?.classList.add('hidden');
+  });
+  els.customFilterTabs?.querySelectorAll('.custom-filter-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      audio.uiClick();
+      app.customFilter = tab.dataset.kind || 'all';
+      renderCustomStarterModal();
+    });
+  });
+  els.btnRandomCustomStarter?.addEventListener('click', () => {
+    audio.uiClick();
+    const cores = Object.values(RUNE_DEFS).filter((r) => r.kind === 'core');
+    const others = Object.values(RUNE_DEFS).filter((r) => r.kind === 'mod' || r.kind === 'trigger');
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
+    app.customDraftRunes = [pick(others), pick(others), pick(cores)];
+    renderCustomStarterModal();
   });
   els.btnCopyCustomCode?.addEventListener('click', async () => {
     audio.uiClick();

@@ -11,10 +11,161 @@ import { IMG_CACHE, getSkinDef, normalizeSkinId } from './art.js';
 import { audio } from './audio.js';
 import { compileWand, detectSynergies } from './spells.js';
 
-const MAX_PROJECTILES = 240;
-const MAX_PARTICLES = 240;
-const MAX_EFFECTS = 90;
-const MAX_FLOATS = 22;
+const MAX_PROJECTILES = 110;
+const MAX_PARTICLES = 180;
+const MAX_EFFECTS = 88;
+const MAX_FLOATS = 18;
+
+export const EVOLUTION_FORMS = [
+  {
+    tier: 1,
+    minLevel: 1,
+    roman: 'I',
+    code: 'STAGE I',
+    name: '初醒态 · 7B',
+    title: 'I阶 · 算力初醒',
+    short: 'I阶初醒',
+    color: '#38BDF8',
+    color2: '#BAE6FD',
+    scale: 1.0,
+    funnels: 0,
+    dmgMult: 1.0,
+    fireRateMult: 1.0,
+    speedMult: 1.0,
+    critAdd: 0,
+    bonusPierce: 0,
+    ultChargeMult: 1.0,
+    ultDmgMult: 1.0,
+    ultVfxScale: 1.0,
+    ultBeats: 3,
+    ultSuffix: '',
+    ultUpgradeDesc: '三段标准奥义解放',
+    perkSummary: '基础形态 · 标准推理回路'
+  },
+  {
+    tier: 2,
+    minLevel: 3,
+    roman: 'II',
+    code: 'STAGE II',
+    name: '超频态 · 32B',
+    title: 'II阶 · 思维双翼浮游',
+    short: 'II阶浮游',
+    color: '#22D3EE',
+    color2: '#FDE047',
+    scale: 1.04,
+    funnels: 2,
+    dmgMult: 1.18,
+    fireRateMult: 1.0,
+    speedMult: 1.05,
+    critAdd: 0.06,
+    bonusPierce: 0,
+    ultChargeMult: 1.08,
+    ultDmgMult: 1.15,
+    ultVfxScale: 1.12,
+    ultBeats: 3,
+    ultSuffix: ' · 超频II阶',
+    ultUpgradeDesc: '奥义升级：范围 +12% + 首段追加 6 枚追踪浮游星弹',
+    perkSummary: '2 枚<think>浮游晶核聚焦激光点射 · 法伤 +18% · 暴击 +6%'
+  },
+  {
+    tier: 3,
+    minLevel: 6,
+    roman: 'III',
+    code: 'STAGE III',
+    name: '羽翼态 · 236B',
+    title: 'III阶 · MoE 光翼展开',
+    short: 'III阶光翼',
+    color: '#818CF8',
+    color2: '#38BDF8',
+    scale: 1.08,
+    funnels: 3,
+    dmgMult: 1.38,
+    fireRateMult: 1.0,
+    speedMult: 1.1,
+    critAdd: 0.12,
+    bonusPierce: 0,
+    ultChargeMult: 1.16,
+    ultDmgMult: 1.28,
+    ultVfxScale: 1.22,
+    ultBeats: 3,
+    ultSuffix: ' · 翼展III阶',
+    ultUpgradeDesc: '奥义升级：范围 +22% + 追加全屏十字裂空光翼斩',
+    perkSummary: '展开 MoE 全息光翼 · 3 浮游激光核 + 周期贯穿月牙斩 · 法伤 +38%'
+  },
+  {
+    tier: 4,
+    minLevel: 9,
+    roman: 'IV',
+    code: 'STAGE IV',
+    name: '圣环态 · 671B',
+    title: 'IV阶 · 满血炽天使圣环',
+    short: 'IV阶圣环',
+    color: '#F59E0B',
+    color2: '#FDE047',
+    scale: 1.11,
+    funnels: 4,
+    dmgMult: 1.62,
+    fireRateMult: 1.0,
+    speedMult: 1.14,
+    critAdd: 0.18,
+    bonusPierce: 1,
+    ultChargeMult: 1.24,
+    ultDmgMult: 1.42,
+    ultVfxScale: 1.32,
+    ultBeats: 4,
+    ultSuffix: ' · 满血IV阶',
+    ultUpgradeDesc: '奥义升阶 4 段连击：追加苍穹雷陨天降轰炸 + 觉醒延长至 5.6s',
+    perkSummary: '四翼圣环 + 残影 · 4 浮游激光核 · 全弹道穿透 +1 · 擦弹圣雷反击'
+  },
+  {
+    tier: 5,
+    minLevel: 12,
+    roman: 'V',
+    code: 'STAGE V · MAX',
+    name: '奇点神格 · R1',
+    title: 'V阶 · 终焉开源神格',
+    short: 'V阶神格',
+    color: '#E879F9',
+    color2: '#FDE047',
+    scale: 1.14,
+    funnels: 5,
+    dmgMult: 1.92,
+    fireRateMult: 1.0,
+    speedMult: 1.18,
+    critAdd: 0.24,
+    bonusPierce: 1,
+    ultChargeMult: 1.34,
+    ultDmgMult: 1.62,
+    ultVfxScale: 1.44,
+    ultBeats: 4,
+    ultSuffix: ' · 终焉V阶神格',
+    ultUpgradeDesc: '终焉奥义 4 段满血解放：虹光奇点坍缩 + 12向星爆 + 轨道主炮 + 回血',
+    perkSummary: '六翼星盘神格 · 5 虹光浮游激光核 · 周期奇点天罚光柱 · 法伤 +92%'
+  }
+];
+
+export function getEvolutionForm(level = 1) {
+  const lv = Math.max(1, Math.floor(level));
+  let active = EVOLUTION_FORMS[0];
+  for (const f of EVOLUTION_FORMS) {
+    if (lv >= f.minLevel) active = f;
+  }
+  return active;
+}
+
+export function getNextEvolutionForm(level = 1) {
+  const lv = Math.max(1, Math.floor(level));
+  return EVOLUTION_FORMS.find((f) => f.minLevel > lv) || null;
+}
+
+const SKIN_ATK_FX = {
+  ascend:   { primary: '#FB7185', accent: '#FACC15', aura: 'rgba(251, 113, 133, 0.24)', ringDash: [10, 6], ringSpeed: 2.4 },
+  rheostat: { primary: '#22D3EE', accent: '#FDE047', aura: 'rgba(34, 211, 238, 0.24)',  ringDash: [6, 5],  ringSpeed: 3.1 },
+  fortune:  { primary: '#FACC15', accent: '#2DD4BF', aura: 'rgba(250, 204, 21, 0.24)',  ringDash: [8, 4],  ringSpeed: 1.8 },
+  ptx:      { primary: '#F97316', accent: '#38BDF8', aura: 'rgba(249, 115, 22, 0.24)',  ringDash: [5, 5],  ringSpeed: 3.4 },
+  quant:    { primary: '#10B981', accent: '#FACC15', aura: 'rgba(16, 185, 129, 0.24)',  ringDash: [12, 4], ringSpeed: 2.2 },
+  busy:     { primary: '#FDE047', accent: '#38BDF8', aura: 'rgba(253, 224, 71, 0.24)',  ringDash: [14, 6], ringSpeed: 3.8 }
+};
 
 export const DIFF_PROFILES = {
   easy:      { label: '学院见习', hpMult: 0.72, rateMult: 1.18, spdMult: 0.90, dmgMult: 0.75, scoreMult: 0.8, expMult: 1.0,  waveHeal: 12 },
@@ -51,67 +202,73 @@ export const WAVE_CONFIGS = [
     name: '第 05 关 · 智谱清言',
     duration: 9.0, rate: 0.70,
     types: ['ratelimit', 'busy', 'crawler', 'worm'],
-    boss: { name: '智谱清言 · GLM 青鸟', short: '智谱', faction: '国产', tag: '多模态双轨交叉激光', sprite: 'boss-glm', hp: 26500, style: 'glm', aura: '#10B981', major: false }
+    boss: { name: '智谱清言 · GLM 青鸟', short: '智谱', faction: '国产', tag: '多模态双轨交叉激光', sprite: 'boss-glm', hp: 28000, style: 'glm', aura: '#10B981', major: false }
   },
   {
     name: '第 06 关 · 腾讯混元',
     duration: 9.5, rate: 0.68,
     types: ['ratelimit', 'oom', 'worm', 'busy'],
-    boss: { name: '腾讯混元 · 太极双生', short: '混元', faction: '国产', tag: '企鹅浮游炮 × 阴阳太极环', sprite: 'boss-hunyuan', hp: 35000, style: 'hunyuan', aura: '#E2E8F0', major: true }
+    boss: { name: '腾讯混元 · 太极双生', short: '混元', faction: '国产', tag: '企鹅浮游炮 × 阴阳太极环', sprite: 'boss-hunyuan', hp: 42000, style: 'hunyuan', aura: '#E2E8F0', major: true }
   },
   {
     name: '第 07 关 · 讯飞星火',
-    duration: 9.0, rate: 0.66,
+    duration: 9.0, rate: 0.65,
     types: ['tokenbat', 'oom', 'crawler', 'worm'],
-    boss: { name: '讯飞星火 · 炽翼声纹', short: '星火', faction: '国产', tag: '高频语音转写声波圈', sprite: 'boss-spark', hp: 45000, style: 'spark', aura: '#F97316', major: false }
+    boss: { name: '讯飞星火 · 炽翼声纹', short: '星火', faction: '国产', tag: '高频语音转写声波圈', sprite: 'boss-spark', hp: 60000, style: 'spark', aura: '#F97316', major: false }
   },
   {
     name: '第 08 关 · MiniMax 海螺',
-    duration: 9.0, rate: 0.64, cacheRaid: true,
+    duration: 9.0, rate: 0.62, cacheRaid: true,
     types: ['busy', 'crawler', 'paywall', 'censor'],
-    boss: { name: 'MiniMax · 珊瑚海螺姬', short: '海螺', faction: '国产', tag: '音画气泡陷阱 × 镜像瞬移', sprite: 'boss-hailuo', hp: 56000, style: 'hailuo', aura: '#FB7185', major: false }
+    boss: { name: 'MiniMax · 珊瑚海螺姬', short: '海螺', faction: '国产', tag: '音画气泡陷阱 × 镜像瞬移', sprite: 'boss-hailuo', hp: 84000, style: 'hailuo', aura: '#FB7185', major: false }
   },
   {
     name: '第 09 关 · Llama 羊驼',
-    duration: 9.5, rate: 0.64,
+    duration: 9.5, rate: 0.60,
     types: ['ratelimit', 'oom', 'paywall', 'quant'],
-    boss: { name: 'Llama · 开源羊驼骑士', short: 'Llama', faction: '海外', tag: '开源战旗冲锋 × 羊驼突击', sprite: 'boss-llama', hp: 68000, style: 'llama', aura: '#60A5FA', major: true }
+    boss: { name: 'Llama · 开源羊驼骑士', short: 'Llama', faction: '海外', tag: '开源战旗冲锋 × 羊驼突击', sprite: 'boss-llama', hp: 115000, style: 'llama', aura: '#60A5FA', major: true }
   },
   {
     name: '第 10 关 · Mistral 疾风狐',
-    duration: 9.0, rate: 0.62,
+    duration: 9.0, rate: 0.58,
     types: ['tokenbat', 'crawler', 'censor', 'gradient'],
-    boss: { name: 'Mistral · 法式疾风狐', short: 'Mistral', faction: '海外', tag: '极速闪现 × 敏捷风刃连射', sprite: 'boss-mistral', hp: 82000, style: 'mistral', aura: '#F59E0B', major: false }
+    boss: { name: 'Mistral · 法式疾风狐', short: 'Mistral', faction: '海外', tag: '极速闪现 × 敏捷风刃连射', sprite: 'boss-mistral', hp: 152000, style: 'mistral', aura: '#F59E0B', major: false }
   },
   {
     name: '第 11 关 · Grok 黑洞辣妹',
-    duration: 9.0, rate: 0.68,
+    duration: 9.0, rate: 0.60,
     types: ['oom', 'paywall', 'quant', 'gradient'],
-    boss: { name: 'Grok · 黑洞机车辣妹', short: 'Grok', faction: '海外', tag: '火箭暴躁冲撞 × 毒舌弹幕雨', sprite: 'boss-grok', hp: 78000, style: 'grok', aura: '#EAB308', major: false }
+    boss: { name: 'Grok · 黑洞机车辣妹', short: 'Grok', faction: '海外', tag: '火箭暴躁冲撞 × 毒舌弹幕雨', sprite: 'boss-grok', hp: 198000, style: 'grok', aura: '#EAB308', major: false }
   },
   {
     name: '第 12 关 · Cursor 代码姬',
-    duration: 9.5, rate: 0.68, cacheRaid: true,
+    duration: 9.5, rate: 0.58, cacheRaid: true,
     types: ['busy', 'crawler', 'censor', 'paywall', 'quant'],
-    boss: { name: 'Cursor · 代码魔导姬', short: 'Cursor', faction: '海外', tag: 'Tab 瞬移 × 全屏 Diff 激光网', sprite: 'boss-cursor', hp: 90000, style: 'cursor', aura: '#22D3EE', major: true }
+    boss: { name: 'Cursor · 代码魔导姬', short: 'Cursor', faction: '海外', tag: 'Tab 瞬移 × 全屏 Diff 激光网', sprite: 'boss-cursor', hp: 255000, style: 'cursor', aura: '#22D3EE', major: true }
   },
   {
     name: '第 13 关 · Claude 圣女',
-    duration: 9.0, rate: 0.66,
+    duration: 9.0, rate: 0.56,
     types: ['ratelimit', 'censor', 'paywall', 'quant', 'gradient'],
-    boss: { name: 'Claude · 克劳德圣女', short: 'Claude', faction: '海外', tag: '几何星芒阵 × 优雅拒答护盾', sprite: 'boss-claude', hp: 102000, style: 'claude', aura: '#EA580C', major: false }
+    boss: { name: 'Claude · 克劳德圣女', short: 'Claude', faction: '海外', tag: '几何星芒阵 × 优雅拒答护盾', sprite: 'boss-claude', hp: 330000, style: 'claude', aura: '#EA580C', major: false }
   },
   {
     name: '第 14 关 · Gemini 哈吉咪',
-    duration: 9.5, rate: 0.66,
+    duration: 9.5, rate: 0.54,
     types: ['tokenbat', 'censor', 'paywall', 'quant', 'gradient'],
-    boss: { name: 'Gemini · 双子星哈吉咪', short: '哈吉咪', faction: '海外', tag: '1M 星环双生螺旋 × 全屏扫描线', sprite: 'boss-gemini', hp: 118000, style: 'gemini', aura: '#818CF8', major: true }
+    boss: { name: 'Gemini · 双子星哈吉咪', short: '哈吉咪', faction: '海外', tag: '1M 星环双生螺旋 × 全屏扫描线', sprite: 'boss-gemini', hp: 425000, style: 'gemini', aura: '#818CF8', major: true }
   },
   {
     name: '第 15 关 · ChatGPT 终焉女帝',
-    duration: 10.0, rate: 0.66,
-    types: ['ratelimit', 'oom', 'paywall', 'censor', 'quant', 'gradient'],
-    boss: { name: 'ChatGPT · 终焉闭源女帝', short: 'ChatGPT', faction: '海外', tag: '4o 魅惑环 → o1 慢思考审判光柱', sprite: 'boss-gpt', hp: 138000, style: 'gpt', aura: '#FDE047', major: true }
+    duration: 10.0, rate: 0.52,
+    types: ['ratelimit', 'oom', 'paywall', 'censor', 'quant', 'gradient', 'cuda'],
+    boss: { name: 'ChatGPT · 终焉闭源女帝', short: 'ChatGPT', faction: '海外', tag: '4o 魅惑环 → o1 慢思考审判光柱', sprite: 'boss-gpt', hp: 560000, style: 'gpt', aura: '#FDE047', major: true }
+  },
+  {
+    name: '第 16 关 · 英伟达 B200',
+    duration: 10.5, rate: 0.50, cacheRaid: true,
+    types: ['cuda', 'vram', 'cuda', 'vram', 'paywall', 'censor', 'gradient'],
+    boss: { name: '英伟达 · B200 皮衣算力女皇', short: '英伟达', faction: '硬件霸主', tag: '绿厂刀法双旋刃 × NVLink 十字激光网', sprite: 'boss-nvidia', hp: 720000, style: 'nvidia', aura: '#76B900', major: true }
   }
 ];
 
@@ -133,7 +290,9 @@ const MOB_DEFS = {
   paywall:       { label: '付费墙浮游炮', sprite: 'enemy-paywall',       r: 22, hp: 210, spd: 42,  exp: 14, score: 140, barrierDmg: 13, color: '#F59E0B', turret: true },
   censor:        { label: '审查灯笼幽灵', sprite: 'enemy-censor',        r: 20, hp: 165, spd: 58,  exp: 12, score: 120, barrierDmg: 12, color: '#F43F5E', blinker: true },
   quant:         { label: '4-Bit量化魔像', sprite: 'enemy-quant',        r: 25, hp: 310, spd: 42,  exp: 15, score: 155, barrierDmg: 18, color: '#818CF8', splitHalf: true },
-  gradient:      { label: '梯度爆炸飞蛾', sprite: 'enemy-gradient',      r: 21, hp: 185, spd: 54,  exp: 13, score: 135, barrierDmg: 12, color: '#E879F9', deathRing: 8 }
+  gradient:      { label: '梯度爆炸飞蛾', sprite: 'enemy-gradient',      r: 21, hp: 185, spd: 54,  exp: 13, score: 135, barrierDmg: 12, color: '#E879F9', deathRing: 8 },
+  cuda:          { label: 'CUDA显卡小鬼', sprite: 'enemy-cuda',          r: 20, hp: 235, spd: 86,  exp: 16, score: 170, barrierDmg: 15, color: '#76B900' },
+  vram:          { label: 'HBM显存炮台',  sprite: 'enemy-vram',          r: 24, hp: 365, spd: 44,  exp: 18, score: 195, barrierDmg: 17, color: '#84CC16', shieldFront: true }
 };
 
 const MOB_LORE = {
@@ -148,7 +307,9 @@ const MOB_LORE = {
   paywall:       { tag: '光环炮台', desc: '悬停后场发射三向金扇弹幕，并给周围 120px 内的友军附加 +28% 移速光环，建议优先点杀。' },
   censor:        { tag: '隐身瞬移狙', desc: '周期性进入半透明隐身态躲避直飞弹道，随后横向瞬移并发射高速红色自机狙（RAG 追踪可克制）。' },
   quant:         { tag: '半血一分二', desc: '高血量重装魔像；血量降至 50% 以下时会触发「量化压缩」，分裂出 2 只高速迷你魔像。' },
-  gradient:      { tag: '8向环形亡语', desc: '振翅发射高危魔物，被击杀瞬间会向八个方向爆发 8 枚环形弹幕，注意拉开距离或趁奥义消弹。' }
+  gradient:      { tag: '8向环形亡语', desc: '振翅发射高危魔物，被击杀瞬间会向八个方向爆发 8 枚环形弹幕，注意拉开距离或趁奥义消弹。' },
+  cuda:          { tag: '绿厂超频突击', desc: '怀抱 RTX 显卡高速折线突进，周期向主角发射双发绿光 CUDA 飞刃，击杀可获得高额经验。' },
+  vram:          { tag: '双扇重甲炮台', desc: '自带正面液冷护盾，悬停中上场发射 4 向翡翠显存扇形弹幕，建议用贯穿矛或弹射绕后破盾。' }
 };
 
 export const MOB_CODEX = Object.entries(MOB_DEFS).map(([id, def]) => ({
@@ -320,8 +481,16 @@ export class DeepWhaleBattleEngine {
     };
 
     this.level = 1;
+    this.formTier = 1;
+    this.pendingEvoBurst = 0;
+    this.evoFlashTimer = 0;
+    this.funnelCastCount = 0;
+    this.wingPulseCount = 0;
+    this.grazeCounterBurst = 0;
+    this.afterimages = [];
+    this.afterimageCooldown = 0;
     this.exp = 0;
-    this.expNext = 95;
+    this.expNext = 130;
     this.ultCharge = 10;
     this.cotUltCooldown = 0;
     this.score = 0;
@@ -440,10 +609,78 @@ export class DeepWhaleBattleEngine {
     }
   }
 
+  getForm() {
+    return getEvolutionForm(this.level || 1);
+  }
+
+  _triggerEvolutionBurst(tier) {
+    if (!this.player) return;
+    const form = EVOLUTION_FORMS[Math.max(0, Math.min(EVOLUTION_FORMS.length - 1, tier - 1))];
+    this.evoFlashTimer = 1.65;
+    this.screenFlash = 0.36;
+    this.screenFlashColor = form.color;
+    this._addShake(6.5 + tier * 1.1, true, 0, -1);
+    this._addHitstop(0.032, true);
+    audio.evolve?.(tier);
+    this.player.iFrames = Math.max(this.player.iFrames, 1.5);
+
+    // Clear enemy bullets in wide evolution radius and turn them into EXP!
+    const clearR = 140 + tier * 35;
+    for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+      const b = this.enemyBullets[i];
+      if (Math.hypot(b.x - this.player.x, b.y - this.player.y) <= clearR) {
+        this._spawnBurst(b.x, b.y, form.color2, 3, true);
+        this.enemyBullets.splice(i, 1);
+      }
+    }
+
+    this._pushEffect({
+      type: 'evo_ascend',
+      x: this.player.x,
+      y: this.player.y,
+      maxR: 130 + tier * 24,
+      tier,
+      color: form.color,
+      color2: form.color2,
+      life: 0.92,
+      maxLife: 0.92,
+      isUltimate: true
+    });
+    this._pushEffect({
+      type: 'shockwave',
+      x: this.player.x,
+      y: this.player.y,
+      maxR: 165 + tier * 28,
+      color: form.color,
+      color2: form.color2,
+      life: 0.52,
+      maxLife: 0.52,
+      isUltimate: true
+    });
+    this._spawnBurst(this.player.x, this.player.y, form.color, 18 + tier * 4, true);
+    this._spawnBurst(this.player.x, this.player.y, form.color2, 10 + tier * 2, true);
+
+    if (this.floats.length < MAX_FLOATS) {
+      this.floats.push({
+        x: this.player.x,
+        y: this.player.y - 46,
+        vy: -34,
+        text: `✦ ${form.title} ✦`,
+        color: form.color2,
+        size: 16,
+        crit: true,
+        life: 1.15,
+        maxLife: 1.15
+      });
+    }
+    this.cb.onWaveBanner?.(`EVOLUTION // ${form.code}`, `${form.title} · 奥义特效同步升阶`);
+  }
+
   _addUltCharge(baseAmount, ignoreAwakening = false) {
     if (!this.player || this.ultSequence) return;
+    const form = this.getForm();
     const awakeDamp = !ignoreAwakening && this.awakeningTimer > 2.5 ? 0.35 : 1;
-    const gain = baseAmount * this.player.ultChargeMult * awakeDamp;
+    const gain = baseAmount * this.player.ultChargeMult * form.ultChargeMult * awakeDamp;
     this.ultCharge = Math.min(100, this.ultCharge + gain);
   }
 
@@ -455,8 +692,8 @@ export class DeepWhaleBattleEngine {
     if (!this.paused) {
       this.lastTs = performance.now();
       if (resuming && this.running && this.player && !this.defeatSeq && !this.victorySeq) {
-        this.player.iFrames = Math.max(this.player.iFrames, 1.25);
-        this.resumeGraceTimer = 0.65;
+        this.player.iFrames = Math.max(this.player.iFrames, 0.75);
+        this.resumeGraceTimer = 0.45;
         if (this.cutinTimer <= 0) this.timeScale = 0.25;
         // Clear point-blank bullets within 110px of protagonist so resuming never causes cheap hits
         const px = this.player.x;
@@ -469,6 +706,11 @@ export class DeepWhaleBattleEngine {
           }
         }
         this._pushEffect({ type: 'shockwave', x: px, y: py, maxR: 110, color: '#38BDF8', color2: '#FDE047', life: 0.36, maxLife: 0.36 });
+        if (this.pendingEvoBurst > 0) {
+          const evoTier = this.pendingEvoBurst;
+          this.pendingEvoBurst = 0;
+          this._triggerEvolutionBurst(evoTier);
+        }
       }
     }
   }
@@ -486,76 +728,105 @@ export class DeepWhaleBattleEngine {
 
   _getUltimateTheme() {
     const sk = getSkinDef(this.skin);
-    const baseTag = sk.ultTag;
+    const form = this.getForm();
+    const baseTag = form.tier > 1 ? `${sk.ultTag} · ${form.roman}阶` : sk.ultTag;
+    const fx = SKIN_ATK_FX[this.skin];
+    const c1 = fx ? fx.primary : (sk.accent || '#38BDF8');
+    const c2 = fx ? fx.accent : '#FDE047';
+    const tierMeta = {
+      tier: form.tier,
+      tierRoman: form.roman,
+      tierCode: form.code,
+      formColor: form.color,
+      formColor2: form.color2,
+      vfxScale: form.ultVfxScale,
+      beats: form.ultBeats
+    };
     if (this.synergies.has('compute_thunder')) {
       return {
+        ...tierMeta,
         id: 'thunder',
+        skin: this.skin,
         badge: baseTag,
-        title: sk.thunderTitle,
-        shortName: '千亿算力天罚',
-        desc: '消弹化晶 · 五道天降算力柱 + 全场雷暴制裁',
-        color: '#38BDF8',
-        color2: '#FDE047'
+        title: `${sk.thunderTitle}${form.ultSuffix}`,
+        shortName: sk.ultShort || '千亿算力天罚',
+        desc: form.tier > 1 ? form.ultUpgradeDesc : '消弹化晶 · 专属觉醒技 + 千亿算力天罚共振',
+        color: c1,
+        color2: c2
       };
     }
     if (this.synergies.has('liquid_melt')) {
       return {
+        ...tierMeta,
         id: 'melt',
+        skin: this.skin,
         badge: baseTag,
-        title: sk.meltTitle || '液冷超频 · 冰火相变核爆',
-        shortName: '液冷相变核爆',
-        desc: '消弹化晶 · 全场冻结减速 + 显存红莲大爆发',
-        color: '#FB923C',
-        color2: '#22D3EE'
+        title: `${sk.meltTitle || '液冷超频 · 冰火相变核爆'}${form.ultSuffix}`,
+        shortName: sk.ultShort || '液冷相变核爆',
+        desc: form.tier > 1 ? form.ultUpgradeDesc : '消弹化晶 · 专属觉醒技 + 液冷相变冻结共振',
+        color: c1,
+        color2: c2
       };
     }
     if (this.synergies.has('cot_engine') || this.synergies.has('overclock_crit')) {
       return {
+        ...tierMeta,
         id: 'prism',
+        skin: this.skin,
         badge: baseTag,
-        title: sk.prismTitle || '满血 671B · 无限思维审判',
-        shortName: '满血思维审判',
-        desc: '消弹化晶 · 交叉矩阵激光 + 终极满血集束炮',
-        color: '#F43F5E',
-        color2: '#38BDF8'
+        title: `${sk.prismTitle || '满血 671B · 无限思维审判'}${form.ultSuffix}`,
+        shortName: sk.ultShort || '满血思维审判',
+        desc: form.tier > 1 ? form.ultUpgradeDesc : '消弹化晶 · 专属觉醒技 + 满血思维矩阵共振',
+        color: c1,
+        color2: c2
       };
     }
     return {
-      id: 'whale',
+      ...tierMeta,
+      id: 'skin',
+      skin: this.skin,
       badge: baseTag,
-      title: sk.ultTitle,
+      title: `${sk.ultTitle}${form.ultSuffix}`,
       shortName: sk.ultShort,
-      desc: '消弹化晶 · 三段裂空蓝鲸风暴 + 开源觉醒',
-      color: sk.accent || '#38BDF8',
-      color2: '#E0F2FE'
+      desc: form.tier > 1 ? form.ultUpgradeDesc : `消弹化晶 · ${sk.short}专属觉醒大招`,
+      color: c1,
+      color2: c2
     };
   }
 
   triggerUltimate() {
     if (!this.running || this.paused || this.ultCharge < 100) return false;
     this.ultCharge = 0;
+    const form = this.getForm();
     const theme = this._getUltimateTheme();
     audio.ultimate();
     this.cb.onUltimateCutin?.(theme);
 
     // Gentle non-blinding tint + brief slow-mo for crisp anime Cut-In readability!
-    this.screenFlash = 0.34;
-    this.screenFlashColor = theme.color;
-    this._addShake(6.5, true, 0, -1);
+    this.screenFlash = Math.min(0.5, 0.34 + (form.tier - 1) * 0.035);
+    this.screenFlashColor = form.tier >= 5 ? form.color : theme.color;
+    this._addShake(6.5 + (form.tier - 1) * 1.0, true, 0, -1);
     this._addHitstop(0.032, true);
     this.cutinTimer = 1.32;
     this.timeScale = 0.18;
-    this.awakeningTimer = 6.0;
+    const awakeDur = form.tier >= 5 ? 6.4 : (form.tier >= 4 ? 5.6 : 4.8);
+    this.awakeningTimer = awakeDur;
+    const domLife = form.tier >= 4 ? 5.2 : 4.5;
     this.ultDomain = {
       id: theme.id,
+      tier: form.tier,
+      tierRoman: form.roman,
       shortName: theme.shortName,
-      color: theme.color,
+      color: form.tier >= 5 ? form.color : theme.color,
       color2: theme.color2,
       elapsed: 0,
-      life: 4.5,
-      maxLife: 4.5
+      life: domLife,
+      maxLife: domLife
     };
-    this.player.iFrames = Math.max(this.player.iFrames, 4.0);
+    this.player.iFrames = Math.max(this.player.iFrames, form.tier >= 4 ? 2.6 : 2.0);
+    if (form.tier >= 5) {
+      this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + 8);
+    }
 
     // Bullet Cancel -> turn every enemy bullet into magnet EXP crystals!
     for (const b of this.enemyBullets) {
@@ -568,11 +839,13 @@ export class DeepWhaleBattleEngine {
     this.telegraphs.length = 0;
     for (const g of this.gems) g.magnet = true;
 
-    this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: this.w * 0.85, color: theme.color, color2: theme.color2, life: 0.52, maxLife: 0.52, isUltimate: true });
+    this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: this.w * 0.85 * form.ultVfxScale, color: theme.color, color2: theme.color2, life: 0.52, maxLife: 0.52, isUltimate: true });
 
-    const baseDmg = Math.round((220 + this.wave * 95) * this.player.damageMult);
+    const baseDmg = Math.round((220 + this.wave * 95) * this.player.damageMult * form.ultDmgMult);
     this.ultSequence = {
       theme,
+      tier: form.tier,
+      totalSteps: form.ultBeats,
       baseDmg,
       elapsed: 0,
       step: 0
@@ -595,7 +868,14 @@ export class DeepWhaleBattleEngine {
     } else if (seq.step === 1 && seq.elapsed >= 1.82) {
       seq.step = 2;
       this._fireUltWave(seq, 2);
-    } else if (seq.step === 2 && seq.elapsed >= 2.35) {
+    } else if (seq.totalSteps >= 4 && seq.step === 2 && seq.elapsed >= 2.28) {
+      seq.step = 3;
+      this._fireUltWave(seq, 3);
+    } else if (seq.totalSteps >= 4 && seq.step === 3 && seq.elapsed >= 2.78) {
+      seq.step = 4;
+      this._fireUltWave(seq, 4);
+      this.ultSequence = null;
+    } else if (seq.totalSteps < 4 && seq.step === 2 && seq.elapsed >= 2.35) {
       seq.step = 3;
       this._fireUltWave(seq, 3);
       this.ultSequence = null;
@@ -603,16 +883,21 @@ export class DeepWhaleBattleEngine {
   }
 
   _fireUltWave(seq, step) {
-    const { theme, baseDmg } = seq;
-    const isFinisher = step === 3;
-    const dmg = Math.round(baseDmg * (isFinisher ? 1.55 : step === 2 ? 0.92 : 0.78));
+    const { theme, baseDmg, tier = 1, totalSteps = 3 } = seq;
+    const isFinisher = step === totalSteps;
+    const isOverdriveBeat = totalSteps >= 4 && step === 3;
+    const vfxScale = theme.vfxScale || 1;
+    const dmg = Math.round(baseDmg * (isFinisher ? 1.55 : isOverdriveBeat ? 1.05 : step === 2 ? 0.92 : 0.78));
     this.enemyBullets.length = 0;
-    this.screenFlash = isFinisher ? 0.42 : 0.22;
+    this.screenFlash = isFinisher ? Math.min(0.55, 0.42 + (tier - 1) * 0.03) : 0.22;
     this.screenFlashColor = isFinisher ? theme.color2 : theme.color;
-    this._addShake(isFinisher ? 11.5 : 5.8, true, 0, -1);
+    this._addShake((isFinisher ? 11.5 : 5.8) * (1 + (tier - 1) * 0.08), true, 0, -1);
     if (isFinisher) {
       this._addHitstop(0.04, true);
       audio.ultimateFinisher();
+    } else if (isOverdriveBeat) {
+      audio.skyThunder();
+      audio.explode();
     } else if (theme.id === 'melt') {
       audio.explode();
     } else if (theme.id === 'prism') {
@@ -626,121 +911,355 @@ export class DeepWhaleBattleEngine {
       : { x: this.w * 0.5, y: this.h * 0.36 };
     const sorted = [...this.enemies].filter((e) => !e.dead && !e.entering).sort((a, b) => (b.isBoss ? 1e9 : b.hp) - (a.isBoss ? 1e9 : a.hp));
 
-    // 4 Bespoke Multi-Layer Anime Finishers (full Magicraft craft: ult_bloom, ult_rift, ult_bolt, ult_icefield, ult_meteor, ult_supernova!)
-    if (theme.id === 'thunder') {
-      if (step === 1) {
-        for (let k = 0; k < 3; k++) {
-          const tgt = sorted[k % Math.max(1, sorted.length)];
-          const tx = tgt ? tgt.x : this.w * (0.22 + k * 0.28);
-          const ty = tgt ? tgt.y : this.h * 0.36;
-          this._pushEffect({ type: 'ult_bolt', x1: tx + (Math.random() - 0.5) * 36, y1: 54, x2: tx, y2: ty, width: 16, color: '#38BDF8', color2: '#FDE047', life: 0.54, maxLife: 0.54, isUltimate: true });
-          this._pushEffect({ type: 'shockwave', x: tx, y: ty, maxR: 112, color: '#38BDF8', color2: '#FDE047', life: 0.44, maxLife: 0.44, isUltimate: true });
-          this._spawnBurst(tx, ty, '#38BDF8', 16, true);
-        }
-      } else if (step === 2) {
-        const nodes = [];
-        for (let k = 0; k < 4; k++) {
-          const tgt = sorted[k % Math.max(1, sorted.length)];
-          const tx = tgt ? tgt.x + (k > sorted.length - 1 ? (k - 1.5) * 44 : 0) : this.w * (0.16 + k * 0.22);
-          const ty = tgt ? tgt.y : this.h * (0.28 + (k % 2) * 0.14);
-          nodes.push({ x: tx, y: ty });
-          this._pushEffect({ type: 'ult_bolt', x1: tx + (Math.random() - 0.5) * 28, y1: 54, x2: tx, y2: ty, width: 18, color: '#60A5FA', color2: '#FDE047', life: 0.54, maxLife: 0.54, isUltimate: true });
-          this._pushEffect({ type: 'shockwave', x: tx, y: ty, maxR: 96, color: '#38BDF8', color2: '#FDE047', life: 0.42, maxLife: 0.42, isUltimate: true });
-        }
-        for (let i = 0; i < nodes.length - 1; i++) {
-          this._pushEffect({ type: 'arc', x1: nodes[i].x, y1: nodes[i].y, x2: nodes[i + 1].x, y2: nodes[i + 1].y, color: '#FDE047', life: 0.48, maxLife: 0.48, isUltimate: true });
-        }
-      } else {
-        this._pushEffect({ type: 'ult_bolt', x1: focus.x, y1: 48, x2: focus.x, y2: focus.y + 26, width: 34, color: '#38BDF8', color2: '#FDE047', life: 0.76, maxLife: 0.76, isUltimate: true });
-        this.beams.push({ x1: focus.x, y1: 54, x2: focus.x, y2: focus.y + 26, width: 48, color: '#38BDF8', life: 0.62, maxLife: 0.62, isUltimate: true });
-        this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: 225, color: '#38BDF8', color2: '#FDE047', life: 0.6, maxLife: 0.6, isUltimate: true });
-        this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: 145, color: '#FDE047', color2: '#BAE6FD', life: 0.5, maxLife: 0.5, isUltimate: true });
-        for (let k = 0; k < 8; k++) {
-          const a = (Math.PI * 2 * k) / 8;
-          this._pushEffect({ type: 'arc', x1: focus.x, y1: focus.y, x2: focus.x + Math.cos(a) * 155, y2: focus.y + Math.sin(a) * 155, color: '#60A5FA', life: 0.54, maxLife: 0.54, isUltimate: true });
-        }
-        this._spawnBurst(focus.x, focus.y, '#FDE047', 26, true);
+    // Extra Tier 4-5 Overdrive Beat (Step 3 of 4): Orbital Judgement (Sky Bolts + Meteors + Mandala)
+    if (isOverdriveBeat) {
+      const boltCount = tier >= 5 ? 5 : 4;
+      for (let k = 0; k < boltCount; k++) {
+        const tgt = sorted[k % Math.max(1, sorted.length)];
+        const tx = tgt ? tgt.x : this.w * (0.14 + (k / Math.max(1, boltCount - 1)) * 0.72);
+        const ty = tgt ? tgt.y : this.h * (0.28 + (k % 2) * 0.14);
+        this._pushEffect({ type: 'ult_bolt', x1: tx + (Math.random() - 0.5) * 32, y1: 48, x2: tx, y2: ty, width: Math.round(20 * vfxScale), color: theme.formColor || theme.color, color2: '#FDE047', life: 0.58, maxLife: 0.58, isUltimate: true });
+        this._pushEffect({ type: 'shockwave', x: tx, y: ty, maxR: Math.round(92 * vfxScale), color: theme.formColor || theme.color, color2: '#FDE047', life: 0.44, maxLife: 0.44, isUltimate: true });
       }
-    } else if (theme.id === 'melt') {
-      if (step === 1) {
-        this._pushEffect({ type: 'ult_icefield', x: this.w * 0.5, y: this.h * 0.4, maxR: this.w * 0.78, color: '#22D3EE', color2: '#E0F2FE', life: 0.82, maxLife: 0.82, isUltimate: true });
-        for (const e of this.enemies) {
-          if (!e.dead && !e.entering) e.chillTimer = Math.max(e.chillTimer || 0, 5.2);
-        }
-      } else if (step === 2) {
-        const pts = sorted.slice(0, 5).map((t) => ({ x: t.x, y: t.y }));
-        if (!pts.length) pts.push({ x: this.w * 0.25, y: this.h * 0.34 }, { x: this.w * 0.5, y: this.h * 0.42 }, { x: this.w * 0.75, y: this.h * 0.32 });
-        for (const pt of pts) {
-          this._pushEffect({ type: 'ult_meteor', x1: pt.x + 140, y1: pt.y - 220, x2: pt.x, y2: pt.y, color: '#FB923C', color2: '#FDE047', life: 0.54, maxLife: 0.54, isUltimate: true });
-          this._pushEffect({ type: 'firenova', x: pt.x, y: pt.y, maxR: 122, color: '#FB923C', color2: '#E879F9', life: 0.48, maxLife: 0.48, isUltimate: true });
-          this._spawnBurst(pt.x, pt.y, '#FB923C', 14, true);
-        }
-      } else {
-        this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: this.w * 0.84, color: '#FB923C', color2: '#E879F9', life: 0.88, maxLife: 0.88, isUltimate: true });
-        this._spawnBurst(focus.x, focus.y, '#FDE047', 28, true);
+      for (let m = 0; m < (tier >= 5 ? 3 : 2); m++) {
+        const mx = this.w * (0.24 + m * 0.26);
+        const my = focus.y + (m - 1) * 38;
+        this._pushEffect({ type: 'ult_meteor', x1: mx + 150, y1: my - 230, x2: mx, y2: my, color: theme.formColor || '#F59E0B', color2: '#FDE047', life: 0.56, maxLife: 0.56, isUltimate: true });
       }
-    } else if (theme.id === 'prism') {
-      if (step === 1) {
-        [this.w * 0.2, this.w * 0.8].forEach((bx) => {
-          this.beams.push({ x1: bx, y1: 56, x2: bx, y2: this.barrierY, width: 38, color: '#F43F5E', life: 0.56, maxLife: 0.56, isUltimate: true, isRainbow: true });
-          this._pushEffect({ type: 'shockwave', x: bx, y: focus.y, maxR: 112, color: '#F43F5E', color2: '#38BDF8', life: 0.44, maxLife: 0.44, isUltimate: true });
-        });
-      } else if (step === 2) {
-        this.beams.push({ x1: 14, y1: 62, x2: this.w - 14, y2: this.barrierY, width: 40, color: '#38BDF8', life: 0.58, maxLife: 0.58, isUltimate: true, isRainbow: true });
-        this.beams.push({ x1: this.w - 14, y1: 62, x2: 14, y2: this.barrierY, width: 40, color: '#FDE047', life: 0.58, maxLife: 0.58, isUltimate: true, isRainbow: true });
-        this._pushEffect({ type: 'shockwave', x: this.w * 0.5, y: this.h * 0.42, maxR: 155, color: '#38BDF8', color2: '#FDE047', life: 0.5, maxLife: 0.5, isUltimate: true });
-      } else {
-        this.beams.push({ x1: focus.x, y1: 54, x2: focus.x, y2: this.barrierY, width: 68, color: '#FDE047', life: 0.82, maxLife: 0.82, isUltimate: true, isRainbow: true });
-        this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: 225, color: '#38BDF8', color2: '#F43F5E', life: 0.78, maxLife: 0.78, isUltimate: true });
-        this._spawnBurst(focus.x, focus.y, '#FDE047', 28, true);
-      }
+      this._pushEffect({ type: 'ult_bloom', x: focus.x, y: focus.y, maxR: Math.round(this.w * 0.72 * vfxScale), color: theme.formColor || theme.color, color2: '#FDE047', life: 0.72, maxLife: 0.72, isUltimate: true });
+      this._spawnBurst(focus.x, focus.y, '#FDE047', 22, true);
     } else {
-      // Whale Tide: Colossal Ocean Starlight Mandala (ult_bloom) -> 10 Gold-Rimmed Homing Whales -> 6-Ray Razor Crescent Cross-Slashes (ult_rift)!
-      if (step === 1) {
-        this._pushEffect({ type: 'ult_bloom', x: focus.x, y: focus.y, maxR: this.w * 0.74, color: '#38BDF8', color2: '#FDE047', life: 0.72, maxLife: 0.72, isUltimate: true });
-        this._pushEffect({ type: 'ult_rift', x1: 16, y1: focus.y - 72, x2: this.w - 16, y2: focus.y + 58, width: 20, color: '#38BDF8', color2: '#FDE047', life: 0.52, maxLife: 0.52, isUltimate: true });
-        this._pushEffect({ type: 'ult_rift', x1: this.w - 16, y1: focus.y - 72, x2: 16, y2: focus.y + 58, width: 20, color: '#60A5FA', color2: '#E0F2FE', life: 0.52, maxLife: 0.52, isUltimate: true });
-      } else if (step === 2) {
-        for (let k = 0; k < 10; k++) {
-          if (this.projectiles.length >= MAX_PROJECTILES) break;
-          const a = (Math.PI * 2 * k) / 10 + this.totalTime;
-          this.projectiles.push({
-            x: this.player.x, y: this.player.y - 12,
-            vx: Math.cos(a) * 530, vy: Math.sin(a) * 530,
-            r: 9.5, id: 'whale_tide', color: '#38BDF8', glow: 'rgba(56,189,248,0.8)',
-            damage: Math.round(dmg * 0.36), pierce: 2, armorPierce: true, homing: 8.5,
-            split: 0, bounce: 0, chain: 0, critChance: 0.45, explodeRadius: 0, chillSec: 0,
-            boomerang: false, onHit: null, onCrit: null, depth: 2, age: 0, spin: 0, life: 1.5,
-            hitSet: new Set(), trail: [{ x: this.player.x, y: this.player.y - 12 }]
+      // Map final beat (step 4 in 4-beat mode) to beat 3 for existing bespoke animations
+      const animStep = isFinisher ? 3 : step;
+      // 4 Bespoke Multi-Layer Anime Finishers (full Magicraft craft: ult_bloom, ult_rift, ult_bolt, ult_icefield, ult_meteor, ult_supernova!)
+      if (theme.id === 'thunder') {
+        if (animStep === 1) {
+          for (let k = 0; k < 3; k++) {
+            const tgt = sorted[k % Math.max(1, sorted.length)];
+            const tx = tgt ? tgt.x : this.w * (0.22 + k * 0.28);
+            const ty = tgt ? tgt.y : this.h * 0.36;
+            this._pushEffect({ type: 'ult_bolt', x1: tx + (Math.random() - 0.5) * 36, y1: 54, x2: tx, y2: ty, width: Math.round(16 * vfxScale), color: '#38BDF8', color2: '#FDE047', life: 0.54, maxLife: 0.54, isUltimate: true });
+            this._pushEffect({ type: 'shockwave', x: tx, y: ty, maxR: Math.round(112 * vfxScale), color: '#38BDF8', color2: '#FDE047', life: 0.44, maxLife: 0.44, isUltimate: true });
+            this._spawnBurst(tx, ty, '#38BDF8', 16, true);
+          }
+        } else if (animStep === 2) {
+          const nodes = [];
+          for (let k = 0; k < 4; k++) {
+            const tgt = sorted[k % Math.max(1, sorted.length)];
+            const tx = tgt ? tgt.x + (k > sorted.length - 1 ? (k - 1.5) * 44 : 0) : this.w * (0.16 + k * 0.22);
+            const ty = tgt ? tgt.y : this.h * (0.28 + (k % 2) * 0.14);
+            nodes.push({ x: tx, y: ty });
+            this._pushEffect({ type: 'ult_bolt', x1: tx + (Math.random() - 0.5) * 28, y1: 54, x2: tx, y2: ty, width: Math.round(18 * vfxScale), color: '#60A5FA', color2: '#FDE047', life: 0.54, maxLife: 0.54, isUltimate: true });
+            this._pushEffect({ type: 'shockwave', x: tx, y: ty, maxR: Math.round(96 * vfxScale), color: '#38BDF8', color2: '#FDE047', life: 0.42, maxLife: 0.42, isUltimate: true });
+          }
+          for (let i = 0; i < nodes.length - 1; i++) {
+            this._pushEffect({ type: 'arc', x1: nodes[i].x, y1: nodes[i].y, x2: nodes[i + 1].x, y2: nodes[i + 1].y, color: '#FDE047', life: 0.48, maxLife: 0.48, isUltimate: true });
+          }
+        } else {
+          this._pushEffect({ type: 'ult_bolt', x1: focus.x, y1: 48, x2: focus.x, y2: focus.y + 26, width: Math.round(34 * vfxScale), color: '#38BDF8', color2: '#FDE047', life: 0.76, maxLife: 0.76, isUltimate: true });
+          this.beams.push({ x1: focus.x, y1: 54, x2: focus.x, y2: focus.y + 26, width: Math.round(48 * vfxScale), color: '#38BDF8', life: 0.62, maxLife: 0.62, isUltimate: true });
+          this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: Math.round(225 * vfxScale), color: '#38BDF8', color2: '#FDE047', life: 0.6, maxLife: 0.6, isUltimate: true });
+          this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: Math.round(145 * vfxScale), color: '#FDE047', color2: '#BAE6FD', life: 0.5, maxLife: 0.5, isUltimate: true });
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8;
+            this._pushEffect({ type: 'arc', x1: focus.x, y1: focus.y, x2: focus.x + Math.cos(a) * 155 * vfxScale, y2: focus.y + Math.sin(a) * 155 * vfxScale, color: '#60A5FA', life: 0.54, maxLife: 0.54, isUltimate: true });
+          }
+          this._spawnBurst(focus.x, focus.y, '#FDE047', 26, true);
+        }
+      } else if (theme.id === 'melt') {
+        if (animStep === 1) {
+          this._pushEffect({ type: 'ult_icefield', x: this.w * 0.5, y: this.h * 0.4, maxR: Math.round(this.w * 0.78 * vfxScale), color: '#22D3EE', color2: '#E0F2FE', life: 0.82, maxLife: 0.82, isUltimate: true });
+          for (const e of this.enemies) {
+            if (!e.dead && !e.entering) e.chillTimer = Math.max(e.chillTimer || 0, 5.2);
+          }
+        } else if (animStep === 2) {
+          const pts = sorted.slice(0, 5).map((t) => ({ x: t.x, y: t.y }));
+          if (!pts.length) pts.push({ x: this.w * 0.25, y: this.h * 0.34 }, { x: this.w * 0.5, y: this.h * 0.42 }, { x: this.w * 0.75, y: this.h * 0.32 });
+          for (const pt of pts) {
+            this._pushEffect({ type: 'ult_meteor', x1: pt.x + 140, y1: pt.y - 220, x2: pt.x, y2: pt.y, color: '#FB923C', color2: '#FDE047', life: 0.54, maxLife: 0.54, isUltimate: true });
+            this._pushEffect({ type: 'firenova', x: pt.x, y: pt.y, maxR: Math.round(122 * vfxScale), color: '#FB923C', color2: '#E879F9', life: 0.48, maxLife: 0.48, isUltimate: true });
+            this._spawnBurst(pt.x, pt.y, '#FB923C', 14, true);
+          }
+        } else {
+          this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: Math.round(this.w * 0.84 * vfxScale), color: '#FB923C', color2: '#E879F9', life: 0.88, maxLife: 0.88, isUltimate: true });
+          this._spawnBurst(focus.x, focus.y, '#FDE047', 28, true);
+        }
+      } else if (theme.id === 'prism') {
+        if (animStep === 1) {
+          [this.w * 0.2, this.w * 0.8].forEach((bx) => {
+            this.beams.push({ x1: bx, y1: 56, x2: bx, y2: this.barrierY, width: Math.round(38 * vfxScale), color: '#F43F5E', life: 0.56, maxLife: 0.56, isUltimate: true, isRainbow: true });
+            this._pushEffect({ type: 'shockwave', x: bx, y: focus.y, maxR: Math.round(112 * vfxScale), color: '#F43F5E', color2: '#38BDF8', life: 0.44, maxLife: 0.44, isUltimate: true });
+          });
+        } else if (animStep === 2) {
+          this.beams.push({ x1: 14, y1: 62, x2: this.w - 14, y2: this.barrierY, width: Math.round(40 * vfxScale), color: '#38BDF8', life: 0.58, maxLife: 0.58, isUltimate: true, isRainbow: true });
+          this.beams.push({ x1: this.w - 14, y1: 62, x2: 14, y2: this.barrierY, width: Math.round(40 * vfxScale), color: '#FDE047', life: 0.58, maxLife: 0.58, isUltimate: true, isRainbow: true });
+          this._pushEffect({ type: 'shockwave', x: this.w * 0.5, y: this.h * 0.42, maxR: Math.round(155 * vfxScale), color: '#38BDF8', color2: '#FDE047', life: 0.5, maxLife: 0.5, isUltimate: true });
+        } else {
+          this.beams.push({ x1: focus.x, y1: 54, x2: focus.x, y2: this.barrierY, width: Math.round(68 * vfxScale), color: '#FDE047', life: 0.82, maxLife: 0.82, isUltimate: true, isRainbow: true });
+          this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: Math.round(225 * vfxScale), color: '#38BDF8', color2: '#F43F5E', life: 0.78, maxLife: 0.78, isUltimate: true });
+          this._spawnBurst(focus.x, focus.y, '#FDE047', 28, true);
+        }
+      } else {
+        this._fireSkinUltimateBeat(animStep, theme, focus, sorted, dmg);
+      }
+
+      // ===== EVOLUTION TIER ULTIMATE VFX UPGRADES (STAGE II ~ STAGE V) =====
+      if (tier >= 2 && step === 1) {
+        const extraVolley = tier >= 5 ? 12 : (tier >= 4 ? 10 : (tier >= 3 ? 8 : 6));
+        this._spawnUltVolley(extraVolley, dmg, theme.formColor || theme.color2, 9.5 + (tier - 2) * 0.8, 540);
+        this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: Math.round(145 * vfxScale), color: theme.formColor || '#22D3EE', color2: '#FDE047', life: 0.44, maxLife: 0.44, isUltimate: true });
+        if (tier >= 5) {
+          [this.w * 0.16, this.w * 0.84].forEach((bx) => {
+            this.beams.push({ x1: bx, y1: 52, x2: bx, y2: this.barrierY, width: 32, color: '#E879F9', life: 0.52, maxLife: 0.52, isUltimate: true, isRainbow: true });
           });
         }
-        this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: 175, color: '#38BDF8', color2: '#FDE047', life: 0.46, maxLife: 0.46, isUltimate: true });
-      } else {
-        this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: this.w * 0.86, color: '#38BDF8', color2: '#FDE047', life: 0.58, maxLife: 0.58, isUltimate: true });
-        for (let r = 0; r < 6; r++) {
-          const ang = (Math.PI * r) / 6 + 0.16;
-          const span = Math.max(this.w, this.h) * 0.54;
+      }
+      if (tier >= 3 && step === 2) {
+        const riftCount = tier >= 5 ? 6 : 2;
+        for (let r = 0; r < riftCount; r++) {
+          const ang = riftCount === 2 ? (r === 0 ? 0.42 : Math.PI - 0.42) : ((Math.PI * r) / riftCount + 0.12);
+          const span = Math.max(this.w, this.h) * 0.58;
           this._pushEffect({
             type: 'ult_rift',
             x1: focus.x - Math.cos(ang) * span, y1: focus.y - Math.sin(ang) * span,
             x2: focus.x + Math.cos(ang) * span, y2: focus.y + Math.sin(ang) * span,
-            width: 22, color: r % 2 === 0 ? '#38BDF8' : '#FDE047', color2: '#E0F2FE',
-            life: 0.6, maxLife: 0.6, isUltimate: true
+            width: Math.round(20 * vfxScale),
+            color: r % 2 === 0 ? (theme.formColor || '#818CF8') : '#38BDF8',
+            color2: '#FDE047',
+            life: 0.56, maxLife: 0.56, isUltimate: true
           });
         }
-        this._spawnBurst(focus.x, focus.y, '#FDE047', 26, true);
+      }
+      if (tier >= 5 && isFinisher) {
+        // STAGE V SINGULARITY FINISHER: Cosmic Prism Singularity + Center Rainbow Orbital Cannon + 12-Ray Starburst!
+        this.beams.push({ x1: focus.x, y1: 48, x2: focus.x, y2: this.barrierY, width: 78, color: '#E879F9', life: 0.9, maxLife: 0.9, isUltimate: true, isRainbow: true });
+        this._pushEffect({ type: 'ult_singularity', x: focus.x, y: focus.y, maxR: Math.round(this.w * 0.92), color: '#E879F9', color2: '#FDE047', life: 0.96, maxLife: 0.96, isUltimate: true });
+        for (let r = 0; r < 6; r++) {
+          const ang = (Math.PI * r) / 6;
+          const span = Math.max(this.w, this.h) * 0.62;
+          this._pushEffect({
+            type: 'ult_rift',
+            x1: focus.x - Math.cos(ang) * span, y1: focus.y - Math.sin(ang) * span,
+            x2: focus.x + Math.cos(ang) * span, y2: focus.y + Math.sin(ang) * span,
+            width: 24,
+            color: r % 2 === 0 ? '#E879F9' : '#38BDF8',
+            color2: '#FDE047',
+            life: 0.68, maxLife: 0.68, isUltimate: true
+          });
+        }
+        this._spawnUltVolley(14, dmg, '#E879F9', 11, 560);
+        this._spawnBurst(focus.x, focus.y, '#E879F9', 26, true);
+        this._spawnBurst(focus.x, focus.y, '#FDE047', 22, true);
+      } else if (tier >= 4 && isFinisher) {
+        this._pushEffect({ type: 'ult_singularity', x: focus.x, y: focus.y, maxR: Math.round(this.w * 0.78), color: '#F59E0B', color2: '#FDE047', life: 0.82, maxLife: 0.82, isUltimate: true });
       }
     }
 
-    const finTag = theme.id === 'thunder' ? '天罚' : (theme.id === 'melt' ? '超新星' : (theme.id === 'prism' ? '轨道炮' : '鲸落'));
+    const finTag = theme.shortName || '觉醒';
+    const skinDmgMult = theme.skin === 'ascend' ? 1.15 : 1.0;
+    const bossCapPct = isFinisher ? (0.13 + (tier - 1) * 0.015) : (0.08 + (tier - 1) * 0.008);
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
       if (!e || e.dead || e.entering) continue;
-      if (theme.id === 'melt') e.chillTimer = Math.max(e.chillTimer || 0, 3.8);
-      const rawHit = e.isBoss ? Math.round(dmg * 0.65) : dmg;
-      const hitDmg = e.isBoss ? Math.min(rawHit, Math.round(e.maxHp * (isFinisher ? 0.13 : 0.08))) : rawHit;
-      const label = isFinisher && e.isBoss ? `${finTag} ${hitDmg}!!` : null;
+      if (theme.id === 'melt' || theme.skin === 'busy') e.chillTimer = Math.max(e.chillTimer || 0, 3.6);
+      const rawHit = Math.round((e.isBoss ? dmg * 0.65 : dmg) * skinDmgMult);
+      const hitDmg = e.isBoss ? Math.min(rawHit, Math.round(e.maxHp * bossCapPct)) : rawHit;
+      const label = isFinisher && e.isBoss ? `${finTag}·${theme.tierRoman}阶 ${hitDmg}!!` : null;
       this._damageEnemy(e, hitDmg, true, theme.color2, 0, e.isBoss ? -6 : -24, label, true);
+    }
+  }
+
+  _spawnUltVolley(count, dmg, color, radius = 9.5, speed = 520) {
+    for (let k = 0; k < count; k++) {
+      if (this.projectiles.length >= MAX_PROJECTILES) break;
+      const a = (Math.PI * 2 * k) / count + this.totalTime;
+      this.projectiles.push({
+        x: this.player.x, y: this.player.y - 12,
+        vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+        r: radius, id: 'whale_tide', color, glow: color,
+        damage: Math.round(dmg * 0.36), pierce: 2, armorPierce: true, homing: 8.5,
+        split: 0, bounce: 0, chain: 0, critChance: 0.45, explodeRadius: 0, chillSec: 0,
+        boomerang: false, onHit: null, onCrit: null, depth: 2, age: 0, spin: 0, life: 1.5,
+        hitSet: new Set(), trail: [{ x: this.player.x, y: this.player.y - 12 }]
+      });
+    }
+  }
+
+  _fireSkinUltimateBeat(step, theme, focus, sorted, dmg) {
+    const sk = theme.skin || 'academy';
+    const c1 = theme.color || '#38BDF8';
+    const c2 = theme.color2 || '#FDE047';
+
+    if (sk === 'pajama') {
+      if (step === 1) {
+        this._pushEffect({ type: 'ult_bloom', x: this.player.x, y: this.player.y, maxR: 185, color: '#60A5FA', color2: '#FDE047', life: 0.65, maxLife: 0.65, isUltimate: true });
+      } else if (step === 2) {
+        this._spawnUltVolley(14, dmg, '#60A5FA', 11.5, 480);
+        this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: 205, color: '#60A5FA', color2: '#E0F2FE', life: 0.5, maxLife: 0.5, isUltimate: true });
+      } else {
+        this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: 210, color: '#60A5FA', color2: '#FDE047', life: 0.78, maxLife: 0.78, isUltimate: true });
+        this._spawnBurst(focus.x, focus.y, '#FDE047', 24, true);
+      }
+      return;
+    }
+
+    if (sk === 'liangsheng' || sk === 'cyber') {
+      const beamCol = sk === 'cyber' ? '#E879F9' : '#3B82F6';
+      if (step === 1) {
+        [this.w * 0.22, this.w * 0.78].forEach((bx) => {
+          this.beams.push({ x1: bx, y1: 54, x2: bx, y2: this.barrierY, width: 38, color: beamCol, life: 0.56, maxLife: 0.56, isUltimate: true, isRainbow: sk === 'cyber' });
+          this._pushEffect({ type: 'shockwave', x: bx, y: focus.y, maxR: 110, color: beamCol, color2: c2, life: 0.44, maxLife: 0.44, isUltimate: true });
+        });
+      } else if (step === 2) {
+        this.beams.push({ x1: 14, y1: 64, x2: this.w - 14, y2: this.barrierY, width: 38, color: c1, life: 0.56, maxLife: 0.56, isUltimate: true, isRainbow: sk === 'cyber' });
+        this.beams.push({ x1: this.w - 14, y1: 64, x2: 14, y2: this.barrierY, width: 38, color: c2, life: 0.56, maxLife: 0.56, isUltimate: true, isRainbow: sk === 'cyber' });
+      } else {
+        this.beams.push({ x1: focus.x, y1: 52, x2: focus.x, y2: this.barrierY, width: 64, color: beamCol, life: 0.78, maxLife: 0.78, isUltimate: true, isRainbow: sk === 'cyber' });
+        this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: 225, color: beamCol, color2: c2, life: 0.75, maxLife: 0.75, isUltimate: true });
+        this._spawnBurst(focus.x, focus.y, c2, 26, true);
+      }
+      return;
+    }
+
+    if (sk === 'spring') {
+      if (step === 1) {
+        this._spawnUltVolley(12, dmg, '#FB7185', 9.5, 510);
+      } else if (step === 2) {
+        [0.24, 0.5, 0.76].forEach((rx, idx) => {
+          const px = this.w * rx, py = this.h * (idx === 1 ? 0.28 : 0.4);
+          this._pushEffect({ type: 'firenova', x: px, y: py, maxR: 135, color: '#FB7185', color2: '#FACC15', life: 0.52, maxLife: 0.52, isUltimate: true });
+          this._spawnBurst(px, py, '#FACC15', 14, true);
+        });
+      } else {
+        this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: 235, color: '#FB7185', color2: '#FACC15', life: 0.82, maxLife: 0.82, isUltimate: true });
+        this._spawnBurst(focus.x, focus.y, '#FACC15', 28, true);
+      }
+      return;
+    }
+
+    if (sk === 'ascend') {
+      if (step === 1) {
+        this.beams.push({ x1: focus.x, y1: 52, x2: focus.x, y2: this.barrierY, width: 52, color: '#FB7185', life: 0.56, maxLife: 0.56, isUltimate: true });
+        this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: 165, color: '#FB7185', color2: '#FACC15', life: 0.48, maxLife: 0.48, isUltimate: true });
+      } else if (step === 2) {
+        this.beams.push({ x1: 12, y1: focus.y, x2: this.w - 12, y2: focus.y, width: 44, color: '#FACC15', life: 0.54, maxLife: 0.54, isUltimate: true });
+        this._spawnUltVolley(8, dmg, '#FB7185', 10, 560);
+      } else {
+        this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: this.w * 0.86, color: '#FB7185', color2: '#FACC15', life: 0.85, maxLife: 0.85, isUltimate: true });
+        this._spawnBurst(focus.x, focus.y, '#FACC15', 30, true);
+      }
+      return;
+    }
+
+    if (sk === 'rheostat') {
+      if (step === 1 || step === 2) {
+        for (let k = 0; k < 4; k++) {
+          const tgt = sorted[k % Math.max(1, sorted.length)];
+          const tx = tgt ? tgt.x : this.w * (0.16 + k * 0.22);
+          const ty = tgt ? tgt.y : this.h * 0.36;
+          this._pushEffect({ type: 'ult_bolt', x1: tx + (Math.random() - 0.5) * 28, y1: 50, x2: tx, y2: ty, width: 20, color: '#22D3EE', color2: '#FDE047', life: 0.52, maxLife: 0.52, isUltimate: true });
+          this._pushEffect({ type: 'shockwave', x: tx, y: ty, maxR: 98, color: '#22D3EE', color2: '#FDE047', life: 0.42, maxLife: 0.42, isUltimate: true });
+        }
+      } else {
+        this.beams.push({ x1: focus.x, y1: 50, x2: focus.x, y2: focus.y + 24, width: 52, color: '#22D3EE', life: 0.68, maxLife: 0.68, isUltimate: true });
+        for (let k = 0; k < 8; k++) {
+          const a = (Math.PI * 2 * k) / 8;
+          this._pushEffect({ type: 'arc', x1: focus.x, y1: focus.y, x2: focus.x + Math.cos(a) * 165, y2: focus.y + Math.sin(a) * 165, color: '#FDE047', life: 0.56, maxLife: 0.56, isUltimate: true });
+        }
+        this._spawnBurst(focus.x, focus.y, '#FDE047', 26, true);
+      }
+      return;
+    }
+
+    if (sk === 'fortune') {
+      if (step === 1) {
+        this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + 8);
+        this._pushEffect({ type: 'ult_bloom', x: focus.x, y: focus.y, maxR: this.w * 0.78, color: '#FACC15', color2: '#2DD4BF', life: 0.76, maxLife: 0.76, isUltimate: true });
+      } else if (step === 2) {
+        for (let r = 0; r < 8; r++) {
+          const ang = (Math.PI * r) / 4;
+          const span = this.w * 0.52;
+          this._pushEffect({
+            type: 'ult_rift',
+            x1: focus.x - Math.cos(ang) * span, y1: focus.y - Math.sin(ang) * span,
+            x2: focus.x + Math.cos(ang) * span, y2: focus.y + Math.sin(ang) * span,
+            width: 18, color: r % 2 === 0 ? '#FACC15' : '#2DD4BF', color2: '#FEF08A',
+            life: 0.54, maxLife: 0.54, isUltimate: true
+          });
+        }
+      } else {
+        this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: this.w * 0.86, color: '#FACC15', color2: '#2DD4BF', life: 0.62, maxLife: 0.62, isUltimate: true });
+        this._spawnBurst(focus.x, focus.y, '#FACC15', 26, true);
+      }
+      return;
+    }
+
+    if (sk === 'ptx') {
+      if (step === 1) {
+        for (let k = 0; k < 5; k++) {
+          const yOff = 120 + k * 70;
+          this._pushEffect({ type: 'ult_rift', x1: 14, y1: yOff, x2: this.w - 14, y2: yOff - 55, width: 20, color: k % 2 === 0 ? '#F97316' : '#38BDF8', color2: '#FDE047', life: 0.5, maxLife: 0.5, isUltimate: true });
+        }
+      } else if (step === 2) {
+        this._spawnUltVolley(12, dmg, '#F97316', 9.5, 560);
+      } else {
+        this._pushEffect({ type: 'firenova', x: focus.x, y: focus.y, maxR: 225, color: '#F97316', color2: '#38BDF8', life: 0.68, maxLife: 0.68, isUltimate: true });
+        this._spawnBurst(focus.x, focus.y, '#F97316', 28, true);
+      }
+      return;
+    }
+
+    if (sk === 'quant') {
+      if (step === 1 || step === 2) {
+        const base = step === 1 ? 0 : 2;
+        for (let k = 0; k < 3; k++) {
+          const bx = this.w * (0.16 + (base + k) * 0.17);
+          const topY = Math.max(54, 240 - (base + k) * 42);
+          this.beams.push({ x1: bx, y1: topY, x2: bx, y2: this.barrierY, width: 32, color: k % 2 === 0 ? '#10B981' : '#FACC15', life: 0.58, maxLife: 0.58, isUltimate: true });
+          this._pushEffect({ type: 'shockwave', x: bx, y: topY + 40, maxR: 88, color: '#10B981', color2: '#FACC15', life: 0.42, maxLife: 0.42, isUltimate: true });
+        }
+      } else {
+        this._pushEffect({ type: 'ult_supernova', x: focus.x, y: focus.y, maxR: 220, color: '#10B981', color2: '#FACC15', life: 0.8, maxLife: 0.8, isUltimate: true });
+        this._spawnBurst(focus.x, focus.y, '#FACC15', 26, true);
+      }
+      return;
+    }
+
+    if (sk === 'busy') {
+      if (step === 1) {
+        this._pushEffect({ type: 'ult_icefield', x: this.w * 0.5, y: this.h * 0.4, maxR: this.w * 0.8, color: '#38BDF8', color2: '#FDE047', life: 0.78, maxLife: 0.78, isUltimate: true });
+      } else if (step === 2) {
+        this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: 210, color: '#FDE047', color2: '#38BDF8', life: 0.52, maxLife: 0.52, isUltimate: true });
+        this._addShake(7.0, true, 0, 1);
+      } else {
+        this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: this.w * 0.9, color: '#FDE047', color2: '#38BDF8', life: 0.62, maxLife: 0.62, isUltimate: true });
+        this._spawnBurst(focus.x, focus.y, '#FDE047', 28, true);
+      }
+      return;
+    }
+
+    // Default academy: DeepWhale Mandala + 10 Homing Whales + 6-Ray Rift Slashes
+    if (step === 1) {
+      this._pushEffect({ type: 'ult_bloom', x: focus.x, y: focus.y, maxR: this.w * 0.74, color: '#38BDF8', color2: '#FDE047', life: 0.72, maxLife: 0.72, isUltimate: true });
+      this._pushEffect({ type: 'ult_rift', x1: 16, y1: focus.y - 72, x2: this.w - 16, y2: focus.y + 58, width: 20, color: '#38BDF8', color2: '#FDE047', life: 0.52, maxLife: 0.52, isUltimate: true });
+      this._pushEffect({ type: 'ult_rift', x1: this.w - 16, y1: focus.y - 72, x2: 16, y2: focus.y + 58, width: 20, color: '#60A5FA', color2: '#E0F2FE', life: 0.52, maxLife: 0.52, isUltimate: true });
+    } else if (step === 2) {
+      this._spawnUltVolley(10, dmg, '#38BDF8', 9.5, 530);
+      this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: 175, color: '#38BDF8', color2: '#FDE047', life: 0.46, maxLife: 0.46, isUltimate: true });
+    } else {
+      this._pushEffect({ type: 'shockwave', x: focus.x, y: focus.y, maxR: this.w * 0.86, color: '#38BDF8', color2: '#FDE047', life: 0.58, maxLife: 0.58, isUltimate: true });
+      for (let r = 0; r < 6; r++) {
+        const ang = (Math.PI * r) / 6 + 0.16;
+        const span = Math.max(this.w, this.h) * 0.54;
+        this._pushEffect({
+          type: 'ult_rift',
+          x1: focus.x - Math.cos(ang) * span, y1: focus.y - Math.sin(ang) * span,
+          x2: focus.x + Math.cos(ang) * span, y2: focus.y + Math.sin(ang) * span,
+          width: 22, color: r % 2 === 0 ? '#38BDF8' : '#FDE047', color2: '#E0F2FE',
+          life: 0.6, maxLife: 0.6, isUltimate: true
+        });
+      }
+      this._spawnBurst(focus.x, focus.y, '#FDE047', 26, true);
     }
   }
 
@@ -771,28 +1290,27 @@ export class DeepWhaleBattleEngine {
     this.cb.onWaveBanner?.(sub, spec.name);
   }
 
-  // Magicraft Triple-Layer AAA Impact: punchy single-thump spring recoil + snappy micro-zoom + tactile rumble!
+  // Restrained, crisp camera impact: zero continuous late-game rattle, weighty thumps reserved for crits/ults/bosses!
   _addShake(amount, isMajor = false, dirX = null, dirY = 1) {
     if (this.clarityMode && !isMajor) return;
     if (!isMajor) {
-      if (this.shakeCooldown > 0) return;
-      this.shakeCooldown = 0.065;
-      const mag = Math.min(8.5, amount * 1.45);
-      const dx = dirX != null ? dirX : (Math.random() - 0.5) * 0.65;
+      if (this.shakeCooldown > 0 || amount < 2.2) return;
+      this.shakeCooldown = 0.22;
+      const mag = Math.min(2.4, amount * 0.38);
+      const dx = dirX != null ? dirX : (Math.random() - 0.5) * 0.5;
       const len = Math.hypot(dx, dirY) || 1;
-      this.camVx = (dx / len) * mag * 42;
-      this.camVy = (dirY / len) * mag * 48;
-      this.camZoom = Math.min(1.024, Math.max(this.camZoom, 1 + mag * 0.0028));
-      this.rumble = Math.min(7.5, Math.max(this.rumble, mag * 0.92));
+      this.camVx = (dx / len) * mag * 22;
+      this.camVy = (dirY / len) * mag * 26;
+      this.camZoom = Math.min(1.006, Math.max(this.camZoom, 1 + mag * 0.0018));
       return;
     }
-    const mag = Math.min(18, amount * 1.45);
-    const dx = dirX != null ? dirX : (Math.random() < 0.5 ? -0.45 : 0.45);
+    const mag = Math.min(8.5, amount * 0.72);
+    const dx = dirX != null ? dirX : (Math.random() < 0.5 ? -0.4 : 0.4);
     const len = Math.hypot(dx, dirY) || 1;
-    this.camVx = (dx / len) * mag * 48;
-    this.camVy = (dirY / len) * mag * 54;
-    this.camZoom = Math.min(1.042, Math.max(this.camZoom, 1 + mag * 0.0028));
-    this.rumble = Math.min(14, Math.max(this.rumble, mag * 0.92));
+    this.camVx = (dx / len) * mag * 32;
+    this.camVy = (dirY / len) * mag * 36;
+    this.camZoom = Math.min(1.022, Math.max(this.camZoom, 1 + mag * 0.002));
+    this.rumble = Math.min(5.2, Math.max(this.rumble, mag * 0.52));
   }
 
   _addHitstop(sec, isMajor = false) {
@@ -825,7 +1343,7 @@ export class DeepWhaleBattleEngine {
           if (this.cutinTimer <= 0) this.timeScale = 1;
         } else if (this.resumeGraceTimer > 0 && !this.defeatSeq && !this.victorySeq) {
           this.resumeGraceTimer = Math.max(0, this.resumeGraceTimer - rawDt);
-          this.timeScale = this.resumeGraceTimer > 0 ? (0.25 + 0.75 * (1 - this.resumeGraceTimer / 0.65)) : 1;
+          this.timeScale = this.resumeGraceTimer > 0 ? (0.35 + 0.65 * (1 - this.resumeGraceTimer / 0.45)) : 1;
         }
         this._update(rawDt * this.timeScale, rawDt);
       }
@@ -847,7 +1365,7 @@ export class DeepWhaleBattleEngine {
     if (Math.abs(this.camY) < 0.05 && Math.abs(this.camVy) < 1.2) { this.camY = 0; this.camVy = 0; }
     this.camZoom += (1 - this.camZoom) * Math.min(1, dt * 16);
     if (Math.abs(this.camZoom - 1) < 0.0004) this.camZoom = 1;
-    this.rumble = Math.max(0, this.rumble - dt * 26);
+    this.rumble = Math.max(0, this.rumble - dt * 36);
   }
 
   _update(dt, rawDt) {
@@ -857,7 +1375,13 @@ export class DeepWhaleBattleEngine {
     if (this.screenFlash > 0) this.screenFlash = Math.max(0, this.screenFlash - rawDt * 2.6);
     if (this.barrierFlash > 0) this.barrierFlash = Math.max(0, this.barrierFlash - rawDt * 3.2);
     if (this.awakeningTimer > 0) this.awakeningTimer = Math.max(0, this.awakeningTimer - dt);
+    if (this.evoFlashTimer > 0) this.evoFlashTimer = Math.max(0, this.evoFlashTimer - rawDt);
     if (this.cotUltCooldown > 0) this.cotUltCooldown = Math.max(0, this.cotUltCooldown - dt);
+    if (this.afterimageCooldown > 0) this.afterimageCooldown = Math.max(0, this.afterimageCooldown - rawDt);
+    for (let i = this.afterimages.length - 1; i >= 0; i--) {
+      this.afterimages[i].life -= rawDt;
+      if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
+    }
     this._updateUltimateSequence(rawDt);
 
     if (this.defeatSeq) {
@@ -914,6 +1438,7 @@ export class DeepWhaleBattleEngine {
     if (this.comboPop > 0) this.comboPop = Math.max(0, this.comboPop - rawDt * 5);
 
     // 1. Player Movement
+    const form = this.getForm();
     const prevPx = this.player.x;
     const prevPy = this.player.y;
     let mx = 0;
@@ -924,8 +1449,9 @@ export class DeepWhaleBattleEngine {
     if (this.keys.has('ArrowDown') || this.keys.has('KeyS')) my += 1;
     if (mx || my) {
       const len = Math.hypot(mx, my);
-      this.player.x = this._clampX(this.player.x + (mx / len) * this.player.speed * dt);
-      this.player.y = this._clampY(this.player.y + (my / len) * this.player.speed * dt);
+      const effSpeed = this.player.speed * form.speedMult;
+      this.player.x = this._clampX(this.player.x + (mx / len) * effSpeed * dt);
+      this.player.y = this._clampY(this.player.y + (my / len) * effSpeed * dt);
       this.player.tilt = mx * 0.16;
     } else if (!this.pointer.active) {
       this.player.tilt *= 0.86;
@@ -934,8 +1460,20 @@ export class DeepWhaleBattleEngine {
     const movedDist = Math.hypot(this.player.x - prevPx, this.player.y - prevPy);
     if (movedDist > 1.2 || this.pointer.active) {
       this.movingBoost = Math.min(1, this.movingBoost + dt * 4);
-      if (Math.random() < 0.35 && this.particles.length < MAX_PARTICLES) {
-        let trailColor = this.feverTimer > 0 ? '#FDE047' : '#38BDF8';
+      // Tier 4-5 high-speed anime afterimages!
+      if (form.tier >= 4 && movedDist > 2.2 && this.afterimageCooldown <= 0 && this.afterimages.length < 6) {
+        this.afterimageCooldown = form.tier >= 5 ? 0.045 : 0.065;
+        this.afterimages.push({
+          x: prevPx,
+          y: prevPy,
+          tilt: this.player.tilt,
+          color: form.tier >= 5 ? '#E879F9' : '#F59E0B',
+          life: 0.22,
+          maxLife: 0.22
+        });
+      }
+      if (Math.random() < (0.35 + (form.tier - 1) * 0.08) && this.particles.length < MAX_PARTICLES) {
+        let trailColor = this.feverTimer > 0 ? '#FDE047' : (form.tier >= 2 ? form.color : '#38BDF8');
         if (this.skin === 'ascend') trailColor = Math.random() < 0.5 ? '#FB7185' : '#FACC15';
         else if (this.skin === 'rheostat') trailColor = Math.random() < 0.55 ? '#22D3EE' : '#FDE047';
         else if (this.skin === 'fortune') trailColor = Math.random() < 0.55 ? '#FACC15' : '#2DD4BF';
@@ -1025,7 +1563,7 @@ export class DeepWhaleBattleEngine {
         this.screenFlashColor = '#38BDF8';
         this.enemyBullets.length = 0;
         this.telegraphs.length = 0;
-        this.cb.onWaveBanner?.('STAGE 15 CLEAR', '终焉闭源女帝已讨伐 · 开源平推达成');
+        this.cb.onWaveBanner?.(`STAGE ${WAVE_CONFIGS.length} CLEAR`, '英伟达 B200 皮衣女皇已讨伐 · 算力霸权终结');
         this._pushEffect({ type: 'ult_supernova', x: this.w * 0.5, y: this.h * 0.36, maxR: this.w * 0.85, color: '#38BDF8', color2: '#FDE047', life: 0.95, maxLife: 0.95, isUltimate: true });
         this._spawnBurst(this.w * 0.32, this.h * 0.32, '#38BDF8', 20, true);
         this._spawnBurst(this.w * 0.68, this.h * 0.32, '#FDE047', 20, true);
@@ -1039,8 +1577,7 @@ export class DeepWhaleBattleEngine {
       this.cacheRaidSpawned = false;
       this.score += Math.round(620 * this.wave * (this.diff?.scoreMult || 1));
       const isMajor = Boolean(spec.boss?.major);
-      const baseWaveHeal = this.wave >= 11 ? 8 : 0;
-      const healAmt = isMajor ? (this.diff?.waveHeal ? 22 : 14) : (this.diff?.waveHeal || baseWaveHeal);
+      const healAmt = isMajor ? (this.diff?.waveHeal ? 18 : 10) : (this.diff?.waveHeal || 0);
       if (healAmt > 0) this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + healAmt);
       audio.setBgmMode('battle');
       this._announceWave(this.wave);
@@ -1052,9 +1589,9 @@ export class DeepWhaleBattleEngine {
       }
     }
 
-    // 3. Auto-Cast Compiled Wand Spell Chain (capped fireRateMult so late-game builds stay readable & punchy!)
-    const rawFireMult = (this.feverTimer > 0 ? 1.28 : 1) * (this.awakeningTimer > 0 ? 1.14 : 1) * (1 + this.movingBoost * 0.12);
-    const fireRateMult = Math.min(1.48, rawFireMult);
+    // 3. Auto-Cast Compiled Wand Spell Chain (tight fireRateMult cap so late-game stays clean & readable!)
+    const rawFireMult = (this.feverTimer > 0 ? 1.2 : 1) * (this.awakeningTimer > 0 ? 1.1 : 1) * (1 + this.movingBoost * 0.08) * form.fireRateMult;
+    const fireRateMult = Math.min(1.32, rawFireMult);
     const castRange = this._getCastRange();
     if (this.enemies.length > 0 && this.compiled) {
       for (const node of this.compiled.casts) {
@@ -1071,6 +1608,24 @@ export class DeepWhaleBattleEngine {
           this.player.castFlash = 1;
           this.player.castRecoil = Math.min(5, this.player.castRecoil + 2.8);
           this.cb.onSlotPulse?.(node.uid);
+
+          // Evolution Stage II+ Orbiting Crystal Funnels: clean precision lock-on laser beams (zero stray bullet clutter!)
+          if (form.funnels > 0) {
+            this.funnelCastCount += 1;
+            if (this.funnelCastCount % 4 === 0) {
+              this._fireFunnelBolts(form, node, target);
+            }
+          }
+          // Evolution Stage III+ Wing Crescent Wave & Stage V Singularity Strike!
+          if (form.tier >= 3) {
+            this.wingPulseCount += 1;
+            if (this.wingPulseCount % 10 === 0) {
+              this._fireWingPulse(form, node, ang);
+              if (form.tier >= 5) {
+                this._triggerSingularityStrike(form, node);
+              }
+            }
+          }
 
           const MEME_VFX = {
             ascend: ['#FB7185', '#FACC15', 2.8],
@@ -1179,9 +1734,19 @@ export class DeepWhaleBattleEngine {
         if (p.bounce > 0) {
           p.bounce -= 1;
           p.hitSet.clear();
+          const nextWallTgt = this._findNearestEnemy(p.x, p.y, null, 380);
+          if (nextWallTgt) {
+            const spd = Math.hypot(p.vx, p.vy);
+            const na = Math.atan2(nextWallTgt.y - p.y, nextWallTgt.x - p.x);
+            p.vx = Math.cos(na) * spd;
+            p.vy = Math.sin(na) * spd;
+          } else if (p.bouncedOnce) {
+            // Avoid endless empty-arena wall ping-pong
+            this.projectiles.splice(i, 1);
+            continue;
+          }
           p.bouncedOnce = true;
-          this._pushEffect({ type: 'shockwave', x: p.x, y: p.y, maxR: 22, color: '#60A5FA', life: 0.16, maxLife: 0.16 });
-          this._spawnBurst(p.x, p.y, p.color, 3, false);
+          this._pushEffect({ type: 'shockwave', x: p.x, y: p.y, maxR: 20, color: '#60A5FA', life: 0.14, maxLife: 0.14 });
         } else {
           this.projectiles.splice(i, 1);
           continue;
@@ -1286,7 +1851,7 @@ export class DeepWhaleBattleEngine {
       const hitDist = b.r + this.player.radius - 4.5;
       if (this.player.iFrames <= 0 && d < hitDist) {
         this._damageBarrier(b.dmg || 11, b.source || '敌方弹幕命中');
-        this.player.iFrames = 0.56;
+        this.player.iFrames = 0.42;
         this._spawnBurst(b.x, b.y, '#F43F5E', 10, true);
         this.enemyBullets.splice(i, 1);
         continue;
@@ -1303,6 +1868,15 @@ export class DeepWhaleBattleEngine {
         if (this.floats.length < MAX_FLOATS) {
           this.floats.push({ x: this.player.x + (Math.random() - 0.5) * 18, y: this.player.y - 24, text: 'GRAZE', color: '#38BDF8', size: 11, crit: false, life: 0.36, maxLife: 0.36 });
         }
+        // Stage IV+ Graze Auto-Counter Barrage!
+        if (form.tier >= 4) {
+          this.grazeCounterBurst += 1;
+          const threshold = form.tier >= 5 ? 5 : 6;
+          if (this.grazeCounterBurst >= threshold) {
+            this.grazeCounterBurst = 0;
+            this._fireGrazeCounter(form);
+          }
+        }
       }
     }
 
@@ -1317,7 +1891,7 @@ export class DeepWhaleBattleEngine {
           audio.explode();
           if (this.player.iFrames <= 0 && Math.hypot(this.player.x - tg.x, this.player.y - tg.y) <= tg.r + this.player.radius * 0.4) {
             this._damageBarrier(tg.dmg || 13, tg.source || '高危区域轰炸');
-            this.player.iFrames = 0.8;
+            this.player.iFrames = 0.55;
           }
         } else {
           const x1 = tg.x1 ?? tg.x;
@@ -1330,7 +1904,7 @@ export class DeepWhaleBattleEngine {
           const dist = this._pointToSegDist(this.player.x, this.player.y, x1, y1, x2, y2);
           if (this.player.iFrames <= 0 && dist < w * 0.52 + this.player.radius * 0.5) {
             this._damageBarrier(tg.dmg || 16, tg.source || '首领高能光束');
-            this.player.iFrames = 0.85;
+            this.player.iFrames = 0.6;
           }
         }
         this.telegraphs.splice(i, 1);
@@ -1503,6 +2077,30 @@ export class DeepWhaleBattleEngine {
     } else if (e.kind === 'tokenbat') {
       e.y += e.spd * speedScale * dt;
       e.x = Math.max(24, Math.min(this.w - 24, e.x + Math.sin(e.age * 5.2 + e.phase) * 95 * dt));
+    } else if (e.kind === 'cuda') {
+      // High-speed zigzag charge + twin emerald CUDA bolts
+      e.y += e.spd * speedScale * 0.78 * dt;
+      e.x = Math.max(26, Math.min(this.w - 26, e.x + Math.sin(e.age * 4.4 + e.phase) * 78 * dt));
+      e.skillTimer -= dt;
+      if (e.skillTimer <= 0 && e.y > 95 && e.y < this.barrierY - 90 && this.enemyBullets.length < 44) {
+        e.skillTimer = 2.5;
+        const base = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+        [-0.16, 0.16].forEach((off) => {
+          this.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(base + off) * 205, vy: Math.sin(base + off) * 205, r: 5.8, color: '#76B900', shape: 'diamond', dmg: 13, life: 4.2, source: 'CUDA 显卡小鬼 绿光飞刃' });
+        });
+      }
+    } else if (e.kind === 'vram') {
+      // Armored HBM cooler turret hovering upper-mid + 4-way emerald fan burst
+      if (e.y < this.h * 0.36) e.y += e.spd * speedScale * dt;
+      e.x = Math.max(36, Math.min(this.w - 36, e.x + Math.sin(e.age * 1.6 + e.phase) * 28 * dt));
+      e.skillTimer -= dt;
+      if (e.skillTimer <= 0 && this.enemyBullets.length < 46) {
+        e.skillTimer = 2.55;
+        const base = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+        [-0.36, -0.12, 0.12, 0.36].forEach((off) => {
+          this.enemyBullets.push({ x: e.x, y: e.y + 10, vx: Math.cos(base + off) * 185, vy: Math.sin(base + off) * 185, r: 6.2, color: '#84CC16', shape: 'crescent', dmg: 14, life: 4.5, source: 'HBM 显存炮台 翡翠扇弹' });
+        });
+      }
     } else if (e.kind === 'oom') {
       const dx = this.player.x - e.x;
       const dy = this.player.y - e.y;
@@ -1526,7 +2124,7 @@ export class DeepWhaleBattleEngine {
     // Direct body collision with player
     if (this.player.iFrames <= 0 && Math.hypot(e.x - this.player.x, e.y - this.player.y) < e.r + this.player.radius - 4) {
       this._damageBarrier(e.kind === 'oom' ? 14 : 9, `${def.label} 近身冲撞`);
-      this.player.iFrames = 0.82;
+      this.player.iFrames = 0.58;
       if (e.kind === 'oom') e.dead = true;
     }
   }
@@ -1534,6 +2132,7 @@ export class DeepWhaleBattleEngine {
   _fireCastNode(node, sx, sy, baseAngle, depth) {
     if (depth > 2) return;
     const def = node.def;
+    const form = this.getForm();
     if (depth === 0) {
       audio.cast(node.id);
       this._pushEffect({ type: 'muzzle', x: sx, y: sy, ang: baseAngle, r: 15, color: this.feverTimer > 0 ? '#FDE047' : def.color, life: 0.13, maxLife: 0.13 });
@@ -1542,7 +2141,7 @@ export class DeepWhaleBattleEngine {
     const feverBonus = (depth === 0 && this.feverTimer > 0) ? 1 : 0;
     const count = depth === 0 ? Math.min(12, (node.shots || 1) + feverBonus) : Math.min(4, node.shots || 1);
     const spread = count > 1 ? Math.min(0.82, 0.15 * (count - 1)) : 0;
-    const critAdd = this.feverTimer > 0 ? 0.35 : 0;
+    const critAdd = (this.feverTimer > 0 ? 0.35 : 0) + form.critAdd;
 
     if (def.isBeam) {
       for (let i = 0; i < count; i++) {
@@ -1561,15 +2160,15 @@ export class DeepWhaleBattleEngine {
         x: sx,
         y: sy,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
+        vy: Math.sin(ang) * spd - (def.boomerang && depth > 0 ? 110 : 0),
         r: def.radius * (node.sizeMult || 1) * (depth > 0 ? 0.88 : 1),
         id: node.id,
         color: def.color,
         glow: def.glow,
-        damage: Math.round(node.damage * this.player.damageMult),
-        pierce: def.pierce || 0,
+        damage: Math.round(node.damage * this.player.damageMult * form.dmgMult),
+        pierce: (def.pierce || 0) + form.bonusPierce,
         armorPierce: Boolean(def.armorPierce),
-        homing: node.homing || 0,
+        homing: def.boomerang && depth > 0 ? Math.max(node.homing || 0, 2.8) : (node.homing || 0),
         split: depth === 0 ? (node.split || 0) : 0,
         bounce: node.bounce || 0,
         chain: node.chain || 0,
@@ -1582,7 +2181,7 @@ export class DeepWhaleBattleEngine {
         depth,
         age: 0,
         spin: Math.random() * 6.28,
-        life: def.boomerang ? 2.3 : 2.5,
+        life: def.boomerang ? 1.85 : ((node.bounce || 0) > 0 ? 1.38 : 2.0),
         hitSet: new Set(),
         trail: [{ x: sx, y: sy }]
       });
@@ -1590,28 +2189,31 @@ export class DeepWhaleBattleEngine {
   }
 
   _fireLaserBeam(node, sx, sy, ang, depth) {
+    const form = this.getForm();
     const len = 760;
     const x2 = sx + Math.cos(ang) * len;
     const y2 = sy + Math.sin(ang) * len;
-    const width = 18 * (node.sizeMult || 1);
+    const width = 18 * (node.sizeMult || 1) * (1 + (form.tier - 1) * 0.06);
     this.beams.push({ x1: sx, y1: sy, x2, y2, width, color: node.def.color, life: 0.24, maxLife: 0.24, isRainbow: true });
     this._addShake(4.2, false, -Math.cos(ang), -Math.sin(ang));
 
     let triggered = 0;
+    const beamCritChance = Math.min(0.95, (node.critChance || 0.2) + (this.feverTimer > 0 ? 0.35 : 0) + form.critAdd);
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
       if (!e || e.dead || e.entering) continue;
       if (this._pointToSegDist(e.x, e.y, sx, sy, x2, y2) <= e.r + width * 0.55) {
-        const isCrit = Math.random() < (node.critChance || 0.2);
+        const isCrit = Math.random() < beamCritChance;
         const critMult = this.player.critDmgMult + (this.synergies.has('overclock_crit') ? 0.4 : 0);
-        const dmg = Math.round(node.damage * this.player.damageMult * (isCrit ? critMult : 1));
+        const dmg = Math.round(node.damage * this.player.damageMult * form.dmgMult * (isCrit ? critMult : 1));
         this._damageEnemy(e, dmg, isCrit, '#38BDF8', Math.cos(ang) * 40, Math.sin(ang) * 40, null, true);
 
         if (depth < 2 && triggered < 3) {
           if (node.onHit) {
             triggered += 1;
             this._triggerPayload(node.onHit, e, ang, depth + 1, false);
-          } else if (isCrit && node.onCrit) {
+          }
+          if (isCrit && node.onCrit) {
             triggered += 1;
             this._triggerPayload(node.onCrit, e, ang, depth + 1, true);
           }
@@ -1655,6 +2257,14 @@ export class DeepWhaleBattleEngine {
         color: payloadNode.def.color, color2: '#FDE047', life: 0.28, maxLife: 0.28
       });
       this._spawnBurst(x, y, payloadNode.def.color, 8, true);
+      if (depth < 2) {
+        if (payloadNode.onHit) {
+          this._triggerPayload(payloadNode.onHit, e, fallbackAng, depth + 1, false);
+        } else if (payloadNode.onCrit) {
+          const rollCrit = Math.random() < Math.min(0.95, (payloadNode.critChance || 0.12) + (this.feverTimer > 0 ? 0.35 : 0));
+          if (rollCrit) this._triggerPayload(payloadNode.onCrit, e, fallbackAng, depth + 1, true);
+        }
+      }
     } else {
       this._fireCastNode(payloadNode, sx, sy, ta, depth);
     }
@@ -1734,6 +2344,10 @@ export class DeepWhaleBattleEngine {
       this._addShake(1.8, false);
     }
     this._spawnBurst(p.x, p.y, isCrit ? '#FDE047' : p.color, isCrit ? 9 : 5, true);
+    const sfxHit = SKIN_ATK_FX[this.skin];
+    if (sfxHit && this.particles.length < MAX_PARTICLES - 10) {
+      this._spawnBurst(p.x, p.y, isCrit ? sfxHit.accent : sfxHit.primary, isCrit ? 4 : 2, true);
+    }
 
     // AoE Explosion
     if (p.explodeRadius > 0) {
@@ -1793,12 +2407,13 @@ export class DeepWhaleBattleEngine {
     }
 
     // Dual Trigger Execution: <think> Hit-Trigger + MCP Crit-Trigger (capped once per carrier!)
-    if (p.depth < 2 && !p.triggeredOnHit) {
-      if (p.onHit) {
+    if (p.depth < 2) {
+      if (p.onHit && !p.triggeredOnHit) {
         p.triggeredOnHit = true;
         this._triggerPayload(p.onHit, e, Math.atan2(p.vy, p.vx), p.depth + 1, false);
-      } else if (isCrit && p.onCrit) {
-        p.triggeredOnHit = true;
+      }
+      if (isCrit && p.onCrit && !p.triggeredOnCrit) {
+        p.triggeredOnCrit = true;
         this._triggerPayload(p.onCrit, e, Math.atan2(p.vy, p.vx), p.depth + 1, true);
       }
     }
@@ -1822,6 +2437,100 @@ export class DeepWhaleBattleEngine {
     }
     this._addShake(4.2, false);
     this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: 84, color: '#38BDF8', life: 0.26, maxLife: 0.26 });
+  }
+
+  _fireFunnelBolts(form, node, primaryTarget) {
+    const count = form.funnels;
+    if (!count || !this.player) return;
+    const tgt = primaryTarget && !primaryTarget.dead
+      ? primaryTarget
+      : this._findNearestEnemy(this.player.x, this.player.y, null, this._getCastRange());
+    if (!tgt) return;
+
+    // Clean converging precision funnel laser beams (zero stray bullet spam!)
+    const orbitR = 44 + form.tier * 2;
+    const totalDmg = Math.max(14, Math.round((node.damage || 24) * this.player.damageMult * form.dmgMult * (0.45 + form.tier * 0.14)));
+    for (let k = 0; k < count; k++) {
+      const orbAng = this.totalTime * 2.5 + (Math.PI * 2 * k) / count;
+      const fx = this.player.x + Math.cos(orbAng) * orbitR;
+      const fy = this.player.y - 6 + Math.sin(orbAng) * orbitR * 0.65;
+      this.beams.push({
+        x1: fx, y1: fy,
+        x2: tgt.x + (Math.random() - 0.5) * 10, y2: tgt.y + (Math.random() - 0.5) * 10,
+        width: 4.2 + form.tier * 0.5,
+        color: k % 2 === 0 ? form.color : form.color2,
+        life: 0.14,
+        maxLife: 0.14,
+        isRainbow: form.tier >= 5
+      });
+    }
+    const isCrit = Math.random() < (0.25 + form.critAdd);
+    const critMult = isCrit ? (this.player.critDmgMult || 1.85) : 1;
+    this._damageEnemy(tgt, Math.round(totalDmg * critMult), isCrit, form.color, 0, -14, null, form.tier >= 4);
+    this._pushEffect({ type: 'shockwave', x: tgt.x, y: tgt.y, maxR: 28 + form.tier * 4, color: form.color, color2: form.color2, life: 0.18, maxLife: 0.18 });
+  }
+
+  _fireWingPulse(form, node, baseAng) {
+    if (!this.player || this.projectiles.length >= MAX_PROJECTILES) return;
+    const dmg = Math.max(22, Math.round((node.damage || 28) * this.player.damageMult * form.dmgMult * 1.35));
+    const sx = this.player.x;
+    const sy = this.player.y - 14;
+    this.projectiles.push({
+      x: sx, y: sy,
+      vx: Math.cos(baseAng) * 440, vy: Math.sin(baseAng) * 440,
+      r: 18 + form.tier * 2,
+      id: 'wing_slash',
+      color: form.color,
+      glow: form.color2,
+      damage: dmg,
+      pierce: 6 + form.tier,
+      armorPierce: true,
+      homing: 1.8,
+      split: 0, bounce: 0, chain: 0,
+      critChance: 0.35 + form.critAdd,
+      explodeRadius: 0, chillSec: 0, boomerang: false,
+      onHit: null, onCrit: null, depth: 2, age: 0, spin: 0, life: 1.15,
+      hitSet: new Set(), trail: [{ x: sx, y: sy }]
+    });
+    this._pushEffect({ type: 'shockwave', x: sx, y: sy, maxR: 56, color: form.color, color2: form.color2, life: 0.22, maxLife: 0.22 });
+  }
+
+  _fireGrazeCounter(form) {
+    if (!this.player) return;
+    // Clean radial shockwave + instant lock-on lightning arcs to nearby enemies (zero stray bullets!)
+    const maxTargets = form.tier >= 5 ? 6 : 4;
+    const dmg = Math.round((68 + this.wave * 20) * this.player.damageMult * form.dmgMult);
+    const targets = this.enemies
+      .filter((e) => e && !e.dead && !e.entering)
+      .sort((a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y))
+      .slice(0, maxTargets);
+    for (const tgt of targets) {
+      this._pushEffect({ type: 'arc', x1: this.player.x, y1: this.player.y - 6, x2: tgt.x, y2: tgt.y, color: form.color2, life: 0.24, maxLife: 0.24 });
+      this._damageEnemy(tgt, dmg, true, form.color2, 0, -18, null, true);
+    }
+    audio.zap();
+    this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: 112, color: form.color, color2: form.color2, life: 0.3, maxLife: 0.3 });
+    if (this.floats.length < MAX_FLOATS) {
+      this.floats.push({ x: this.player.x, y: this.player.y - 34, vy: -42, text: form.tier >= 5 ? '神格圣雷!' : '圣环反击!', color: form.color2, size: 13, crit: true, life: 0.55, maxLife: 0.55 });
+    }
+  }
+
+  _triggerSingularityStrike(form, node) {
+    const tgt = this.activeBoss && !this.activeBoss.dead
+      ? this.activeBoss
+      : this._findNearestEnemy(this.player.x, this.player.y, null, this._getCastRange());
+    if (!tgt) return;
+    const dmg = Math.max(36, Math.round((node.damage || 35) * this.player.damageMult * form.dmgMult * 1.65));
+    audio.skyThunder();
+    this.beams.push({ x1: tgt.x, y1: 44, x2: tgt.x, y2: tgt.y + 18, width: 28, color: '#E879F9', life: 0.3, maxLife: 0.3, isRainbow: true });
+    this._pushEffect({ type: 'shockwave', x: tgt.x, y: tgt.y, maxR: 94, color: '#E879F9', color2: '#FDE047', life: 0.34, maxLife: 0.34 });
+    this._spawnBurst(tgt.x, tgt.y, '#E879F9', 10, true);
+    for (const other of this.enemies) {
+      if (other.dead || other.entering) continue;
+      if (Math.hypot(other.x - tgt.x, other.y - tgt.y) <= 94 + other.r) {
+        this._damageEnemy(other, dmg, true, '#E879F9', 0, 0, null, true);
+      }
+    }
   }
 
   _triggerSkyThunder(tx, ty, dmg) {
@@ -1881,11 +2590,11 @@ export class DeepWhaleBattleEngine {
     let pickId = forceKind;
     if (!pickId) {
       if (this.wave >= 4) {
-        const lowHp = this.barrierHp < this.barrierMaxHp * 0.65;
-        const healCut = lowHp ? 0.46 : 0.34;
+        const lowHp = this.barrierHp < this.barrierMaxHp * 0.62;
+        const healCut = this.wave >= 10 ? (lowHp ? 0.24 : 0.14) : (lowHp ? 0.34 : 0.22);
         if (roll < healCut) pickId = 'heal';
-        else if (roll < healCut + 0.21) pickId = 'magnet';
-        else if (roll < healCut + 0.41) pickId = 'frenzy';
+        else if (roll < healCut + 0.25) pickId = 'magnet';
+        else if (roll < healCut + 0.52) pickId = 'frenzy';
         else if (roll > 0.92) pickId = 'chest';
         else pickId = 'ult';
       } else {
@@ -1911,7 +2620,7 @@ export class DeepWhaleBattleEngine {
     } else if (pk.id === 'frenzy') {
       this._activateFever(6.0, '拾取超频核 · 攻速齐射暴走！');
     } else if (pk.id === 'heal') {
-      const healVal = this.wave >= 6 ? 30 : 25;
+      const healVal = this.wave >= 6 ? 22 : 20;
       this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + healVal);
     } else if (pk.id === 'ult') {
       this._addUltCharge(24, true);
@@ -2132,13 +2841,26 @@ export class DeepWhaleBattleEngine {
     this.exp += val;
     if (this.exp >= this.expNext) {
       this.exp -= this.expNext;
+      const prevTier = this.formTier;
       this.level += 1;
-      // Exponential RPG leveling curve (95 -> 185 -> 306 -> 468 -> 685 -> 976) — zero early popup spam!
-      this.expNext = Math.round(this.expNext * 1.34 + 58);
+      // Balanced 15-wave leveling curve (130 -> 208 -> 302 -> 414 -> 549...) — steady pace without popup spam
+      this.expNext = Math.round(this.expNext * 1.20 + 52);
+      const curForm = this.getForm();
+      const nextForm = getNextEvolutionForm(this.level);
+      let evolution = null;
+      if (curForm.tier > prevTier) {
+        this.formTier = curForm.tier;
+        this.pendingEvoBurst = curForm.tier;
+        evolution = curForm;
+      }
       this.paused = true;
       audio.setBgmMuffled(true);
-      audio.levelUp();
-      this.cb.onLevelUp?.({ reason: `算力升级 LV.${this.level} · 选择新词条或圣遗物`, bonusSlot: false });
+      if (evolution) audio.evolve?.(evolution.tier);
+      else audio.levelUp();
+      const reason = evolution
+        ? `形态进化 LV.${this.level} · ${evolution.title}`
+        : `算力升级 LV.${this.level} · 选择新词条或圣遗物`;
+      this.cb.onLevelUp?.({ reason, bonusSlot: false, evolution, nextForm, level: this.level });
     }
   }
 
@@ -2147,17 +2869,18 @@ export class DeepWhaleBattleEngine {
     const ramp = Math.min(1, (this.wave - 1) / 4);
     const rawHp = this.diff?.hpMult || 1;
     const effHpMult = 1 + (rawHp - 1) * (0.24 + 0.76 * ramp);
-    // Smooth mob HP growth: Wave 4-10 ramps cleanly, Wave 11-15 tapers to ~16x so endgame stays fun without walling!
-    const midPower = this.wave > 3 ? Math.pow(1.26, Math.min(7, this.wave - 3)) : 1;
-    const lateTaper = this.wave > 10 ? Math.pow(1.13, this.wave - 10) : 1;
+    // Scaled mob HP growth matching 5-stage evolution power: Wave 1-5 welcoming, Wave 6-15 genuinely challenging!
+    const midPower = this.wave > 3 ? Math.pow(1.33, Math.min(7, this.wave - 3)) : 1;
+    const lateTaper = this.wave > 10 ? Math.pow(1.25, this.wave - 10) : 1;
     const waveScale = skipHpRamp ? 1 : ((1 + Math.min(2, this.wave - 1) * 0.36) * midPower * lateTaper) * effHpMult;
-    const eliteMult = isElite ? 2.8 : 1;
+    const eliteMult = isElite ? 3.1 : 1;
     const rawSpd = this.diff?.spdMult || 1;
     const effSpdMult = 1 + (rawSpd - 1) * (0.4 + 0.6 * ramp);
-    const spdScale = (1 + Math.min(0.22, (this.wave - 1) * 0.016)) * effSpdMult;
+    const spdScale = (1 + Math.min(0.28, (this.wave - 1) * 0.02)) * effSpdMult;
     const side = Math.random() < 0.5 ? -1 : 1;
     const maxHp = Math.round(def.hp * waveScale * eliteMult);
-    const maxShield = def.shieldFront ? Math.round(maxHp * 0.45) : 0;
+    const maxShield = def.shieldFront ? Math.round(maxHp * 0.5) : 0;
+    const lateDmgScale = 1 + Math.max(0, this.wave - 5) * 0.07;
     const hudClear = this._hudBottomY();
     const entryBase = this.activeBoss ? Math.max(158, hudClear + 26) : Math.max(118, hudClear + 22);
 
@@ -2177,7 +2900,7 @@ export class DeepWhaleBattleEngine {
       spd: def.spd * spdScale * (isElite ? 0.92 : 1),
       exp: Math.round(def.exp * (isElite ? 2.0 : 1)),
       score: Math.round(def.score * (isElite ? 2.6 : 1)),
-      barrierDmg: def.barrierDmg,
+      barrierDmg: Math.round((def.barrierDmg || 10) * lateDmgScale),
       shieldFront: Boolean(def.shieldFront),
       x: kind === 'cache' ? (side < 0 ? -20 : this.w + 20) : (28 + Math.random() * (this.w - 56)),
       y: kind === 'cache' ? (132 + Math.random() * 140) : 24,
@@ -2249,7 +2972,9 @@ export class DeepWhaleBattleEngine {
     b.atkTimer -= dt;
     b.specialTimer -= dt;
     const hpPct = b.hp / Math.max(1, b.maxHp);
-    const enrage = hpPct < 0.45 ? 0.78 : 1;
+    const waveTempo = Math.max(0.78, 1 - Math.max(0, this.wave - 6) * 0.025);
+    const enrage = (hpPct < 0.45 ? 0.76 : 1) * waveTempo;
+    const bossDmgBonus = Math.max(0, Math.floor((this.wave - 5) * 0.7));
     if (hpPct < 0.45 && !b.enraged) {
       b.enraged = true;
       this._pushEffect({ type: 'shockwave', x: b.x, y: b.y, maxR: 130, color: '#F43F5E', color2: '#FDE047', life: 0.42, maxLife: 0.42 });
@@ -2270,7 +2995,7 @@ export class DeepWhaleBattleEngine {
         const n = b.style === 'qwen' ? 5 : 4;
         for (let i = 0; i < n; i++) {
           const off = (i - (n - 1) / 2) * 0.22;
-          this.enemyBullets.push({ x: b.x, y: b.y + 18, vx: Math.cos(base + off) * 190, vy: Math.sin(base + off) * 190, r: 6.8, color: b.aura, shape: 'diamond', dmg: 12, life: 5, source: `${b.short} 矩阵弹幕` });
+          this.enemyBullets.push({ x: b.x, y: b.y + 18, vx: Math.cos(base + off) * 190, vy: Math.sin(base + off) * 190, r: 6.8, color: b.aura, shape: 'diamond', dmg: 12 + bossDmgBonus, life: 5, source: `${b.short} 矩阵弹幕` });
         }
       } else if (b.style === 'gemini') {
         // Hajimi Twin-Star double-color sparkling 4-point star ring!
@@ -2278,32 +3003,76 @@ export class DeepWhaleBattleEngine {
         for (let i = 0; i < n; i++) {
           const a = (Math.PI * 2 * i) / n + b.age * 1.1;
           const col = i % 2 === 0 ? '#38BDF8' : '#E879F9';
-          this.enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 155, vy: Math.sin(a) * 155, r: 7.2, color: col, shape: 'star', dmg: 12, life: 5.5, source: '哈吉咪 双子星螺旋弹环' });
+          this.enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 155, vy: Math.sin(a) * 155, r: 7.2, color: col, shape: 'star', dmg: 12 + bossDmgBonus, life: 5.5, source: '哈吉咪 双子星螺旋弹环' });
+        }
+      } else if (b.style === 'nvidia') {
+        // NVIDIA B200 GPU Sovereign: alternates 10-way neon-green crescent blade ring + 5-way CUDA diamond spread!
+        b.nvPhase = (b.nvPhase || 0) + 1;
+        if (b.nvPhase % 2 === 1) {
+          const n = hpPct < 0.5 ? 12 : 10;
+          for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + b.age * 1.15;
+            this.enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 162, vy: Math.sin(a) * 162, r: 7.2, color: i % 2 === 0 ? '#76B900' : '#BEF264', shape: 'crescent', dmg: 14 + bossDmgBonus, life: 5.5, source: '英伟达 绿厂刀法旋刃' });
+          }
+        } else {
+          const n = hpPct < 0.5 ? 7 : 5;
+          for (let i = 0; i < n; i++) {
+            const off = (i - (n - 1) / 2) * 0.2;
+            this.enemyBullets.push({ x: b.x, y: b.y + 18, vx: Math.cos(base + off) * 205, vy: Math.sin(base + off) * 205, r: 7.0, color: '#84CC16', shape: 'diamond', dmg: 14 + bossDmgBonus, life: 5.0, source: '英伟达 CUDA 矩阵齐射' });
+          }
         }
       } else if (b.style === 'gpt') {
         // Final Empress golden sacred halo rings
         const n = hpPct < 0.5 ? 12 : 8;
         for (let i = 0; i < n; i++) {
           const a = (Math.PI * 2 * i) / n + b.age * 0.85;
-          this.enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 152, vy: Math.sin(a) * 152, r: 7.2, color: i % 2 === 0 ? '#FDE047' : '#F8FAFC', shape: 'ring', dmg: 13, life: 5.5, source: 'ChatGPT 终焉光环' });
+          this.enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 152, vy: Math.sin(a) * 152, r: 7.2, color: i % 2 === 0 ? '#FDE047' : '#F8FAFC', shape: 'ring', dmg: 13 + bossDmgBonus, life: 5.5, source: 'ChatGPT 终焉光环' });
         }
       } else {
         const n = hpPct < 0.5 ? 7 : 5;
         const shp = (b.style === 'mistral' || b.style === 'grok' || b.style === 'llama') ? 'crescent' : (b.style === 'claude' || b.style === 'glm' ? 'diamond' : 'orb');
         for (let i = 0; i < n; i++) {
           const off = (i - (n - 1) / 2) * 0.24;
-          this.enemyBullets.push({ x: b.x, y: b.y + 14, vx: Math.cos(base + off) * 175, vy: Math.sin(base + off) * 175, r: 6.5, color: b.aura, shape: shp, dmg: 11, life: 5, source: `${b.short} 专属弹幕` });
+          this.enemyBullets.push({ x: b.x, y: b.y + 14, vx: Math.cos(base + off) * 175, vy: Math.sin(base + off) * 175, r: 6.5, color: b.aura, shape: shp, dmg: 11 + bossDmgBonus, life: 5, source: `${b.short} 专属弹幕` });
         }
       }
     }
 
     if (b.specialTimer <= 0) {
       b.specialTimer = (b.style === 'gpt' ? 3.2 : 4.2) * enrage;
-      if (b.style === 'claude') {
+      if (b.style === 'nvidia') {
+        // NVLink Cross-Grid Laser Beams (Vertical + Horizontal intercept on player!)
+        this.telegraphs.push({
+          shape: 'beam',
+          x1: this.player.x,
+          y1: b.y + 18,
+          x2: this.player.x,
+          y2: this.barrierY,
+          width: 34,
+          timer: 1.1,
+          maxTimer: 1.1,
+          dmg: 17 + bossDmgBonus,
+          color: '#76B900',
+          source: '英伟达 NVLink 纵向算力光柱'
+        });
+        this.telegraphs.push({
+          shape: 'beam',
+          x1: 12,
+          y1: this.player.y,
+          x2: this.w - 12,
+          y2: this.player.y,
+          width: 28,
+          timer: 1.25,
+          maxTimer: 1.25,
+          dmg: 16 + bossDmgBonus,
+          color: '#A3E635',
+          source: '英伟达 NVLink 横向互联光束'
+        });
+      } else if (b.style === 'claude') {
         // Polite Refusal Shield + precise geometric circles
         b.shieldTimer = 1.6;
         for (const ox of [-66, 0, 66]) {
-          this.telegraphs.push({ shape: 'circle', x: Math.max(40, Math.min(this.w - 40, this.player.x + ox)), y: this.player.y, r: 44, timer: 1.15, maxTimer: 1.15, dmg: 14, color: '#EA580C', source: 'Claude 几何星芒裁决' });
+          this.telegraphs.push({ shape: 'circle', x: Math.max(40, Math.min(this.w - 40, this.player.x + ox)), y: this.player.y, r: 44, timer: 1.15, maxTimer: 1.15, dmg: 14 + bossDmgBonus, color: '#EA580C', source: 'Claude 几何星芒裁决' });
         }
       } else if (b.style === 'glm' || b.style === 'cursor' || b.style === 'gemini' || b.style === 'gpt') {
         // High-energy vertical / crossing warning beams
@@ -2316,7 +3085,7 @@ export class DeepWhaleBattleEngine {
           width: b.style === 'gpt' ? 38 : 30,
           timer: 1.12,
           maxTimer: 1.12,
-          dmg: 16,
+          dmg: 16 + bossDmgBonus,
           color: b.aura,
           source: `${b.short} 高能贯穿光柱`
         });
@@ -2328,7 +3097,7 @@ export class DeepWhaleBattleEngine {
           r: 52,
           timer: 1.05,
           maxTimer: 1.05,
-          dmg: 14,
+          dmg: 14 + bossDmgBonus,
           color: b.aura,
           source: `${b.short} 领域轰炸`
         });
@@ -2379,13 +3148,24 @@ export class DeepWhaleBattleEngine {
     const dps = Math.round(sumDmg / 2);
     if (dps > this.peakDps) this.peakDps = dps;
 
+    const form = this.getForm();
+    const nextForm = getNextEvolutionForm(this.level);
+    const waveSpec = this._getWaveSpec(this.wave);
     this.cb.onHudUpdate?.({
       wave: this.wave,
+      stageShort: waveSpec?.boss?.short || `第${this.wave}关`,
+      diffKey: this.diffKey || 'normal',
       endless: this.endless,
       score: this.score,
       hp: Math.ceil(this.barrierHp),
       maxHp: this.barrierMaxHp,
       level: this.level,
+      formTier: form.tier,
+      formRoman: form.roman,
+      formShort: form.short,
+      formColor: form.color,
+      nextFormLevel: nextForm ? nextForm.minLevel : null,
+      nextFormRoman: nextForm ? nextForm.roman : null,
       expPct: Math.min(100, Math.round((this.exp / this.expNext) * 100)),
       dps,
       graze: this.grazeCount,
@@ -2656,13 +3436,13 @@ export class DeepWhaleBattleEngine {
     }
 
     const fxFade = (this.effects.length > 34 ? 0.54 : (this.effects.length > 18 ? 0.74 : 0.92)) * clarityScale;
-    const isTopAccent = (t) => t === 'slash' || t === 'arc' || t === 'ult_rift' || t === 'ult_bolt' || t === 'ult_meteor';
+    const isTopAccent = (t) => t === 'slash' || t === 'arc' || t === 'ult_rift' || t === 'ult_bolt' || t === 'ult_meteor' || t === 'evo_ascend' || t === 'ult_singularity';
     for (const fx of this.effects) {
       if (!isTopAccent(fx.type)) this._drawEffect(ctx, fx, fx.isUltimate ? 0.94 : fxFade);
     }
 
-    const denseProjFade = this.projectiles.length > 58 ? 0.56 : (this.projectiles.length > 28 ? 0.76 : 0.96);
-    const projAlpha = this.clarityMode ? Math.min(0.4, denseProjFade * 0.52) : denseProjFade;
+    const denseProjFade = this.projectiles.length > 52 ? 0.68 : (this.projectiles.length > 28 ? 0.84 : 0.98);
+    const projAlpha = this.clarityMode ? Math.min(0.42, denseProjFade * 0.52) : denseProjFade;
     for (const pr of this.projectiles) {
       this._drawProjectile(ctx, pr, projAlpha);
     }
@@ -2696,14 +3476,20 @@ export class DeepWhaleBattleEngine {
       this._drawEnemy(ctx, e);
     }
 
-    // 7. Protagonist Chibi (82px crisp + Range Ring + Ground Shadow + Star Halo + Awakening Dome + STG Core!)
+    // 7. Protagonist Chibi + 5-Stage Evolution Form Visuals (Wings / Halos / Astrolabe / Orbiting Funnels / Afterimages!)
     if (this.player) {
       const p = this.player;
+      const form = this.getForm();
+      const chibiKey = getSkinDef(this.skin).chibi;
+      const chibi = IMG_CACHE[chibiKey] || IMG_CACHE['whale-chibi'];
+
       // Subtle Rotating Engagement Range Ring
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(-this.totalTime * 0.16);
-      ctx.strokeStyle = this.feverTimer > 0 ? 'rgba(253, 224, 71, 0.22)' : 'rgba(56, 189, 248, 0.12)';
+      ctx.strokeStyle = this.feverTimer > 0
+        ? 'rgba(253, 224, 71, 0.22)'
+        : (form.tier >= 4 ? 'rgba(250, 204, 21, 0.16)' : 'rgba(56, 189, 248, 0.12)');
       ctx.lineWidth = 1.4;
       ctx.setLineDash([8, 10]);
       ctx.beginPath();
@@ -2711,39 +3497,69 @@ export class DeepWhaleBattleEngine {
       ctx.stroke();
       ctx.restore();
 
+      // Tier 4-5 High-Speed Afterimages
+      if (this.afterimages.length > 0 && chibi && chibi.naturalWidth > 0) {
+        const ch = 82 * form.scale;
+        const cw = ch * (chibi.naturalWidth / chibi.naturalHeight);
+        for (const imgGhost of this.afterimages) {
+          const ga = Math.max(0, imgGhost.life / imgGhost.maxLife) * 0.28;
+          ctx.save();
+          ctx.translate(imgGhost.x, imgGhost.y);
+          ctx.rotate(imgGhost.tilt);
+          ctx.globalAlpha = ga;
+          ctx.drawImage(chibi, -cw / 2, -ch * 0.58, cw, ch);
+          ctx.restore();
+        }
+      }
+
       ctx.save();
       ctx.translate(p.x, p.y + p.castRecoil);
       if (p.iFrames > 0 && p.iFrames <= 0.85 && Math.floor(p.iFrames * 16) % 2 === 0) ctx.globalAlpha = 0.45;
 
-      // Ground soft shadow + subtle ocean/gold rim glow (normal blend, zero white blowout!)
+      // Ground soft shadow + subtle ocean/gold rim glow
       ctx.fillStyle = 'rgba(2, 6, 18, 0.48)';
       ctx.beginPath();
-      ctx.ellipse(0, 26, 30, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 26, 30 * form.scale, 10 * form.scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const isAscend = this.skin === 'ascend';
-      const isRheo = this.skin === 'rheostat';
+      const sfx = SKIN_ATK_FX[this.skin];
       ctx.fillStyle = p.castFlash > 0.18
-        ? (isAscend ? 'rgba(251, 113, 133, 0.28)' : 'rgba(253, 224, 71, 0.26)')
-        : (isAscend ? 'rgba(251, 113, 133, 0.16)' : (isRheo ? 'rgba(34, 211, 238, 0.18)' : 'rgba(56, 189, 248, 0.14)'));
+        ? (sfx ? sfx.aura : 'rgba(253, 224, 71, 0.26)')
+        : (form.tier >= 3 ? `${form.color}33` : (sfx ? sfx.aura : 'rgba(56, 189, 248, 0.14)'));
       ctx.beginPath();
-      ctx.ellipse(0, 18, 35, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 18, 35 * form.scale, 13 * form.scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rotating star-orbit ring under whale (flashes solar gold on every cast!)
+      // Rotating star-orbit ring under whale (evolves with Stage I -> V!)
       ctx.save();
       ctx.translate(0, 14);
       ctx.scale(1, 0.46);
-      ctx.rotate(this.totalTime * (isRheo ? 3.1 : 2.2));
+      ctx.rotate(this.totalTime * ((sfx ? sfx.ringSpeed : 2.2) + (form.tier - 1) * 0.35));
       ctx.strokeStyle = this.awakeningTimer > 0 || p.castFlash > 0.18
-        ? (isAscend ? '#FB7185' : '#FDE047')
-        : (isAscend ? 'rgba(250, 204, 21, 0.84)' : (isRheo ? 'rgba(34, 211, 238, 0.9)' : 'rgba(125, 211, 252, 0.78)'));
-      ctx.lineWidth = this.awakeningTimer > 0 ? 3.4 : (p.castFlash > 0.18 ? 2.6 : 2);
-      ctx.setLineDash(isRheo ? [6, 5] : [10, 6]);
+        ? (form.tier >= 4 ? form.color2 : (sfx ? sfx.primary : '#FDE047'))
+        : (form.tier >= 2 ? form.color : (sfx ? sfx.accent : 'rgba(125, 211, 252, 0.78)'));
+      ctx.lineWidth = this.awakeningTimer > 0 ? 3.4 : (p.castFlash > 0.18 ? 2.6 : 2 + (form.tier - 1) * 0.25);
+      ctx.setLineDash(sfx ? sfx.ringDash : [10, 6]);
       ctx.beginPath();
-      ctx.arc(0, 0, this.awakeningTimer > 0 ? 42 : 35, 0, Math.PI * 2);
+      ctx.arc(0, 0, (this.awakeningTimer > 0 ? 42 : 35) * form.scale, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Stage II+ Counter-Rotating Inner Ring
+      if (form.tier >= 2) {
+        ctx.rotate(-this.totalTime * 3.8);
+        ctx.strokeStyle = form.color2;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 26 * form.scale, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
+
+      // Stage III ~ V Back Aura: Wings, Sacred Halo Crown & Cosmic Astrolabe Mandala!
+      if (form.tier >= 3) {
+        this._drawPlayerEvolutionBack(ctx, form);
+      }
 
       // Golden Starlight Invincibility Shield Dome during Ultimate Awakening or Resume Grace!
       if (p.iFrames > 0.85 || this.resumeGraceTimer > 0) {
@@ -2752,28 +3568,31 @@ export class DeepWhaleBattleEngine {
         ctx.fillStyle = 'rgba(253, 224, 71, 0.08)';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(0, -2, 43, 0, Math.PI * 2);
+        ctx.arc(0, -2, 43 * form.scale, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
 
-      const chibiKey = getSkinDef(this.skin).chibi;
-      const chibi = IMG_CACHE[chibiKey] || IMG_CACHE['whale-chibi'];
       ctx.save();
       ctx.rotate(p.tilt);
       const bob = Math.sin(this.totalTime * 5.8) * 3;
       if (chibi && chibi.naturalWidth > 0) {
-        const ch = 82;
+        const ch = 82 * form.scale;
         const cw = ch * (chibi.naturalWidth / chibi.naturalHeight);
         ctx.drawImage(chibi, -cw / 2, -ch * 0.58 + bob, cw, ch);
       } else {
-        ctx.fillStyle = '#38BDF8';
+        ctx.fillStyle = form.color;
         ctx.beginPath();
-        ctx.arc(0, bob, 20, 0, Math.PI * 2);
+        ctx.arc(0, bob, 20 * form.scale, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
+
+      // Stage II ~ V Orbiting Crystal Funnels (2 / 3 / 4 / 5)
+      if (form.funnels > 0) {
+        this._drawPlayerFunnels(ctx, form);
+      }
 
       // STG Core Hitbox Diamond (always sharp, lights crimson when bullets approach!)
       let nearThreat = false;
@@ -2782,7 +3601,7 @@ export class DeepWhaleBattleEngine {
       }
       ctx.save();
       ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = nearThreat ? '#F43F5E' : '#38BDF8';
+      ctx.fillStyle = nearThreat ? '#F43F5E' : (form.tier >= 4 ? form.color2 : '#38BDF8');
       ctx.globalAlpha = nearThreat ? 0.95 : 0.72;
       ctx.fillRect(-5.5, -5.5, 11, 11);
       ctx.fillStyle = '#FFFFFF';
@@ -2955,7 +3774,8 @@ export class DeepWhaleBattleEngine {
       ctx.font = '900 11.5px "PingFang SC", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FEF08A';
-      ctx.fillText(`✦ 奥义解放 · ${dom.shortName} ✦`, pillX + pillW / 2, tagY + 16);
+      const tierLabel = dom.tier > 1 ? `${dom.tierRoman}阶奥义解放` : '奥义解放';
+      ctx.fillText(`✦ ${tierLabel} · ${dom.shortName} ✦`, pillX + pillW / 2, tagY + 16);
       ctx.restore();
     }
 
@@ -2986,31 +3806,192 @@ export class DeepWhaleBattleEngine {
     ctx.restore();
   }
 
+  _drawPlayerEvolutionBack(ctx, form) {
+    const t = this.totalTime;
+    const flap = Math.sin(t * 6.5) * 0.14;
+    const sc = form.scale;
+
+    // 1. Stage V Cosmic 8-Point Astrolabe Mandala behind character!
+    if (form.tier >= 5) {
+      ctx.save();
+      ctx.translate(0, -8);
+      ctx.rotate(t * 0.85);
+      ctx.strokeStyle = 'rgba(232, 121, 249, 0.56)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 54 * sc, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const a = (Math.PI / 4) * k;
+        const r = k % 2 === 0 ? 52 * sc : 28 * sc;
+        if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Sleek Swept-Upward Luminous Energy Wings (Stage III: 2 wings, Stage IV: 4 wings, Stage V: 6 prism wings!)
+    const pairCount = form.tier >= 5 ? 3 : (form.tier >= 4 ? 2 : 1);
+    for (const side of [-1, 1]) {
+      for (let pIdx = 0; pIdx < pairCount; pIdx++) {
+        ctx.save();
+        ctx.translate(side * 10, -10 + pIdx * 5);
+        const baseAng = side * (-0.36 + pIdx * 0.32 + flap * (1 - pIdx * 0.18));
+        ctx.rotate(baseAng);
+        const wLen = (40 + form.tier * 3.5 - pIdx * 6) * sc;
+        const wThick = (11 - pIdx * 2.0) * sc;
+        const wCol = form.tier >= 5
+          ? (pIdx === 0 ? '#E879F9' : (pIdx === 1 ? '#38BDF8' : '#FDE047'))
+          : (pIdx === 0 ? form.color : form.color2);
+
+        const wg = ctx.createLinearGradient(0, 0, side * wLen, -wThick);
+        wg.addColorStop(0, `${wCol}55`);
+        wg.addColorStop(0.65, `${wCol}22`);
+        wg.addColorStop(1, `${wCol}05`);
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.moveTo(0, 2);
+        ctx.quadraticCurveTo(side * wLen * 0.42, -wThick * 1.55, side * wLen, -wThick * 0.9);
+        ctx.quadraticCurveTo(side * wLen * 0.62, wThick * 0.25, 0, wThick * 0.35);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = 0.72;
+        ctx.strokeStyle = wCol;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.65;
+        ctx.strokeStyle = '#FEF9C3';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(side * 3, 1);
+        ctx.quadraticCurveTo(side * wLen * 0.45, -wThick * 0.7, side * wLen * 0.86, -wThick * 0.68);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 3. Stage IV ~ V Floating Sacred Halo Crown behind head!
+    if (form.tier >= 4) {
+      ctx.save();
+      ctx.translate(0, -40 * sc + Math.sin(t * 5.8) * 2.2);
+      ctx.scale(1, 0.36);
+      ctx.rotate(t * 2.2);
+      ctx.strokeStyle = form.tier >= 5 ? '#FDE047' : '#F59E0B';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22 * sc, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = form.tier >= 5 ? '#E879F9' : '#FEF08A';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 29 * sc, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _drawPlayerFunnels(ctx, form) {
+    const count = form.funnels;
+    if (!count) return;
+    const t = this.totalTime;
+    const orbitR = 44 + form.tier * 2;
+    ctx.save();
+    for (let k = 0; k < count; k++) {
+      const ang = t * 2.5 + (Math.PI * 2 * k) / count;
+      const fx = Math.cos(ang) * orbitR;
+      const fy = -6 + Math.sin(ang) * orbitR * 0.65;
+      const fCol = form.tier >= 5
+        ? (k % 2 === 0 ? '#E879F9' : '#38BDF8')
+        : (k % 2 === 0 ? form.color : form.color2);
+
+      // Subtle golden energy tether on Stage IV+
+      if (form.tier >= 4) {
+        ctx.save();
+        ctx.strokeStyle = fCol;
+        ctx.globalAlpha = 0.24;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(t * 4.2 + k);
+      ctx.fillStyle = `${fCol}44`;
+      ctx.beginPath();
+      ctx.arc(0, 0, 8.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = fCol;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, -6.5);
+      ctx.lineTo(4.5, 0);
+      ctx.lineTo(0, 6.5);
+      ctx.lineTo(-4.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   _drawUltDomain(ctx, W, H) {
     const dom = this.ultDomain;
     if (!dom) return;
+    const tier = dom.tier || 1;
     const enter = Math.min(1, dom.elapsed / 0.26);
     const exit = Math.min(1, dom.life / 0.55);
     const a = Math.max(0, Math.min(enter, exit));
     const cx = W * 0.5;
     const cy = H * 0.44;
-    const baseR = Math.min(W, H) * (0.38 + enter * 0.06);
+    const baseR = Math.min(W, H) * (0.38 + enter * 0.06 + (tier - 1) * 0.02);
 
     ctx.save();
     // 1. Astral Reality-Shift Darkened Backdrop (makes Ultimate slashes/bolts/meteors POP!)
-    ctx.globalAlpha = a * 0.52;
+    ctx.globalAlpha = a * (0.52 + (tier - 1) * 0.04);
     const bgGrad = ctx.createRadialGradient(cx, cy, baseR * 0.15, cx, cy, Math.max(W, H) * 0.72);
     bgGrad.addColorStop(0, dom.color);
-    bgGrad.addColorStop(0.45, 'rgba(8, 18, 44, 0.74)');
-    bgGrad.addColorStop(1, 'rgba(4, 7, 18, 0.9)');
+    bgGrad.addColorStop(0.45, tier >= 5 ? 'rgba(32, 10, 56, 0.78)' : 'rgba(8, 18, 44, 0.74)');
+    bgGrad.addColorStop(1, 'rgba(4, 7, 18, 0.92)');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
+    // Tier 3+ Vertical Edge Aurora Light Pillars
+    if (tier >= 3) {
+      ctx.globalAlpha = a * 0.28;
+      const pilW = 24 + (tier - 3) * 10;
+      const lg = ctx.createLinearGradient(0, 0, pilW, 0);
+      lg.addColorStop(0, dom.color2);
+      lg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 0, pilW, H);
+      const rg = ctx.createLinearGradient(W, 0, W - pilW, 0);
+      rg.addColorStop(0, dom.color2);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(W - pilW, 0, pilW, H);
+    }
+
     // 2. Twin Counter-Rotating Sacred Magic Circles + 12 Clockwork Ticks
-    ctx.globalAlpha = a * 0.76;
+    ctx.globalAlpha = a * 0.78;
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(dom.elapsed * 0.65);
+    ctx.rotate(dom.elapsed * (0.65 + (tier - 1) * 0.12));
     ctx.strokeStyle = dom.color;
     ctx.lineWidth = 3.0;
     ctx.beginPath();
@@ -3048,7 +4029,7 @@ export class DeepWhaleBattleEngine {
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(-dom.elapsed * 1.1);
+    ctx.rotate(-dom.elapsed * (1.1 + (tier - 1) * 0.16));
     ctx.strokeStyle = dom.color;
     ctx.lineWidth = 2.0;
     ctx.setLineDash([10, 7]);
@@ -3059,10 +4040,11 @@ export class DeepWhaleBattleEngine {
     ctx.strokeStyle = '#E0F2FE';
     ctx.globalAlpha = a * 0.55;
     ctx.lineWidth = 1.4;
+    const starPts = tier >= 5 ? 12 : 8;
     ctx.beginPath();
-    for (let k = 0; k < 8; k++) {
-      const ang = (Math.PI / 4) * k;
-      const rr = k % 2 === 0 ? baseR * 0.52 : baseR * 0.24;
+    for (let k = 0; k < starPts; k++) {
+      const ang = ((Math.PI * 2) / starPts) * k;
+      const rr = k % 2 === 0 ? baseR * 0.54 : baseR * 0.24;
       if (k === 0) ctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
       else ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
     }
@@ -3070,14 +4052,39 @@ export class DeepWhaleBattleEngine {
     ctx.stroke();
     ctx.restore();
 
-    // 3. Ambient Theme Starfield Motes around periphery
-    ctx.globalAlpha = a * 0.62;
-    for (let i = 0; i < 14; i++) {
+    // Tier 4-5 Outer Counter-Rotating Sacred Ring + Orbiting Nodes
+    if (tier >= 4) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-dom.elapsed * 0.45);
+      ctx.globalAlpha = a * 0.65;
+      ctx.strokeStyle = tier >= 5 ? '#E879F9' : '#FDE047';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([14, 10]);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * 1.16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const nodeCount = tier >= 5 ? 6 : 4;
+      for (let k = 0; k < nodeCount; k++) {
+        const na = (Math.PI * 2 * k) / nodeCount;
+        ctx.fillStyle = k % 2 === 0 ? '#FDE047' : '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(Math.cos(na) * baseR * 1.16, Math.sin(na) * baseR * 1.16, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 3. Ambient Theme Starfield Motes around periphery (denser at higher tiers!)
+    ctx.globalAlpha = a * 0.65;
+    const moteCount = 14 + (tier - 1) * 4;
+    for (let i = 0; i < moteCount; i++) {
       const seed = i * 1.618;
       const px = ((seed * 193 + dom.elapsed * (i % 2 ? 32 : -26)) % W + W) % W;
       const py = ((seed * 311 + dom.elapsed * (40 + (i % 4) * 14)) % (H - 96) + (H - 96)) % (H - 96);
       const sz = 2.2 + (i % 3) * 1.4;
-      ctx.fillStyle = i % 2 === 0 ? dom.color : '#FDE047';
+      ctx.fillStyle = i % 3 === 0 ? dom.color : (i % 3 === 1 ? '#FDE047' : '#E879F9');
       ctx.beginPath();
       ctx.arc(px, py, sz, 0, Math.PI * 2);
       ctx.fill();
@@ -3086,133 +4093,167 @@ export class DeepWhaleBattleEngine {
   }
 
   _drawProjectile(ctx, pr, alphaScale = 1) {
-    // Rich tapered ribbon trail (crisp directional momentum, zero washout!)
+    const sfx = SKIN_ATK_FX[this.skin];
+    // Silky glowing tapered ribbon trail with bright inner core
     if (pr.trail && pr.trail.length >= 2) {
       ctx.save();
       ctx.lineCap = 'round';
       for (let i = 1; i < pr.trail.length; i++) {
         const ratio = i / pr.trail.length;
-        ctx.strokeStyle = pr.id === 'whale_tide' && i === pr.trail.length - 1 ? '#FDE047' : pr.color;
-        ctx.globalAlpha = ratio * 0.46 * alphaScale;
-        ctx.lineWidth = Math.max(1.4, pr.r * 0.92 * ratio);
+        ctx.strokeStyle = sfx
+          ? (i % 2 === 0 ? sfx.primary : sfx.accent)
+          : (pr.id === 'whale_tide' && i === pr.trail.length - 1 ? '#FDE047' : pr.color);
+        ctx.globalAlpha = ratio * 0.56 * alphaScale;
+        ctx.lineWidth = Math.max(1.8, pr.r * 1.05 * ratio);
         ctx.beginPath();
         ctx.moveTo(pr.trail[i - 1].x, pr.trail[i - 1].y);
         ctx.lineTo(pr.trail[i].x, pr.trail[i].y);
+        ctx.stroke();
+
+        // Crisp luminous inner ribbon core
+        ctx.strokeStyle = '#F8FAFC';
+        ctx.globalAlpha = ratio * 0.34 * alphaScale;
+        ctx.lineWidth = Math.max(0.9, pr.r * 0.34 * ratio);
         ctx.stroke();
       }
       ctx.restore();
     }
 
     ctx.save();
-    ctx.globalAlpha = alphaScale;
+    ctx.globalAlpha = pr.depth > 0 ? alphaScale * 0.86 : alphaScale;
     ctx.translate(pr.x, pr.y);
 
     if (pr.id === 'whale_tide') {
-      // High-Contrast DeepWhale Star-Dart: Dark Navy Rim + Electric Cyan Fin + Solar-Gold Spine!
+      // Radiant DeepWhale Starlight Missile: Luminous Cyan Aura + Crystal Fin + Gleaming Gold Core
       ctx.rotate(Math.atan2(pr.vy, pr.vx));
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.26)';
+      const aura = ctx.createRadialGradient(0, 0, pr.r * 0.2, 0, 0, pr.r * 1.9);
+      aura.addColorStop(0, 'rgba(125, 211, 252, 0.55)');
+      aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.ellipse(0, 0, pr.r * 1.82, pr.r * 0.96, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, pr.r * 2.0, pr.r * 1.15, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.moveTo(pr.r * 1.75, 0);
-      ctx.quadraticCurveTo(pr.r * 0.35, -pr.r * 0.88, -pr.r * 0.95, -pr.r * 0.28);
-      ctx.lineTo(-pr.r * 1.5, -pr.r * 0.78);
-      ctx.lineTo(-pr.r * 0.96, 0);
-      ctx.lineTo(-pr.r * 1.5, pr.r * 0.78);
+      ctx.moveTo(pr.r * 1.9, 0);
+      ctx.quadraticCurveTo(pr.r * 0.4, -pr.r * 0.92, -pr.r * 0.95, -pr.r * 0.28);
+      ctx.lineTo(-pr.r * 1.55, -pr.r * 0.82);
+      ctx.lineTo(-pr.r * 0.92, 0);
+      ctx.lineTo(-pr.r * 1.55, pr.r * 0.82);
       ctx.lineTo(-pr.r * 0.95, pr.r * 0.28);
-      ctx.quadraticCurveTo(pr.r * 0.35, pr.r * 0.88, pr.r * 1.75, 0);
+      ctx.quadraticCurveTo(pr.r * 0.4, pr.r * 0.92, pr.r * 1.9, 0);
       ctx.closePath();
-      ctx.strokeStyle = 'rgba(6, 20, 46, 0.92)';
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
       ctx.fillStyle = '#0EA5E9';
       ctx.fill();
-      ctx.strokeStyle = '#BAE6FD';
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = '#E0F2FE';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // Vivid Solar-Gold Inner Dorsal Spine (pops sharply off dark-blue floor!)
       ctx.fillStyle = '#FDE047';
       ctx.beginPath();
-      ctx.moveTo(pr.r * 1.18, 0);
-      ctx.lineTo(pr.r * 0.1, -pr.r * 0.26);
-      ctx.lineTo(-pr.r * 0.52, 0);
-      ctx.lineTo(pr.r * 0.1, pr.r * 0.26);
+      ctx.moveTo(pr.r * 1.35, 0);
+      ctx.lineTo(pr.r * 0.15, -pr.r * 0.3);
+      ctx.lineTo(-pr.r * 0.55, 0);
+      ctx.lineTo(pr.r * 0.15, pr.r * 0.3);
       ctx.closePath();
       ctx.fill();
-    } else if (pr.id === 'moe_lance') {
-      // Crisp Plasma Lance with Dark Sapphire Outline + Solar-Gold Wing Accents!
-      ctx.rotate(Math.atan2(pr.vy, pr.vx));
-      ctx.fillStyle = 'rgba(96, 165, 250, 0.26)';
+
+      ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.ellipse(0, 0, pr.r * 2.25, pr.r * 0.84, 0, 0, Math.PI * 2);
+      ctx.arc(pr.r * 0.35, 0, pr.r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (pr.id === 'moe_lance') {
+      // Radiant Crystalline Plasma Spear: Glowing Ice-Blue Energy Blade + White-Gold Core Shaft!
+      ctx.rotate(Math.atan2(pr.vy, pr.vx));
+      const aura = ctx.createRadialGradient(0, 0, pr.r * 0.2, 0, 0, pr.r * 2.4);
+      aura.addColorStop(0, 'rgba(96, 165, 250, 0.52)');
+      aura.addColorStop(1, 'rgba(59, 130, 246, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, pr.r * 2.4, pr.r * 0.95, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.moveTo(pr.r * 2.45, 0);
-      ctx.lineTo(-pr.r * 1.45, -pr.r * 0.7);
+      ctx.moveTo(pr.r * 2.5, 0);
+      ctx.lineTo(pr.r * 0.15, -pr.r * 0.64);
+      ctx.lineTo(-pr.r * 1.35, -pr.r * 0.72);
       ctx.lineTo(-pr.r * 0.65, 0);
-      ctx.lineTo(-pr.r * 1.45, pr.r * 0.7);
+      ctx.lineTo(-pr.r * 1.35, pr.r * 0.72);
+      ctx.lineTo(pr.r * 0.15, pr.r * 0.64);
       ctx.closePath();
-      ctx.strokeStyle = 'rgba(8, 18, 44, 0.92)';
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
-      ctx.fillStyle = '#2563EB';
+      const lg = ctx.createLinearGradient(-pr.r * 1.3, 0, pr.r * 2.5, 0);
+      lg.addColorStop(0, '#1D4ED8');
+      lg.addColorStop(0.55, '#38BDF8');
+      lg.addColorStop(1, '#E0F2FE');
+      ctx.fillStyle = lg;
       ctx.fill();
       ctx.strokeStyle = '#FDE047';
       ctx.lineWidth = 1.3;
       ctx.stroke();
 
-      ctx.fillStyle = '#E0F2FE';
+      ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.moveTo(pr.r * 1.85, 0);
-      ctx.lineTo(-pr.r * 0.85, -pr.r * 0.22);
-      ctx.lineTo(-pr.r * 0.85, pr.r * 0.22);
+      ctx.moveTo(pr.r * 2.0, 0);
+      ctx.lineTo(-pr.r * 0.75, -pr.r * 0.2);
+      ctx.lineTo(-pr.r * 0.75, pr.r * 0.2);
       ctx.closePath();
       ctx.fill();
     } else if (pr.id === 'gpu_overheat') {
-      // Bold 3-Tone Crimson -> Fiery Orange -> Solar Gold Fire Meteor!
-      const pulse = 1 + Math.sin(pr.spin * 1.6) * 0.09;
-      ctx.fillStyle = 'rgba(234, 88, 12, 0.3)';
+      // Blazing Solar-Comet Fireball with Molten Corona!
+      const pulse = 1 + Math.sin(pr.spin * 1.6) * 0.1;
+      const aura = ctx.createRadialGradient(0, 0, pr.r * 0.2, 0, 0, pr.r * 1.75 * pulse);
+      aura.addColorStop(0, 'rgba(253, 224, 71, 0.75)');
+      aura.addColorStop(0.55, 'rgba(251, 146, 60, 0.42)');
+      aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(0, 0, pr.r * 1.42 * pulse, 0, Math.PI * 2);
+      ctx.arc(0, 0, pr.r * 1.75 * pulse, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#DC2626';
-      ctx.strokeStyle = 'rgba(69, 10, 10, 0.88)';
-      ctx.lineWidth = 1.8;
+      ctx.fillStyle = '#EA580C';
       ctx.beginPath();
-      ctx.arc(0, 0, pr.r * 1.04, 0, Math.PI * 2);
+      ctx.arc(0, 0, pr.r * 1.02, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = '#FDE047';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
 
       ctx.fillStyle = '#FB923C';
       ctx.beginPath();
-      ctx.arc(0, 0, pr.r * 0.82, 0, Math.PI * 2);
+      ctx.arc(0, 0, pr.r * 0.78, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#FACC15';
+      ctx.fillStyle = '#FEF08A';
       ctx.beginPath();
-      ctx.arc(0, 0, pr.r * 0.54, 0, Math.PI * 2);
+      ctx.arc(0, 0, pr.r * 0.46, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#FEF9C3';
+      ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(0, 0, pr.r * 0.26, 0, Math.PI * 2);
+      ctx.arc(0, 0, pr.r * 0.22, 0, Math.PI * 2);
       ctx.fill();
     } else if (pr.id === 'kv_frost') {
-      // Faceted 6-Point Sapphire Ice Crystal with Dark Cobalt Rim!
+      // Shimmering 6-Point Frost Crystal Gem!
       ctx.rotate(pr.spin * 0.78);
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.58)';
-      ctx.lineWidth = 1.6;
+      const aura = ctx.createRadialGradient(0, 0, pr.r * 0.1, 0, 0, pr.r * 1.5);
+      aura.addColorStop(0, 'rgba(186, 230, 253, 0.6)');
+      aura.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(0, 0, pr.r * 1.08, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(0, 0, pr.r * 1.5, 0, Math.PI * 2);
+      ctx.fill();
 
-      ctx.strokeStyle = '#0369A1';
-      ctx.lineWidth = 3.4;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 2.8;
+      for (let k = 0; k < 3; k++) {
+        const a = (Math.PI / 3) * k;
+        ctx.beginPath();
+        ctx.moveTo(-Math.cos(a) * pr.r * 1.28, -Math.sin(a) * pr.r * 1.28);
+        ctx.lineTo(Math.cos(a) * pr.r * 1.28, Math.sin(a) * pr.r * 1.28);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#E0F2FE';
+      ctx.lineWidth = 1.4;
       for (let k = 0; k < 3; k++) {
         const a = (Math.PI / 3) * k;
         ctx.beginPath();
@@ -3220,51 +4261,59 @@ export class DeepWhaleBattleEngine {
         ctx.lineTo(Math.cos(a) * pr.r * 1.24, Math.sin(a) * pr.r * 1.24);
         ctx.stroke();
       }
-      ctx.strokeStyle = '#67E8F9';
-      ctx.lineWidth = 1.9;
-      for (let k = 0; k < 3; k++) {
-        const a = (Math.PI / 3) * k;
-        ctx.beginPath();
-        ctx.moveTo(-Math.cos(a) * pr.r * 1.2, -Math.sin(a) * pr.r * 1.2);
-        ctx.lineTo(Math.cos(a) * pr.r * 1.2, Math.sin(a) * pr.r * 1.2);
-        ctx.stroke();
-      }
-      ctx.fillStyle = '#E0F2FE';
-      ctx.strokeStyle = '#0284C7';
-      ctx.lineWidth = 1.2;
+      ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(0, 0, pr.r * 0.4, 0, Math.PI * 2);
+      ctx.arc(0, 0, pr.r * 0.42, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
     } else if (pr.boomerang || pr.id === 'context_blade') {
-      // Crisp Violet-Gold Spinning 4-Point Starlight Shuriken!
+      // Luminous Violet-Gold Spinning Starlight Chakram!
       ctx.rotate(pr.spin);
-      ctx.strokeStyle = 'rgba(192, 132, 252, 0.64)';
-      ctx.lineWidth = 2.2;
+      const aura = ctx.createRadialGradient(0, 0, pr.r * 0.2, 0, 0, pr.r * 1.55);
+      aura.addColorStop(0, 'rgba(232, 121, 249, 0.5)');
+      aura.addColorStop(1, 'rgba(147, 51, 234, 0)');
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(0, 0, pr.r * 1.22, 0, Math.PI * 1.4);
+      ctx.arc(0, 0, pr.r * 1.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(232, 121, 249, 0.85)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, pr.r * 1.18, 0, Math.PI * 1.45);
       ctx.stroke();
 
       ctx.beginPath();
       for (let k = 0; k < 4; k++) {
         const a = (Math.PI / 2) * k;
         ctx.lineTo(Math.cos(a) * pr.r * 1.38, Math.sin(a) * pr.r * 1.38);
-        ctx.lineTo(Math.cos(a + Math.PI / 4) * pr.r * 0.4, Math.sin(a + Math.PI / 4) * pr.r * 0.4);
+        ctx.lineTo(Math.cos(a + Math.PI / 4) * pr.r * 0.36, Math.sin(a + Math.PI / 4) * pr.r * 0.36);
       }
       ctx.closePath();
-      ctx.strokeStyle = 'rgba(30, 10, 56, 0.9)';
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-      ctx.fillStyle = '#9333EA';
+      ctx.fillStyle = '#A855F7';
       ctx.fill();
-      ctx.strokeStyle = '#FDE047';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 1.35;
       ctx.stroke();
 
-      ctx.fillStyle = '#FAF5FF';
+      ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
       ctx.arc(0, 0, pr.r * 0.3, 0, Math.PI * 2);
       ctx.fill();
+    } else if (pr.id === 'wing_slash') {
+      // Wide Luminous Anime Crescent Wave from Stage III+ Wings!
+      ctx.rotate(Math.atan2(pr.vy, pr.vx));
+      ctx.strokeStyle = pr.color || '#818CF8';
+      ctx.lineWidth = 6.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-pr.r * 0.45, 0, pr.r * 1.15, -Math.PI * 0.42, Math.PI * 0.42);
+      ctx.stroke();
+      ctx.strokeStyle = pr.glow || '#FDE047';
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
     } else {
       ctx.fillStyle = pr.color;
       ctx.beginPath();
@@ -3630,6 +4679,87 @@ export class DeepWhaleBattleEngine {
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
       ctx.stroke();
+    } else if (fx.type === 'evo_ascend') {
+      // Dramatic Vertical Ascension Light Pillar + Double Sacred Rings + 8-Point Starburst!
+      const r = fx.maxR * (0.22 + Math.pow(p, 0.5) * 0.85);
+      const pilW = (46 + (fx.tier || 2) * 8) * a;
+      ctx.globalAlpha = a * 0.88;
+      const pilGrad = ctx.createLinearGradient(fx.x - pilW, 0, fx.x + pilW, 0);
+      pilGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      pilGrad.addColorStop(0.5, fx.color || '#38BDF8');
+      pilGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = pilGrad;
+      ctx.fillRect(fx.x - pilW, 0, pilW * 2, this.h);
+
+      ctx.fillStyle = `rgba(254, 249, 195, ${a * 0.55})`;
+      ctx.fillRect(fx.x - pilW * 0.22, 0, pilW * 0.44, this.h);
+
+      ctx.translate(fx.x, fx.y);
+      ctx.rotate(p * 1.4);
+      ctx.strokeStyle = fx.color || '#38BDF8';
+      ctx.lineWidth = Math.max(1.8, 4.2 * a);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = fx.color2 || '#FDE047';
+      ctx.lineWidth = Math.max(1.4, 2.8 * a);
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const ang = (Math.PI / 4) * k;
+        const rr = k % 2 === 0 ? r * 0.96 : r * 0.36;
+        if (k === 0) ctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+        else ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    } else if (fx.type === 'ult_singularity') {
+      // Colossal Stage IV-V Cosmic Prism Singularity Collapse Finisher!
+      const r = fx.maxR * (0.16 + Math.pow(p, 0.48) * 0.9);
+      ctx.globalAlpha = a * 0.96;
+      ctx.translate(fx.x, fx.y);
+
+      const grad = ctx.createRadialGradient(0, 0, r * 0.06, 0, 0, r);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${a * 0.52})`);
+      grad.addColorStop(0.24, `rgba(253, 224, 71, ${a * 0.4})`);
+      grad.addColorStop(0.55, `rgba(232, 121, 249, ${a * 0.34})`);
+      grad.addColorStop(0.82, `rgba(56, 189, 248, ${a * 0.2})`);
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 12 Chromatic Rotating Flare Rays
+      ctx.save();
+      ctx.rotate(p * 1.45);
+      for (let k = 0; k < 12; k++) {
+        ctx.save();
+        ctx.rotate((Math.PI / 6) * k);
+        ctx.fillStyle = k % 3 === 0 ? '#FDE047' : (k % 3 === 1 ? (fx.color || '#E879F9') : '#38BDF8');
+        ctx.beginPath();
+        ctx.moveTo(0, -4.8 * a);
+        ctx.lineTo(r * (k % 2 === 0 ? 1.12 : 0.84), 0);
+        ctx.lineTo(0, 4.8 * a);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Quad Concentric Prism-Gold Shock Rings
+      [
+        { c: fx.color || '#E879F9', m: 1.0, w: 6.0 },
+        { c: '#FDE047', m: 0.78, w: 4.2 },
+        { c: '#38BDF8', m: 0.56, w: 3.0 },
+        { c: '#FFFFFF', m: 0.32, w: 2.2 }
+      ].forEach((ring) => {
+        ctx.strokeStyle = ring.c;
+        ctx.lineWidth = Math.max(1.2, ring.w * a);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * ring.m, 0, Math.PI * 2);
+        ctx.stroke();
+      });
     }
     ctx.restore();
   }

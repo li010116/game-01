@@ -37,7 +37,7 @@
 
       <div class="title-bottom-deck">
         <div class="title-lockup">
-          <div class="title-eyebrow">OPEN-SOURCE PROTOCOL // 15 MODELS · 12 ANOMALIES</div>
+          <div class="title-eyebrow">OPEN-SOURCE PROTOCOL // 16 BOSSES · 14 ANOMALIES</div>
           <h1 class="title-main">深度拼装<span class="title-sub-accent">大肥鱼单挑大模型</span></h1>
         </div>
 
@@ -75,34 +75,46 @@
     <section class="battle-screen hidden" id="battleScreen">
       <canvas class="game-canvas" id="gameCanvas"></canvas>
 
-      <!-- Slim Editorial Top HUD -->
+      <!-- Slim Editorial Top HUD (2-Row Aligned + Full-Width Bottom EXP Strip) -->
       <header class="battle-hud">
-        <div class="bhud-row">
-          <div class="bhud-stat-group">
-            <span class="bhud-wave" id="hudWave">W.01/15</span>
-            <span class="bhud-score tabular" id="hudScore">0</span>
+        <div class="bhud-card">
+          <div class="bhud-top-line">
+            <div class="bhud-stage-group">
+              <span class="bhud-wave" id="hudWave">W.01/16</span>
+              <span class="bhud-stage-name" id="hudStageName">豆包</span>
+              <span class="bhud-diff-tag" id="hudDiffTag" data-diff="normal">魔导</span>
+              <span class="bhud-score tabular" id="hudScore">0</span>
+            </div>
+            <div class="bhud-btns">
+              <button class="hud-sq-btn" id="btnClarity" type="button" title="赏画模式">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="hud-sq-btn" id="btnOpenWorkshop" type="button" title="推理链工坊"></button>
+              <button class="hud-sq-btn" id="btnBattleMute" type="button" title="声音开关"></button>
+              <button class="hud-sq-btn" id="btnBattlePause" type="button" title="暂停 / 返回" aria-label="暂停菜单">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="bhud-center-bars">
-            <div class="hud-bar-line">
+
+          <div class="bhud-vitals-line">
+            <div class="bhud-hp-wrap">
               <span class="bar-lbl" id="icoHudShield">HP</span>
-              <div class="bar-track"><i class="bar-fill hp" id="hudHpFill" style="width:100%"></i></div>
+              <div class="bar-track hp-track">
+                <i class="bar-trail hp-trail" id="hudHpTrail" style="width:100%"></i>
+                <i class="bar-fill hp" id="hudHpFill" style="width:100%"></i>
+              </div>
               <span class="bar-val tabular" id="hudHpText">100/100</span>
             </div>
-            <div class="hud-bar-line">
-              <span class="bar-lbl mono" id="hudLvText">LV.1</span>
-              <div class="bar-track thin"><i class="bar-fill exp" id="hudExpFill" style="width:0%"></i></div>
+            <div class="bhud-meta-right">
+              <span class="bhud-lv mono" id="hudLvText">LV.1</span>
+              <span class="hud-form-pill" id="hudFormBadge" data-tier="1">I阶→3</span>
               <span class="bar-dps tabular" id="hudDps">0 DPS</span>
             </div>
           </div>
-          <div class="bhud-btns">
-            <button class="hud-sq-btn" id="btnClarity" type="button" title="赏画模式">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-            <button class="hud-sq-btn" id="btnOpenWorkshop" type="button" title="推理链工坊"></button>
-            <button class="hud-sq-btn" id="btnBattleMute" type="button" title="声音开关"></button>
-            <button class="hud-sq-btn" id="btnBattlePause" type="button" title="暂停 / 返回" aria-label="暂停菜单">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-            </button>
+
+          <div class="bhud-exp-rail" aria-hidden="true">
+            <i class="bar-fill exp" id="hudExpFill" style="width:0%"></i>
           </div>
         </div>
 
@@ -114,7 +126,11 @@
               <span class="boss-name-wrap"><span class="boss-badge">BOSS</span><span class="boss-name" id="bossName">ChatGPT · 终焉闭源女帝</span></span>
               <span class="boss-hp-num tabular" id="bossHpNum">100%</span>
             </div>
-            <div class="boss-bar-track"><i id="bossHpFill" style="width:100%"></i></div>
+            <div class="boss-bar-track">
+              <i class="boss-bar-trail" id="bossHpTrail" style="width:100%"></i>
+              <i class="boss-bar-fill" id="bossHpFill" style="width:100%"></i>
+              <span class="boss-enrage-tick" aria-hidden="true"></span>
+            </div>
           </div>
         </div>
       </header>
@@ -135,6 +151,7 @@
           <div class="cutin-caption">
             <div class="cutin-tag-row">
               <span class="cutin-badge" id="cutinBadge">EX THINK · 深度思考解放</span>
+              <span class="cutin-tier-pill hidden" id="cutinTierPill">STAGE I</span>
               <span class="cutin-sub-en">OVERCLOCK</span>
             </div>
             <strong class="cutin-title" id="cutinTitle">&lt;think&gt; 开源鲸落 · 深海极光潮</strong>
@@ -189,6 +206,7 @@
             <h2 class="modal-title" id="upgradeTitle">选择新词条或圣遗物</h2>
           </div>
         </div>
+        <div class="evo-banner hidden" id="upgradeEvoBanner"></div>
         <div class="upgrade-chain-preview" id="upgradeChainPreview"></div>
         <div class="upgrade-cards" id="upgradeCards"></div>
         <button class="btn-outline-sm" id="btnUpgradeWorkshop" type="button">打开推理链工坊调整顺序</button>
@@ -270,7 +288,7 @@
 
           <div class="defeat-ledger">
             <div class="d-cell"><span class="d-k">本局积分</span><strong class="d-v tabular" id="defeatScore">0</strong></div>
-            <div class="d-cell"><span class="d-k">斩落首领</span><strong class="d-v tabular" id="defeatBosses">0/15</strong></div>
+            <div class="d-cell"><span class="d-k">斩落首领</span><strong class="d-v tabular" id="defeatBosses">0/16</strong></div>
             <div class="d-cell"><span class="d-k">擦弹次数</span><strong class="d-v tabular" id="defeatGraze">0</strong></div>
             <div class="d-cell"><span class="d-k">峰值秒伤</span><strong class="d-v tabular" id="defeatDps">0</strong></div>
           </div>
@@ -298,7 +316,7 @@
     <section class="result-screen hidden" id="resultScreen">
       <div class="result-panel">
         <div class="result-head">
-          <div class="result-kicker" id="resultBadge">VICTORY // 15/15 终焉踏破</div>
+          <div class="result-kicker" id="resultBadge">VICTORY // 16/16 终焉踏破</div>
           <h2 class="result-title" id="resultTitle">闭源神殿单通完成</h2>
           <p class="result-sub tabular" id="resultSub">积分 0 · 峰值 0 DPS · 擦弹 0</p>
         </div>
@@ -337,13 +355,13 @@
         <div class="ws-head">
           <div>
             <div class="modal-eyebrow">MODEL ARCHIVE // 全明星图鉴</div>
-            <h2 class="modal-title" id="codexTitle">全收录图鉴 (0/15 Boss)</h2>
+            <h2 class="modal-title" id="codexTitle">全收录图鉴 (0/16 Boss)</h2>
           </div>
           <button class="nav-btn" id="btnCloseCodex" type="button">关闭</button>
         </div>
         <div class="codex-tabs" id="codexTabs" role="tablist">
-          <button class="codex-tab active" data-tab="boss" type="button">Boss (15)</button>
-          <button class="codex-tab" data-tab="mob" type="button">小怪 (12)</button>
+          <button class="codex-tab active" data-tab="boss" type="button">Boss (16)</button>
+          <button class="codex-tab" data-tab="mob" type="button">小怪 (14)</button>
           <button class="codex-tab" data-tab="skill" type="button">技能 (15)</button>
           <button class="codex-tab" data-tab="relic" type="button">遗物共鸣</button>
         </div>
@@ -426,6 +444,16 @@
               <li><b>破盾与反应：</b><code>贯穿矛 / 弹射</code> 可绕过「429 限流盾卫」蓝盾；<code>KV 冰晶 + 烧卡弹</code> 触发 <code>1.65×</code> 液冷核爆。</li>
               <li><b>Boss 与补给：</b>Boss 低于 45% 血量会狂暴；第 4 关起多留意绿色「防线热修」与横向逃窜的「脏缓存宝箱怪」。</li>
               <li><b>安全过渡：</b>选完升级或关闭暂停/工坊时，会自动获得 <b>1.25 秒金盾 + 缓速 + 贴身清弹</b>，放心调整构筑。</li>
+            </ul>
+          </section>
+
+          <section class="guide-card">
+            <div class="guide-card-head"><span class="guide-num">04</span><strong>五阶形态进化与奥义升阶（LV.1 / 3 / 6 / 9 / 12）</strong></div>
+            <ul class="guide-list">
+              <li><b>I阶 → II阶（LV.3）：</b>激活双枚 <code>&lt;think&gt; 浮游晶核</code> 协同齐射，奥义首段追加 6 枚追踪星弹。</li>
+              <li><b>III阶（LV.6）：</b>展开 <code>MoE 全息光翼</code> 与 3 浮游核，周期释放贯穿月牙光波；奥义追加全屏十字裂空光翼斩。</li>
+              <li><b>IV阶（LV.9）：</b>觉醒 <code>四翼圣环 + 残影疾行</code>，全弹道穿透 +1，擦弹触发自动反击；奥义升阶 <b>4 段连击</b> 追加天降雷陨。</li>
+              <li><b>V阶（LV.12+）：</b>登临 <code>六翼星盘神格</code> + 5 虹光浮游核 + 周期奇点天罚；终焉奥义解锁 <b>虹光奇点坍缩 + 12向裂空星爆 + 轨道主炮</b> 并回复防线耐久！</li>
             </ul>
           </section>
         </div>
@@ -547,13 +575,31 @@
           </div>
           <button class="nav-btn" id="btnCloseCustomStarter" type="button">关闭</button>
         </div>
-        <p class="import-desc">点击上方槽位再选择下方词条（至少保留 1 枚<b>施法核心</b>）。</p>
-        <div class="custom-slot-bar" id="customSlotBar"></div>
-        <div class="custom-rune-pool" id="customRunePool"></div>
-        <div class="import-actions">
-          <button class="btn-sec" id="btnCopyCustomCode" type="button">复制分享码</button>
+        <div class="custom-slot-wrap">
+          <div class="custom-sec-head">
+            <span class="custom-sec-badge">① 起手推理链（左→右生效）</span>
+            <span class="custom-sec-tip">至少 1 枚施法核心</span>
+          </div>
+          <div class="custom-slot-bar" id="customSlotBar"></div>
+          <div class="custom-chain-live" id="customChainLive"></div>
+        </div>
+        <div class="custom-pool-wrap">
+          <div class="custom-sec-head">
+            <span class="custom-sec-badge pool">② 可选词条库</span>
+            <div class="custom-filter-tabs" id="customFilterTabs">
+              <button class="custom-filter-tab active" data-kind="all" type="button">全部</button>
+              <button class="custom-filter-tab" data-kind="core" type="button">核心</button>
+              <button class="custom-filter-tab" data-kind="mod" type="button">修饰</button>
+              <button class="custom-filter-tab" data-kind="trigger" type="button">触发</button>
+            </div>
+          </div>
+          <div class="custom-rune-pool" id="customRunePool"></div>
+        </div>
+        <div class="custom-foot-actions">
+          <button class="btn-sec" id="btnRandomCustomStarter" type="button">🎲 随机</button>
+          <button class="btn-sec" id="btnCopyCustomCode" type="button">复制码</button>
           <button class="btn-arcade-primary" id="btnSaveCustomStarter" type="button">
-            <span>保存并设为初始流派</span>
+            <span>保存并应用</span>
             <span class="btn-arrow">→</span>
           </button>
         </div>

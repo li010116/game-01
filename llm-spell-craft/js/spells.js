@@ -19,9 +19,9 @@ export const RUNE_DEFS = {
     glow: 'rgba(56, 189, 248, 0.82)',
     desc: '高速连发深海星鲸魔弹，射速极快，最适配并发与追踪构筑。',
     baseDamage: 21,
-    cooldown: 0.29,
-    speed: 470,
-    radius: 8.5,
+    cooldown: 0.31,
+    speed: 395,
+    radius: 8,
     pierce: 0
   },
   moe_lance: {
@@ -35,9 +35,9 @@ export const RUNE_DEFS = {
     glow: 'rgba(96, 165, 250, 0.86)',
     desc: '极速贯穿算力雷枪，天生穿透 3 名敌人并无视 429 盾卫减伤。',
     baseDamage: 35,
-    cooldown: 0.45,
-    speed: 610,
-    radius: 9.5,
+    cooldown: 0.46,
+    speed: 465,
+    radius: 8.5,
     pierce: 3,
     armorPierce: true
   },
@@ -53,8 +53,8 @@ export const RUNE_DEFS = {
     desc: '命中引发大范围显存过热爆破，命中冻结目标触发 1.65× 液冷核爆。',
     baseDamage: 46,
     cooldown: 0.58,
-    speed: 380,
-    radius: 13,
+    speed: 340,
+    radius: 12,
     pierce: 0,
     explodeRadius: 84
   },
@@ -70,8 +70,8 @@ export const RUNE_DEFS = {
     desc: '爆裂寒霜矩阵，范围冻结减速 52% 并穿透前排，完美衔接烧卡弹。',
     baseDamage: 30,
     cooldown: 0.50,
-    speed: 420,
-    radius: 11,
+    speed: 365,
+    radius: 10.5,
     pierce: 1,
     chillSec: 2.6,
     explodeRadius: 70
@@ -86,10 +86,10 @@ export const RUNE_DEFS = {
     color: '#A78BFA',
     glow: 'rgba(167, 139, 250, 0.88)',
     desc: '巨型旋转上下文数据环刃，在敌群中往返高频切割造成多段暴击。',
-    baseDamage: 24,
-    cooldown: 0.52,
-    speed: 350,
-    radius: 15,
+    baseDamage: 26,
+    cooldown: 0.54,
+    speed: 310,
+    radius: 13,
     pierce: 7,
     boomerang: true
   },
@@ -224,8 +224,8 @@ export const RUNE_DEFS = {
     short: 'MCP⚡',
     color: '#F59E0B',
     glow: 'rgba(245, 158, 11, 0.92)',
-    desc: '前法术暴击率 +14%（满星 +30%），暴击瞬间超频调用后方负载法术（0.95×~1.48×倍率）。',
-    critBonus: [0.14, 0.22, 0.3],
+    desc: '前法术暴击率 +24%（满星 +45%），暴击瞬间超频调用后方负载法术（0.95×~1.48×倍率）。',
+    critBonus: [0.24, 0.34, 0.45],
     payloadDamageMult: [0.95, 1.22, 1.48]
   }
 };
@@ -384,8 +384,14 @@ export function compileWand(slots) {
       const lastGroup = pendingTrigger ? pendingTrigger.hostGroup : groups[groups.length - 1];
       if (lastCast) {
         const lvIdx = Math.max(0, Math.min(2, (rune.level || 1) - 1));
+        let critTarget = lastCast;
+        let walkDepth = 0;
+        while ((critTarget.onHit || critTarget.onCrit) && walkDepth < 2) {
+          critTarget = critTarget.onHit || critTarget.onCrit;
+          walkDepth += 1;
+        }
         if (def.critBonus) {
-          lastCast.critChance = Math.min(0.95, lastCast.critChance + def.critBonus[lvIdx]);
+          critTarget.critChance = Math.min(0.95, critTarget.critChance + def.critBonus[lvIdx]);
         }
         pendingTrigger = {
           hostNode: lastCast,
@@ -505,6 +511,45 @@ export function compileWand(slots) {
     };
     rootCasts.push(fb);
   }
+
+  // Consolidate visual spam into lossless concentrated damage so late-game builds stay crisp & punchy!
+  const consolidateNode = (n, rhythmScale = 1) => {
+    if (!n) return;
+    let dmgFactor = rhythmScale;
+    // Cap simultaneous shots at 5 (overflow converts losslessly to single-hit damage)
+    if (n.shots > 5) {
+      dmgFactor *= n.shots / 5;
+      n.shots = 5;
+    }
+    // Floor cooldown at 0.30s (excess attack speed converts losslessly to single-hit damage)
+    const targetCd = n.cooldown * rhythmScale;
+    if (targetCd < 0.30) {
+      dmgFactor *= 0.30 / Math.max(0.08, targetCd);
+      n.cooldown = 0.30;
+    } else {
+      n.cooldown = targetCd;
+    }
+    // Cap split & bounce visual count at 3 (overflow converts to bonus damage)
+    if (n.split > 3) {
+      dmgFactor *= 1 + (n.split - 3) * 0.14;
+      n.split = 3;
+    }
+    if (n.bounce > 3) {
+      dmgFactor *= 1 + (n.bounce - 3) * 0.12;
+      n.bounce = 3;
+    }
+    n.sizeMult = Math.min(1.48, n.sizeMult || 1);
+    n.damage = Math.max(8, Math.round(n.damage * dmgFactor));
+    if (n.onHit) consolidateNode(n.onHit, 1);
+    if (n.onCrit) consolidateNode(n.onCrit, 1);
+  };
+
+  // Multi-core staggered rhythm: when 2+ root cores exist, weave them cleanly instead of firing a chaotic wall at once!
+  const coreRhythmScale = rootCasts.length > 1 ? (1 + (rootCasts.length - 1) * 0.16) : 1;
+  rootCasts.forEach((c, idx) => {
+    consolidateNode(c, coreRhythmScale);
+    c.timer = rootCasts.length > 1 ? (idx / rootCasts.length) * Math.min(0.42, c.cooldown * 0.75) : 0;
+  });
 
   const totalDpsEst = rootCasts.reduce((acc, c) => {
     let base = (c.damage * c.shots * (1 + c.critChance * 0.85)) / Math.max(0.12, c.cooldown);
