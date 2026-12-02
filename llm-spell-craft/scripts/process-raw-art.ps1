@@ -345,7 +345,10 @@ $singles = @(
   @{ Src = "08_bg_arena.png";        Dst = "bg-arena.jpg";        Max = 1120; Alpha = $false; Jpg = $true;  Crop = $false },
   @{ Src = "09_boss_gpt.png";        Dst = "boss-gpt.png";        Max = 360;  Alpha = $true;  Jpg = $false; Crop = $true },
   @{ Src = "10_boss_gemini.png";     Dst = "boss-gemini.png";     Max = 360;  Alpha = $true;  Jpg = $false; Crop = $true },
-  @{ Src = "11_boss_claude.png";     Dst = "boss-claude.png";     Max = 360;  Alpha = $true;  Jpg = $false; Crop = $true }
+  @{ Src = "11_boss_claude.png";     Dst = "boss-claude.png";     Max = 360;  Alpha = $true;  Jpg = $false; Crop = $true },
+  @{ Src = "21_boss_nvidia.png";     Dst = "boss-nvidia.png";     Max = 360;  Alpha = $true;  Jpg = $false; Crop = $true },
+  @{ Src = "22_enemy_cuda.png";      Dst = "enemy-cuda.png";      Max = 156;  Alpha = $true;  Jpg = $false; Crop = $true },
+  @{ Src = "23_enemy_vram.png";      Dst = "enemy-vram.png";      Max = 156;  Alpha = $true;  Jpg = $false; Crop = $true }
 )
 
 if (-not $IconsOnly) {

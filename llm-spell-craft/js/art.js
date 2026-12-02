@@ -284,7 +284,7 @@ export async function preloadGameArt() {
     'spring-standing', 'spring-chibi', 'spring-cutin',
     'ascend-standing', 'ascend-chibi', 'ascend-cutin',
     'rheostat-standing', 'rheostat-chibi', 'rheostat-cutin',
-    'bg-title', 'bg-arena', 'boss-gpt', 'boss-gemini', 'boss-claude'
+    'bg-title', 'bg-arena', 'boss-gpt', 'boss-gemini', 'boss-claude', 'boss-nvidia', 'enemy-cuda', 'enemy-vram'
   ];
   await Promise.all([...new Set([...core, ...keys])].map((s) => loadArtImage(s)));
 }

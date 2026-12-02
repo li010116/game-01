@@ -68,11 +68,8 @@ class DeepWhaleAudio {
     return this.ctx;
   }
 
-  vibrate(pattern) {
-    if (this.muted) return;
-    try {
-      if (navigator.vibrate) navigator.vibrate(pattern);
-    } catch (_) {}
+  vibrate() {
+    // Mobile haptic vibration disabled
   }
 
   toggleMute() {
@@ -651,6 +648,40 @@ class DeepWhaleAudio {
     });
     this.explode();
     this.vibrate([35, 20, 65]);
+  }
+
+  evolve(tier = 2) {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const baseNotes = [392.0, 493.88, 587.33, 783.99, 987.77, 1174.66];
+    const count = Math.min(baseNotes.length, 3 + Math.max(1, tier - 1));
+    const transpose = 1 + (Math.max(1, tier) - 2) * 0.06;
+    for (let i = 0; i < count; i++) {
+      const freq = baseNotes[i] * transpose;
+      const st = t + i * 0.055;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i === count - 1 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.001, st);
+      g.gain.linearRampToValueAtTime(i === count - 1 ? 0.16 : 0.11, st + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, st + (i === count - 1 ? 0.56 : 0.24));
+      osc.connect(g).connect(this.masterGain);
+      osc.start(st);
+      osc.stop(st + 0.6);
+    }
+    const sub = ctx.createOscillator();
+    const sg = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(110 * transpose, t);
+    sub.frequency.exponentialRampToValueAtTime(220 * transpose, t + 0.28);
+    sg.gain.setValueAtTime(0.18, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+    sub.connect(sg).connect(this.masterGain);
+    sub.start(t);
+    sub.stop(t + 0.38);
+    this.vibrate([20, 16, 40]);
   }
 
   damage() {

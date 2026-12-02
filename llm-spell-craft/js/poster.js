@@ -402,7 +402,7 @@ export async function renderBDPosterDataURL(runEval, slots, playerName = '深海
   const statsRow = [
     { k: '抵达波次', v: runEval.endless ? `∞${runEval.wave}` : `W.${String(runEval.wave).padStart(2, '0')}` },
     { k: '峰值秒伤', v: runEval.peakDps >= 10000 ? `${(runEval.peakDps / 1000).toFixed(1)}k` : String(runEval.peakDps) },
-    { k: '斩落首领', v: `${runEval.bossesSlain}/15` },
+    { k: '斩落首领', v: `${runEval.bossesSlain}/16` },
     { k: '擦弹次数', v: String(runEval.grazeCount) }
   ];
   const colW = ledW / 4;
@@ -718,7 +718,7 @@ export async function renderBDPosterDataURL(runEval, slots, playerName = '深海
     ctx.textAlign = 'left';
     ctx.fillStyle = accent;
     ctx.font = '900 11.5px "Cascadia Code", "PingFang SC", sans-serif';
-    ctx.fillText('FINAL BENCHMARK // 15/15 终焉神殿讨伐完成', tx, boxY + 32);
+    ctx.fillText('FINAL BENCHMARK // 16/16 终焉神殿讨伐完成', tx, boxY + 32);
 
     ctx.fillStyle = ink;
     ctx.font = '900 19px "PingFang SC", "Microsoft YaHei", sans-serif';
