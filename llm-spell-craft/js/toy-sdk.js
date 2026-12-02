@@ -28,7 +28,30 @@ function detectHostSDK() {
   if (window.toy && typeof window.toy.getCloudStorage === 'function') return window.toy;
   if (window.biliToy && typeof window.biliToy.getCloudStorage === 'function') return window.biliToy;
   if (window.studio && window.studio.sdk && window.studio.sdk.toy) return window.studio.sdk.toy;
-  return null;
+  return window.toy || window.biliToy || null;
+}
+
+function generateLocalUid() {
+  try {
+    const existing = localStorage.getItem('llm_spell_craft_local_uid');
+    if (existing) return existing;
+    const id = `DW-${Math.floor(100000 + Math.random() * 900000)}`;
+    localStorage.setItem('llm_spell_craft_local_uid', id);
+    return id;
+  } catch (_) {
+    return 'DW-671000';
+  }
+}
+
+function extractProfileFields(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const src = raw.data && typeof raw.data === 'object' ? raw.data : (raw.user && typeof raw.user === 'object' ? raw.user : raw);
+  const name = String(src.uname || src.nickname || src.nickName || src.name || src.userName || '').trim();
+  const uidRaw = src.uid ?? src.mid ?? src.userId ?? src.openId ?? src.openid ?? src.id ?? '';
+  const uid = uidRaw !== '' && uidRaw != null ? String(uidRaw).trim() : '';
+  const avatar = String(src.face || src.avatar || src.avatarUrl || src.headImg || src.headimgurl || src.photo || '').trim();
+  if (!name && !uid && !avatar) return null;
+  return { name, uid, avatar };
 }
 
 function isRateLimitError(err) {
@@ -40,10 +63,18 @@ function isRateLimitError(err) {
 class ToySDKAdapter {
   constructor() {
     this.host = detectHostSDK();
-    this.isMock = !this.host;
+    this.isMock = !this.host || typeof this.host.getCloudStorage !== 'function';
+    this.userProfile = {
+      name: '',
+      uid: '',
+      avatar: '',
+      isReal: false
+    };
     this.saveData = {
       v: 1,
       playerName: '深海大肥鱼',
+      userId: '',
+      avatarUrl: '',
       skin: 'academy', // 'academy' | 'pajama'
       bestScore: 0,
       bestWave: 0,
@@ -79,11 +110,102 @@ class ToySDKAdapter {
         this.lastSubmittedScore = this.saveData.bestScore || 0;
       }
     } catch (_) {}
+    await this.fetchUserProfile();
     return this.saveData;
   }
 
+  async fetchUserProfile() {
+    let found = null;
+    const hosts = [
+      this.host,
+      typeof window !== 'undefined' ? window.toy : null,
+      typeof window !== 'undefined' ? window.biliToy : null,
+      typeof window !== 'undefined' ? window.studio?.sdk?.toy : null,
+      typeof window !== 'undefined' ? window.studio?.sdk : null
+    ].filter(Boolean);
+
+    // 1. Try async host SDK user-info methods
+    const methodNames = ['getUserInfo', 'getCurrentUser', 'getUserProfile', 'getProfile', 'getLoginUser'];
+    for (const h of hosts) {
+      for (const fn of methodNames) {
+        if (typeof h[fn] === 'function') {
+          try {
+            const res = await h[fn]();
+            const parsed = extractProfileFields(res);
+            if (parsed) { found = parsed; break; }
+          } catch (_) {}
+        }
+      }
+      if (found) break;
+      if (h.user && typeof h.user.getInfo === 'function') {
+        try {
+          const res = await h.user.getInfo();
+          const parsed = extractProfileFields(res);
+          if (parsed) { found = parsed; break; }
+        } catch (_) {}
+      }
+      for (const prop of ['userInfo', 'currentUser', 'user', 'profile']) {
+        const parsed = extractProfileFields(h[prop]);
+        if (parsed) { found = parsed; break; }
+      }
+      if (found) break;
+    }
+
+    // 2. Fallback: global injected user objects or WebView query params
+    if (!found && typeof window !== 'undefined') {
+      for (const gKey of ['__TOY_USER__', '__BILI_USER__', '__USER_INFO__']) {
+        const parsed = extractProfileFields(window[gKey]);
+        if (parsed) { found = parsed; break; }
+      }
+    }
+    if (!found && typeof window !== 'undefined' && window.location?.search) {
+      try {
+        const qs = new URLSearchParams(window.location.search);
+        const parsed = extractProfileFields({
+          uname: qs.get('uname') || qs.get('nickname') || qs.get('name') || '',
+          uid: qs.get('uid') || qs.get('mid') || qs.get('userId') || '',
+          face: qs.get('avatar') || qs.get('face') || ''
+        });
+        if (parsed) found = parsed;
+      } catch (_) {}
+    }
+
+    if (found) {
+      this.userProfile = {
+        name: found.name || this.saveData.playerName || '深海大肥鱼',
+        uid: found.uid || this.saveData.userId || generateLocalUid(),
+        avatar: found.avatar || this.saveData.avatarUrl || '',
+        isReal: true
+      };
+      if (found.name && (!this.saveData.playerName || this.saveData.playerName === '深海大肥鱼')) {
+        this.saveData.playerName = found.name.slice(0, 14);
+      }
+      if (found.uid) this.saveData.userId = found.uid;
+      if (found.avatar) this.saveData.avatarUrl = found.avatar;
+    } else {
+      const uid = this.saveData.userId || generateLocalUid();
+      this.saveData.userId = uid;
+      this.userProfile = {
+        name: this.saveData.playerName || '深海大肥鱼',
+        uid,
+        avatar: this.saveData.avatarUrl || '',
+        isReal: false
+      };
+    }
+    return this.getUserProfile();
+  }
+
+  getUserProfile() {
+    return {
+      name: this.saveData.playerName || this.userProfile.name || '深海大肥鱼',
+      uid: this.userProfile.uid || this.saveData.userId || generateLocalUid(),
+      avatar: this.userProfile.avatar || this.saveData.avatarUrl || '',
+      isReal: Boolean(this.userProfile.isReal)
+    };
+  }
+
   getPlayerName() {
-    return this.saveData.playerName || '深海大肥鱼';
+    return this.saveData.playerName || this.userProfile.name || '深海大肥鱼';
   }
 
   setPlayerName(name) {

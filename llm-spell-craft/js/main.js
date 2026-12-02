@@ -140,6 +140,7 @@ const els = {
   playerNameInput: document.getElementById('playerNameInput'),
   btnRenamePoster: document.getElementById('btnRenamePoster'),
   btnEnterEndless: document.getElementById('btnEnterEndless'),
+  btnResultQuickRetry: document.getElementById('btnResultQuickRetry'),
   btnCopyBD: document.getElementById('btnCopyBD'),
   btnDownloadBD: document.getElementById('btnDownloadBD'),
   btnResultRank: document.getElementById('btnResultRank'),
@@ -1126,45 +1127,8 @@ async function handleRunEnd(res) {
     synergyIds: res.synergyIds || []
   });
 
-  if (ev.victory) {
-    await showResultPoster(res, ev);
-    return;
-  }
-
-  els.upgradeModal.classList.add('hidden');
-  els.workshopModal.classList.add('hidden');
-  els.cutinOverlay.classList.add('hidden');
-  els.defeatModal.classList.remove('hidden');
-
-  els.defeatEyebrow.textContent = `STAGE ${String(ev.wave).padStart(2, '0')} // 推理防线失守`;
-  els.defeatRankSub.textContent = `止步第 ${ev.wave} 关 · ${ev.title}`;
-  els.defeatSeal.textContent = ev.grade;
-  els.defeatCause.textContent = res.source || '敌方弹幕突破防线';
-  els.defeatHeroImg.src = getArtUrl(getSkinDef(app.skin).standing);
-
-  if (res.boss) {
-    els.defeatNemesisImg.src = getArtUrl(res.boss.sprite) || getArtUrl('boss-gpt');
-    els.defeatNemesisName.textContent = `拦截首领：${res.boss.name}（残余 ${res.boss.pct}%）`;
-  } else {
-    els.defeatNemesisImg.src = getArtUrl('enemy-busy') || getArtUrl('boss-doubao');
-    els.defeatNemesisName.textContent = `第 ${ev.wave} 关 异常魔物潮`;
-  }
-
-  els.defeatScore.textContent = ev.score.toLocaleString();
-  els.defeatBosses.textContent = `${ev.bossesSlain}/16`;
-  els.defeatGraze.textContent = String(ev.grazeCount || 0);
-  els.defeatDps.textContent = String(ev.peakDps || 0);
-
-  const chainParts = app.wandSlots.filter(Boolean).map((rune) => {
-    const def = RUNE_DEFS[rune.id];
-    return `
-      <span class="defeat-rune-chip kind-${def.kind}">
-        ${renderIconHtml(`icon-${rune.id}`, def.code, 'defeat-rune-ico')}
-        <span class="defeat-rune-name">${def.short}${rune.level > 1 ? `★${rune.level}` : ''}</span>
-      </span>
-    `;
-  });
-  els.defeatWandChain.innerHTML = chainParts.length ? chainParts.join('') : '<span style="opacity:0.5;">原生鲸跃弹</span>';
+  // Unified single-screen settlement: go straight to the SSR Battle Report Card for both Victory & Defeat!
+  await showResultPoster(res, ev);
 }
 
 async function showResultPoster(res, ev = evaluateBattleRun(res)) {
@@ -1177,12 +1141,17 @@ async function showResultPoster(res, ev = evaluateBattleRun(res)) {
 
   els.resultBadge.textContent = ev.victory
     ? 'VICTORY // 16/16 终焉神殿踏破'
-    : `BENCHMARK RECORD // 止步第 ${ev.wave} 关`;
+    : `STAGE ${String(ev.wave).padStart(2, '0')} // 推理防线失守`;
   els.resultTitle.textContent = ev.victory
     ? '闭源神殿单通完成'
     : `${ev.title}（${ev.grade} 级）`;
-  els.resultSub.textContent = `积分 ${ev.score.toLocaleString()} · 峰值 ${ev.peakDps} DPS · 擦弹 ${ev.grazeCount}`;
+  els.resultSub.textContent = !ev.victory && res?.source
+    ? `致命来源：${res.source} · 积分 ${ev.score.toLocaleString()} · 峰值 ${ev.peakDps} DPS`
+    : `积分 ${ev.score.toLocaleString()} · 峰值 ${ev.peakDps} DPS · 擦弹 ${ev.grazeCount}`;
   els.btnEnterEndless.classList.toggle('hidden', !res?.canEndless);
+  if (!toySDK.getUserProfile().isReal) {
+    await toySDK.fetchUserProfile();
+  }
   els.playerNameInput.value = toySDK.getPlayerName();
 
   await refreshBDPoster();
@@ -1190,7 +1159,8 @@ async function showResultPoster(res, ev = evaluateBattleRun(res)) {
 
 async function refreshBDPoster() {
   if (!app.lastRunEval) return;
-  const url = await renderBDPosterDataURL(app.lastRunEval, app.wandSlots, toySDK.getPlayerName(), app.maxSlots);
+  const profile = toySDK.getUserProfile();
+  const url = await renderBDPosterDataURL(app.lastRunEval, app.wandSlots, profile, app.maxSlots);
   app.lastPosterUrl = url;
   els.bdPosterImg.src = url;
 }
@@ -2003,6 +1973,7 @@ async function boot() {
 
   // Defeat & Result actions
   els.btnDefeatQuickRetry.addEventListener('click', () => { audio.uiClick(); els.defeatModal.classList.add('hidden'); startBattle(); });
+  els.btnResultQuickRetry?.addEventListener('click', () => { audio.uiClick(); els.resultScreen.classList.add('hidden'); startBattle(); });
   els.btnDefeatReport.addEventListener('click', () => { audio.uiClick(); showResultPoster(app.lastRunResult || { victory: false }, app.lastRunEval); });
   els.btnDefeatBackTitle.addEventListener('click', () => {
     audio.uiClick();

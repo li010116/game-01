@@ -3184,10 +3184,15 @@ export class DeepWhaleBattleEngine {
     audio.setBgmMuffled(false);
     audio.setBgmMode('title');
     this._emitHud();
+    const form = this.getForm();
     this.cb.onRunEnd?.({
       victory,
       score: this.score,
       wave: this.wave,
+      level: this.level,
+      formTier: form.tier,
+      formTitle: form.title,
+      formColor: form.color,
       kills: this.kills,
       peakDps: this.peakDps,
       bossesSlain: this.bossesSlain,

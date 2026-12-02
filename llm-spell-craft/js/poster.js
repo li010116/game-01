@@ -1,8 +1,11 @@
 /**
- * 《ARENA BENCHMARK · 大模型算力实测战报》750x1260 Editorial Archival Poster Renderer
- * Zero AI-slop aesthetic: warm ivory card stock, procedural paper grain, hairline print grids,
- * full-bleed protagonist (supports both Academy & Pajama skins), real 1..10 slot compiled circuit
- * diagram, distressed rubber stamp seal, Victory/Defeat Boss spotlight, and deterministic barcode.
+ * 《深度拼装：大肥鱼单挑大模型》750x1260 Art-First Anime Collector's Battle Report Poster
+ * Showcases all custom game artwork front-and-center with crisp mobile-readable typography:
+ * - Full-bleed vibrant Arena/Title backdrop + Huge unobstructed Hero Standing Art (top 48%)
+ * - Floating compact User Pass (Auto Bilibili Avatar + Nickname + UID) that NEVER covers Hero's face
+ * - EX Ultimate Cut-In widescreen art ribbon behind the Percentile & Boss Gallery
+ * - Visual Anime Boss Trophy/Nemesis Gallery (real Boss sprites with DEFEATED / 残血 badges)
+ * - Large-icon Wand Pipeline Showcase + BD Code + Comment-Duel Footer
  */
 import { loadArtImage, getSkinDef, normalizeSkinId } from './art.js';
 import {
@@ -15,13 +18,39 @@ import {
 
 const DIFF_LABELS = {
   easy: '见习模式',
-  normal: '实战模式',
+  normal: '魔导实战',
   nightmare: '深渊噩梦 ×1.5'
 };
+
+function calcBeatPercentile(score, wave, victory) {
+  let pct = 8 + Math.min(48, (wave - 1) * 3.1) + Math.min(39, Math.pow(Math.max(0, score) / 1000, 0.72) * 1.45);
+  if (victory) pct = Math.max(pct, 93.5);
+  return Math.max(1.2, Math.min(99.9, Number(pct.toFixed(1))));
+}
+
+function pickMemeTags(ev, validRunes, synergies) {
+  const tags = [];
+  if (ev.victory && ev.bossesSlain >= 16) tags.push('#终结绿厂霸权');
+  else if (ev.victory) tags.push('#开源平推神殿');
+  if (ev.formTier >= 5) tags.push('#五阶神格降临');
+  else if (ev.formTier >= 3) tags.push(`#${ev.formTitle.split('·')[0].trim()}觉醒`);
+  if (ev.grazeCount >= 28) tags.push('#量子擦弹老六');
+  if (ev.peakDps >= 1200) tags.push('#手搓PTX焊显卡');
+  if (synergies.length >= 1) tags.push(`#${synergies[0].short}`);
+  if (!ev.victory && ev.boss && ev.boss.pct <= 12) tags.push(`#残血${ev.boss.pct}%血压拉满`);
+  if (!ev.victory && ev.wave <= 2) tags.push('#疑似1.5B套壳');
+  if (validRunes.some((r) => r.level >= 3)) tags.push('#满星★3神装');
+  if (tags.length < 2) tags.push('#大肥鱼单挑大模型');
+  return tags.slice(0, 2);
+}
 
 export function evaluateBattleRun(stats = {}) {
   const score = Math.round(stats.score || 0);
   const wave = stats.wave || 1;
+  const level = stats.level || 1;
+  const formTier = stats.formTier || 1;
+  const formTitle = stats.formTitle || 'I阶 · 算力初醒';
+  const formColor = stats.formColor || '#38BDF8';
   const kills = stats.kills || 0;
   const peakDps = Math.round(stats.peakDps || 0);
   const victory = Boolean(stats.victory);
@@ -33,21 +62,26 @@ export function evaluateBattleRun(stats = {}) {
   const skin = normalizeSkinId(stats.skin);
   const source = stats.source || '';
   const boss = stats.boss || null;
+  const defeatedBossSprites = Array.isArray(stats.defeatedBossSprites) ? stats.defeatedBossSprites : [];
 
   let grade = 'B';
+  let rarity = 'SR 极光卡';
   let title = '低算力摸鱼学徒';
   let stamp = '实测存档';
 
-  if (endless || wave >= 16 || score >= 95000) {
+  if (endless || (victory && bossesSlain >= 16) || score >= 110000) {
     grade = 'SSS';
-    title = '真·满血 671B · 逼成 CloseAI';
+    rarity = 'UR · 虹彩闪卡';
+    title = '真·满血671B · 踏破英伟达神殿';
     stamp = '奇点踏破';
-  } else if (victory || wave >= 15 || score >= 62000) {
+  } else if (victory || wave >= 15 || score >= 68000) {
     grade = 'S+';
+    rarity = 'SSR · 鎏金闪卡';
     title = difficulty === 'nightmare' ? '557万预算 · 掀翻闭源神殿' : '开源大肥鱼 · 单通闭源神殿';
     stamp = difficulty === 'nightmare' ? '噩梦平推' : '开源平推';
-  } else if (wave >= 11 || score >= 38000) {
+  } else if (wave >= 11 || score >= 40000) {
     grade = 'S';
+    rarity = 'SSR · 星耀闪卡';
     if (peakDps >= 850) {
       title = '手搓 PTX 汇编 · 焊穿显卡';
       stamp = 'PTX过载';
@@ -60,14 +94,17 @@ export function evaluateBattleRun(stats = {}) {
     }
   } else if (wave >= 7 || score >= 20000) {
     grade = 'A';
+    rarity = 'SR · 极光蓝卡';
     title = peakDps >= 550 ? '手搓 PTX · 榨干 H800 算力' : 'D老师锐评：有点东西但不多';
     stamp = '算力达标';
   } else if (wave >= 4) {
     grade = 'B';
+    rarity = 'R · 摸鱼蓝卡';
     title = '深度思考中…CPU 急需吃颗核桃';
     stamp = '继续炼丹';
   } else {
     grade = 'C';
+    rarity = 'N · 整活喜剧卡';
     title = grazeCount < 5 ? '疑似 1.5B 套壳 · 9.11>9.9？' : '服务器繁忙，请稍后再试';
     stamp = '服务繁忙';
   }
@@ -75,6 +112,10 @@ export function evaluateBattleRun(stats = {}) {
   return {
     score,
     wave,
+    level,
+    formTier,
+    formTitle,
+    formColor,
     kills,
     peakDps,
     victory,
@@ -86,7 +127,10 @@ export function evaluateBattleRun(stats = {}) {
     skin,
     source,
     boss,
+    defeatedBossSprites,
     grade,
+    rarity,
+    beatPct: calcBeatPercentile(score, wave, victory),
     title,
     stamp
   };
@@ -98,68 +142,341 @@ function formatDuration(sec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-function drawPaperTexture(ctx, W, H, seed) {
-  // Subtle archival cotton-paper micro grain (deterministic, fast, zero blur)
-  let s = seed >>> 0;
-  const rand = () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-  for (let i = 0; i < 1600; i++) {
-    const x = rand() * W;
-    const y = rand() * H;
-    const dark = rand() > 0.45;
-    ctx.fillStyle = dark ? 'rgba(22, 27, 46, 0.028)' : 'rgba(255, 255, 255, 0.22)';
-    ctx.fillRect(x, y, rand() > 0.85 ? 2 : 1, 1);
-  }
-  // Faint drafting corner crop marks
-  ctx.strokeStyle = 'rgba(22, 27, 46, 0.35)';
-  ctx.lineWidth = 1;
-  const m = 14;
-  const len = 10;
-  [
-    [m, m, 1, 1],
-    [W - m, m, -1, 1],
-    [m, H - m, 1, -1],
-    [W - m, H - m, -1, -1]
-  ].forEach(([cx, cy, dx, dy]) => {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + dy * len);
-    ctx.lineTo(cx, cy);
-    ctx.lineTo(cx + dx * len, cy);
-    ctx.stroke();
+function loadAvatarImage(url) {
+  if (!url) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => resolve(null), 2600);
+    img.onload = () => { clearTimeout(timer); resolve(img.naturalWidth > 0 ? img : null); };
+    img.onerror = () => { clearTimeout(timer); resolve(null); };
+    img.src = url;
   });
 }
 
-function drawDistressedStamp(ctx, cx, cy, label, color, seed) {
+function fitFontText(ctx, text, maxW, startSize, fontFamily, weight = '900') {
+  let sz = startSize;
+  while (sz > 12) {
+    ctx.font = `${weight} ${sz}px ${fontFamily}`;
+    if (ctx.measureText(text).width <= maxW) return sz;
+    sz -= 1;
+  }
+  return sz;
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, r);
+  else ctx.rect(x, y, w, h);
+}
+
+function getCardPalette(ev) {
+  if (ev.grade === 'SSS') {
+    return { c1: '#E879F9', c2: '#FDE047', c3: '#38BDF8', bg1: '#120826', bg2: '#07112A' };
+  }
+  if (ev.grade === 'S+' || ev.grade === 'S') {
+    return { c1: '#F59E0B', c2: '#FEF08A', c3: '#38BDF8', bg1: '#191008', bg2: '#07122B' };
+  }
+  if (ev.grade === 'A') {
+    return { c1: '#38BDF8', c2: '#A5F3FC', c3: '#818CF8', bg1: '#07152E', bg2: '#070E22' };
+  }
+  return { c1: '#FB7185', c2: '#FDE047', c3: '#38BDF8', bg1: '#1B0A16', bg2: '#071024' };
+}
+
+function drawChamferedPath(ctx, x, y, w, h, cut) {
+  ctx.beginPath();
+  ctx.moveTo(x + cut, y);
+  ctx.lineTo(x + w - cut, y);
+  ctx.lineTo(x + w, y + cut);
+  ctx.lineTo(x + w, y + h - cut);
+  ctx.lineTo(x + w - cut, y + h);
+  ctx.lineTo(x + cut, y + h);
+  ctx.lineTo(x, y + h - cut);
+  ctx.lineTo(x, y + cut);
+  ctx.closePath();
+}
+
+function drawPrismaticGlitterBezel(ctx, W, H, pal, seed) {
+  const m = 6;
+  const bezelW = 20;
+  const cutOuter = 42;
+  const cutInner = 32;
+
+  // 1. Clip to the 20px-thick octagonal bezel ring (evenodd between outer & inner chamfered rects)
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-0.14);
+  ctx.beginPath();
+  // Outer clockwise
+  ctx.moveTo(m + cutOuter, m);
+  ctx.lineTo(W - m - cutOuter, m);
+  ctx.lineTo(W - m, m + cutOuter);
+  ctx.lineTo(W - m, H - m - cutOuter);
+  ctx.lineTo(W - m - cutOuter, H - m);
+  ctx.lineTo(m + cutOuter, H - m);
+  ctx.lineTo(m, H - m - cutOuter);
+  ctx.lineTo(m, m + cutOuter);
+  ctx.closePath();
+  // Inner counter-clockwise
+  const ix = m + bezelW;
+  const iy = m + bezelW;
+  const iw = W - (m + bezelW) * 2;
+  const ih = H - (m + bezelW) * 2;
+  ctx.moveTo(ix + cutInner, iy);
+  ctx.lineTo(ix, iy + cutInner);
+  ctx.lineTo(ix, iy + ih - cutInner);
+  ctx.lineTo(ix + cutInner, iy + ih);
+  ctx.lineTo(ix + iw - cutInner, iy + ih);
+  ctx.lineTo(ix + iw, iy + ih - cutInner);
+  ctx.lineTo(ix + iw, iy + cutInner);
+  ctx.lineTo(ix + iw - cutInner, iy);
+  ctx.closePath();
+  ctx.clip('evenodd');
 
-  const w = 106;
-  const h = 44;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.6;
-  ctx.strokeRect(-w / 2, -h / 2, w, h);
-  ctx.lineWidth = 1;
-  ctx.strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
+  // Rich iridescent holographic prism foil gradient
+  const foil = ctx.createLinearGradient(0, 0, W, H);
+  foil.addColorStop(0.0, '#FFFBEB');
+  foil.addColorStop(0.11, '#FDE047');
+  foil.addColorStop(0.24, '#38BDF8');
+  foil.addColorStop(0.38, '#C084FC');
+  foil.addColorStop(0.50, '#F472B6');
+  foil.addColorStop(0.64, '#FDE047');
+  foil.addColorStop(0.78, '#22D3EE');
+  foil.addColorStop(0.90, '#A855F7');
+  foil.addColorStop(1.0, '#FEF08A');
+  ctx.fillStyle = foil;
+  ctx.fillRect(0, 0, W, H);
 
+  // Secondary cross-diagonal metallic sheen for 3D foil refraction
+  const foil2 = ctx.createLinearGradient(W, 0, 0, H);
+  foil2.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+  foil2.addColorStop(0.25, 'rgba(56, 189, 248, 0.25)');
+  foil2.addColorStop(0.5, 'rgba(255, 255, 255, 0.65)');
+  foil2.addColorStop(0.75, 'rgba(232, 121, 249, 0.3)');
+  foil2.addColorStop(1, 'rgba(253, 224, 71, 0.45)');
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.fillStyle = foil2;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Dense holographic micro-glitter sparkles packed inside the bezel!
+  let s = (seed ^ 0x85ebca6b) >>> 0;
+  const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const glitterColors = ['#FFFFFF', '#FEF08A', '#7DD3FC', '#F0ABFC', '#FDE047', '#E0F2FE'];
+  for (let i = 0; i < 520; i++) {
+    let gx, gy;
+    const edge = i % 4;
+    if (edge === 0) { gx = rand() * W; gy = m + rand() * (bezelW + 26); }
+    else if (edge === 1) { gx = rand() * W; gy = H - m - rand() * (bezelW + 26); }
+    else if (edge === 2) { gx = m + rand() * (bezelW + 26); gy = rand() * H; }
+    else { gx = W - m - rand() * (bezelW + 26); gy = rand() * H; }
+    const sz = 1.2 + rand() * 3.0;
+    ctx.fillStyle = glitterColors[i % glitterColors.length];
+    ctx.globalAlpha = 0.45 + rand() * 0.55;
+    if (i % 5 === 0) {
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-sz, -sz, sz * 2, sz * 2);
+      ctx.restore();
+    } else {
+      ctx.fillRect(gx, gy, sz, sz);
+    }
+  }
+
+  // Sharp diagonal glossy light streaks cutting across the metallic bevel
+  ctx.globalAlpha = 0.65;
+  ctx.fillStyle = '#FFFFFF';
+  [
+    [-40, 120, 260, -40],
+    [W - 220, -20, W + 40, 200],
+    [-40, H - 180, 240, H + 40],
+    [W - 260, H + 40, W + 40, H - 220]
+  ].forEach(([x1, y1, x2, y2]) => {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 + 36, y1);
+    ctx.lineTo(x2 + 36, y2);
+    ctx.lineTo(x2, y2);
+    ctx.closePath();
+    ctx.fill();
+  });
+  ctx.restore();
+
+  // 2. Crisp 3D Metallic Bevel Outlines (Outer bright rim + Inner shadow trench + Inner glowing rim)
+  ctx.save();
+  ctx.shadowColor = pal.c2;
+  ctx.shadowBlur = 16;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.lineWidth = 2.4;
+  drawChamferedPath(ctx, m, m, W - m * 2, H - m * 2, cutOuter);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(4, 8, 22, 0.85)';
+  ctx.lineWidth = 3.2;
+  drawChamferedPath(ctx, ix - 1, iy - 1, iw + 2, ih + 2, cutInner);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(254, 249, 195, 0.82)';
+  ctx.lineWidth = 1.4;
+  drawChamferedPath(ctx, ix + 1, iy + 1, iw - 2, ih - 2, cutInner - 1);
+  ctx.stroke();
+
+  // 3. Blazing Corner & Edge Star Flares right on the beveled frame!
+  const bezelFlares = [
+    [m + cutOuter * 0.52, m + cutOuter * 0.52, 22, '#FFFFFF'],
+    [W - m - cutOuter * 0.52, m + cutOuter * 0.52, 24, '#FEF08A'],
+    [m + cutOuter * 0.52, H - m - cutOuter * 0.52, 20, '#7DD3FC'],
+    [W - m - cutOuter * 0.52, H - m - cutOuter * 0.52, 24, '#F0ABFC'],
+    [m + bezelW * 0.5, H * 0.42, 16, '#FFFFFF'],
+    [W - m - bezelW * 0.5, H * 0.62, 18, '#FEF08A'],
+    [W * 0.35, m + bezelW * 0.5, 14, '#FFFFFF'],
+    [W * 0.68, H - m - bezelW * 0.5, 16, '#7DD3FC']
+  ];
+  bezelFlares.forEach(([fx, fy, fsz, fcol]) => drawStarFlare(ctx, fx, fy, fsz, fcol, 0.98));
+}
+
+function drawLaurelWreath(ctx, x, y, side, color = '#FDE047') {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(side, 1);
   ctx.fillStyle = color;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '900 18px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText(label, 0, 1);
-
-  // Paper-colored micro speckles to mimic real rubber stamp ink grain
-  let s = (seed ^ 0x9e3779b9) >>> 0;
-  ctx.fillStyle = '#F3EFE6';
-  for (let i = 0; i < 42; i++) {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    const rx = ((s & 0xff) / 255 - 0.5) * (w + 4);
-    const ry = (((s >>> 8) & 0xff) / 255 - 0.5) * (h + 4);
-    ctx.fillRect(rx, ry, 1.6, 1.6);
+  ctx.strokeStyle = 'rgba(254, 249, 195, 0.85)';
+  ctx.lineWidth = 1.2;
+  // Curved stem
+  ctx.beginPath();
+  ctx.arc(14, 0, 22, Math.PI * 0.62, Math.PI * 1.38);
+  ctx.stroke();
+  // 5 crisp golden leaves
+  for (let i = 0; i < 5; i++) {
+    const a = Math.PI * (0.68 + i * 0.16);
+    const lx = 14 + Math.cos(a) * 22;
+    const ly = Math.sin(a) * 22;
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(a + 0.55);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 6.5, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
+}
+
+function drawStarFlare(ctx, x, y, size, color = '#FEF08A', alpha = 0.95) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = alpha;
+  // Soft radial halo
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 1.4);
+  g.addColorStop(0, '#FFFFFF');
+  g.addColorStop(0.28, color);
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 1.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sharp 4-point anime diamond sparkle
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  for (let k = 0; k < 4; k++) {
+    const a = (Math.PI / 2) * k;
+    ctx.lineTo(Math.cos(a) * size * 1.35, Math.sin(a) * size * 1.35);
+    ctx.lineTo(Math.cos(a + Math.PI / 4) * size * 0.18, Math.sin(a + Math.PI / 4) * size * 0.18);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSunburstRays(ctx, cx, cy, r, c1, c2) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalCompositeOperation = 'screen';
+  const rays = 14;
+  for (let i = 0; i < rays; i++) {
+    const a = (Math.PI * 2 * i) / rays + 0.18;
+    const spread = i % 2 === 0 ? 0.08 : 0.045;
+    const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, r);
+    grad.addColorStop(0, i % 2 === 0 ? `${c2}66` : `${c1}55`);
+    grad.addColorStop(0.55, i % 2 === 0 ? `${c1}24` : 'rgba(255,255,255,0.12)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r, a - spread, a + spread);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawHoloFoilOverlay(ctx, W, H, pal, seed) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+
+  // Diagonal prismatic foil light-sweeps across the card!
+  [
+    { x1: -80, y1: 260, x2: W + 80, y2: -120, w: 120, a: 0.16 },
+    { x1: -60, y1: 540, x2: W + 80, y2: 140, w: 72, a: 0.11 },
+    { x1: -40, y1: 980, x2: W + 80, y2: 560, w: 96, a: 0.09 }
+  ].forEach((b) => {
+    const fg = ctx.createLinearGradient(b.x1, b.y1, b.x2, b.y2);
+    fg.addColorStop(0, 'rgba(255,255,255,0)');
+    fg.addColorStop(0.28, pal.c1);
+    fg.addColorStop(0.46, '#FFFFFF');
+    fg.addColorStop(0.62, pal.c2);
+    fg.addColorStop(0.82, pal.c3);
+    fg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = b.a;
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = b.w;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.lineTo(b.x2, b.y2);
+    ctx.stroke();
+  });
+
+  // Glowing bokeh light-orbs & sparkling star-flares
+  let s = (seed ^ 0x517cc1b7) >>> 0;
+  const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = 0; i < 28; i++) {
+    const bx = 30 + rand() * (W - 60);
+    const by = 40 + rand() * 540;
+    const br = 4 + rand() * 14;
+    const col = i % 3 === 0 ? pal.c2 : (i % 3 === 1 ? pal.c1 : '#FFFFFF');
+    const bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+    bg.addColorStop(0, col);
+    bg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = 0.22 + rand() * 0.28;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Crisp 4-point anime diamond sparkles around hero, grade, rarity badge & corners!
+  const flares = [
+    [682, 134, 18, pal.c2],
+    [434, 152, 15, '#FFFFFF'],
+    [664, 348, 22, pal.c2],
+    [418, 392, 14, pal.c1],
+    [224, 148, 16, pal.c2],
+    [694, 54, 15, '#FFFFFF'],
+    [42, 42, 14, pal.c2],
+    [W - 42, H - 42, 16, pal.c2],
+    [42, H - 42, 12, pal.c1]
+  ];
+  flares.forEach(([fx, fy, fsz, fcol]) => drawStarFlare(ctx, fx, fy, fsz, fcol, 0.94));
+}
+
+function drawCoverImage(ctx, img, x, y, w, h, alignY = 0.5) {
+  if (!img || !img.naturalWidth) return;
+  const sc = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * sc;
+  const dh = img.naturalHeight * sc;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) * alignY, dw, dh);
 }
 
 function drawBarcode(ctx, x, y, w, h, seedText) {
@@ -169,33 +486,21 @@ function drawBarcode(ctx, x, y, w, h, seedText) {
     hash = Math.imul(hash, 16777619);
   }
   ctx.save();
-  ctx.fillStyle = '#161B2E';
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
   let cx = x;
   let bit = 0;
   while (cx < x + w - 2) {
     hash = (Math.imul(hash, 1664525) + 1013904223) >>> 0;
     const barW = (hash % 3) + 1;
     const gap = ((hash >>> 4) % 2) + 1.5;
-    if (bit % 7 !== 0) {
-      ctx.fillRect(cx, y, Math.min(barW, x + w - cx), h);
-    }
+    if (bit % 7 !== 0) ctx.fillRect(cx, y, Math.min(barW, x + w - cx), h);
     cx += barW + gap;
     bit++;
   }
   ctx.restore();
 }
 
-function fitFontText(ctx, text, maxW, startSize, fontFamily, weight = '900') {
-  let sz = startSize;
-  while (sz > 14) {
-    ctx.font = `${weight} ${sz}px ${fontFamily}`;
-    if (ctx.measureText(text).width <= maxW) return sz;
-    sz -= 1;
-  }
-  return sz;
-}
-
-export async function renderBDPosterDataURL(runEval, slots, playerName = '深海大肥鱼', maxSlots = 6) {
+async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemoteAvatar) {
   const W = 750;
   const H = 1260;
   const canvas = document.createElement('canvas');
@@ -204,596 +509,593 @@ export async function renderBDPosterDataURL(runEval, slots, playerName = '深海
   const ctx = canvas.getContext('2d');
 
   const skinDef = getSkinDef(runEval.skin);
-  const standingKey = skinDef.standing;
-  const spotlightBossKey = runEval.victory
-    ? 'boss-gpt'
-    : (runEval.boss?.sprite || 'boss-doubao');
-
+  const pal = getCardPalette(runEval);
   const valid = (slots || []).filter(Boolean).slice(0, 10);
   const compiled = compileWand(slots);
   const synergies = detectSynergies(slots);
   const archetype = inferBuildArchetype(slots);
   const buildCode = encodeBuildCode(slots);
+  const memeTags = pickMemeTags(runEval, valid, synergies);
 
-  const [heroImg, bgTitleImg, bossImg, ...runeImgs] = await Promise.all([
-    loadArtImage(standingKey),
+  // Build Boss Gallery list (up to 4 showcase bosses: defeated bosses + nemesis/finale boss!)
+  const gallerySlots = [];
+  const seenSp = new Set();
+  for (const sp of (runEval.defeatedBossSprites || []).slice(-3)) {
+    if (sp && !seenSp.has(sp)) {
+      seenSp.add(sp);
+      gallerySlots.push({ sprite: sp, status: 'cleared', label: '已讨伐' });
+    }
+  }
+  if (!runEval.victory && runEval.boss?.sprite && !seenSp.has(runEval.boss.sprite)) {
+    seenSp.add(runEval.boss.sprite);
+    gallerySlots.push({ sprite: runEval.boss.sprite, status: 'nemesis', label: `残血${runEval.boss.pct}%` });
+  }
+  const showcaseFallbacks = ['boss-nvidia', 'boss-gpt', 'boss-gemini', 'boss-claude', 'boss-doubao'];
+  for (const fb of showcaseFallbacks) {
+    if (gallerySlots.length >= 4) break;
+    if (!seenSp.has(fb)) {
+      seenSp.add(fb);
+      gallerySlots.push({
+        sprite: fb,
+        status: runEval.victory ? 'cleared' : 'locked',
+        label: runEval.victory ? '已讨伐' : '待挑战'
+      });
+    }
+  }
+  const bossSpotlightSprite = runEval.victory
+    ? 'boss-nvidia'
+    : (runEval.boss?.sprite || 'boss-doubao');
+
+  const [heroImg, chibiImg, cutinImg, bgTitleImg, spotBossImg, remoteAvatarImg, ...restImgs] = await Promise.all([
+    loadArtImage(skinDef.standing),
+    loadArtImage(skinDef.chibi),
+    loadArtImage(skinDef.cutin),
     loadArtImage('bg-title'),
-    loadArtImage(spotlightBossKey),
+    loadArtImage(bossSpotlightSprite),
+    useRemoteAvatar ? loadAvatarImage(userProfile.avatar) : Promise.resolve(null),
+    ...gallerySlots.map((g) => loadArtImage(g.sprite)),
     ...valid.map((r) => loadArtImage(`icon-${r.id}`))
   ]);
 
-  const seed = (runEval.score * 31 + runEval.wave * 97 + runEval.kills * 13) || 20261201;
-  const ink = '#151B2E';
-  const inkMuted = '#5A657D';
-  const accent = runEval.victory
-    ? (runEval.difficulty === 'nightmare' ? '#B45309' : '#1D4ED8')
-    : '#BE123C';
-  const accentSoft = runEval.victory
-    ? (runEval.difficulty === 'nightmare' ? '#FEF3C7' : '#DBEAFE')
-    : '#FFE4E6';
+  const galleryImgs = restImgs.slice(0, gallerySlots.length);
+  const runeImgs = restImgs.slice(gallerySlots.length);
+  const avatarImg = remoteAvatarImg || chibiImg;
+  const padX = 46;
 
-  // 1. Archival Ivory Card Stock Background
-  const paper = ctx.createLinearGradient(0, 0, 0, H);
-  paper.addColorStop(0, '#F5F2EA');
-  paper.addColorStop(0.55, '#F2EEE4');
-  paper.addColorStop(1, '#ECE7DA');
-  ctx.fillStyle = paper;
+  // =========================================================================
+  // 1. BASE DEEP-SPACE BACKGROUND (CLIPPED TO CHAMFERED CARD) + FULL-BLEED TOP ART
+  // =========================================================================
+  ctx.fillStyle = '#030610';
   ctx.fillRect(0, 0, W, H);
-  drawPaperTexture(ctx, W, H, seed);
-
-  // Crisp double print border (zero rounded neon slop)
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(24, 24, W - 48, H - 48);
-  ctx.strokeStyle = 'rgba(21, 27, 46, 0.25)';
-  ctx.lineWidth = 0.8;
-  ctx.strokeRect(32, 32, W - 64, H - 64);
-
-  // 2. Top Archival Masthead (y: 42..106)
-  const today = new Date().toISOString().slice(0, 10);
-  const serial = `${today.replace(/-/g, '').slice(2)}-W${String(runEval.wave).padStart(2, '0')}`;
-  const diffLabel = DIFF_LABELS[runEval.difficulty] || '实战模式';
-
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = inkMuted;
-  ctx.font = '700 12px "Cascadia Code", Consolas, monospace';
-  ctx.fillText('ARENA BENCHMARK // MODEL COMBAT RECORD', 48, 56);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = ink;
-  ctx.font = '700 12px "Cascadia Code", Consolas, monospace';
-  ctx.fillText(`NO.${serial}  ·  ${diffLabel}${runEval.endless ? ' · 无尽' : ''}`, W - 48, 56);
-
-  ctx.fillStyle = ink;
-  ctx.fillRect(48, 66, W - 96, 2);
-  ctx.fillStyle = 'rgba(21, 27, 46, 0.22)';
-  ctx.fillRect(48, 71, W - 96, 1);
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = ink;
-  ctx.font = '900 14px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('深度拼装：大肥鱼单挑大模型', 48, 94);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = inkMuted;
-  ctx.font = '700 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText(`形态 / ${skinDef.name}`, W - 48, 94);
-
-  // 3. Hero Stage (y: 108..606)
-  const heroDividerY = 606;
-
-  // Right-side editorial depth panel (subtle washed ocean backdrop + fine astrolabe geometry)
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(404, 114, 298, heroDividerY - 122);
+  drawChamferedPath(ctx, 6, 6, W - 12, H - 12, 42);
   ctx.clip();
-  ctx.fillStyle = '#E6E2D5';
-  ctx.fillRect(404, 114, 298, heroDividerY - 122);
+
+  const baseBg = ctx.createLinearGradient(0, 0, 0, H);
+  baseBg.addColorStop(0, pal.bg1);
+  baseBg.addColorStop(0.55, pal.bg2);
+  baseBg.addColorStop(1, '#040712');
+  ctx.fillStyle = baseBg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Full-bleed vibrant Title Art backdrop in top half (46% opacity so our scene art SHINES!)
   if (bgTitleImg && bgTitleImg.naturalWidth > 0) {
-    ctx.globalAlpha = 0.14;
-    const sc = Math.max(298 / bgTitleImg.naturalWidth, (heroDividerY - 122) / bgTitleImg.naturalHeight);
-    const bw = bgTitleImg.naturalWidth * sc;
-    const bh = bgTitleImg.naturalHeight * sc;
-    ctx.drawImage(bgTitleImg, 404 + (298 - bw) / 2, 114 + (heroDividerY - 122 - bh) / 2, bw, bh);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, 620);
+    ctx.clip();
+    ctx.globalAlpha = 0.46;
+    drawCoverImage(ctx, bgTitleImg, 0, 0, W, 620, 0.35);
     ctx.globalAlpha = 1;
+
+    // Left readability scrim + bottom blend into dark card lower half
+    const leftScrim = ctx.createLinearGradient(0, 0, W * 0.7, 0);
+    leftScrim.addColorStop(0, 'rgba(5, 10, 24, 0.84)');
+    leftScrim.addColorStop(0.55, 'rgba(5, 10, 24, 0.42)');
+    leftScrim.addColorStop(1, 'rgba(5, 10, 24, 0.08)');
+    ctx.fillStyle = leftScrim;
+    ctx.fillRect(0, 0, W, 620);
+
+    const botFade = ctx.createLinearGradient(0, 420, 0, 620);
+    botFade.addColorStop(0, 'rgba(7, 17, 42, 0)');
+    botFade.addColorStop(1, pal.bg2);
+    ctx.fillStyle = botFade;
+    ctx.fillRect(0, 420, W, 200);
+    ctx.restore();
   }
-  // Fine drafting astrolabe arcs behind protagonist
-  ctx.strokeStyle = 'rgba(29, 78, 216, 0.18)';
-  ctx.lineWidth = 1;
+
+  // Luminous Sunburst Rays + Sacred Ring + Rim Light behind Hero Standing Art!
+  const heroCx = 540;
+  const heroCy = 310;
+  drawSunburstRays(ctx, heroCx, heroCy, 330, pal.c1, pal.c2);
+
+  const heroGlow = ctx.createRadialGradient(heroCx, heroCy, 20, heroCx, heroCy, 280);
+  heroGlow.addColorStop(0, `${pal.c2}77`);
+  heroGlow.addColorStop(0.45, `${pal.c1}44`);
+  heroGlow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = heroGlow;
+  ctx.fillRect(220, 10, W - 220, 600);
+
+  ctx.save();
+  ctx.shadowColor = pal.c2;
+  ctx.shadowBlur = 18;
+  ctx.strokeStyle = `${pal.c2}AA`;
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
-  ctx.arc(556, 336, 152, 0, Math.PI * 2);
+  ctx.arc(heroCx, heroCy, 168, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.setLineDash([4, 6]);
+  ctx.setLineDash([10, 8]);
+  ctx.strokeStyle = `${pal.c1}BB`;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.arc(556, 336, 116, 0, Math.PI * 2);
+  ctx.arc(heroCx, heroCy, 140, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.restore();
 
-  ctx.strokeStyle = 'rgba(21, 27, 46, 0.18)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(404, 114, 298, heroDividerY - 122);
-
-  // Full-bleed Protagonist Standing Art (overlapping right editorial column cleanly!)
+  // HUGE UNOBSTRUCTED HERO STANDING ART (Full 540px tall, starts cleanly at y=44 with zero header covering head!)
   if (heroImg && heroImg.naturalWidth > 0) {
     ctx.save();
     ctx.beginPath();
-    ctx.rect(340, 74, 386, heroDividerY - 74);
+    ctx.rect(240, 22, W - 254, 570);
     ctx.clip();
-    const targetH = 528;
+    const targetH = 548;
     const scale = targetH / Math.max(1, heroImg.naturalHeight);
     const drawW = heroImg.naturalWidth * scale;
-    const drawX = Math.min(W - 26 - drawW, 558 - drawW * 0.5);
-    const drawY = heroDividerY - targetH + 14;
-    ctx.drawImage(heroImg, Math.max(352, drawX), drawY, drawW, targetH);
+    const drawX = Math.min(W - 22 - drawW, heroCx - drawW * 0.48);
+    const drawY = 46;
+    ctx.drawImage(heroImg, Math.max(300, drawX), drawY, drawW, targetH);
+
+    // Smooth bottom mist blend above the EX Cut-in ribbon
+    const legFade = ctx.createLinearGradient(0, 496, 0, 592);
+    legFade.addColorStop(0, 'rgba(7, 17, 42, 0)');
+    legFade.addColorStop(1, pal.bg2);
+    ctx.fillStyle = legFade;
+    ctx.fillRect(240, 496, W - 240, 96);
     ctx.restore();
   }
 
-  // Left Editorial Column (x: 48..388)
-  // Outcome status solid plate
-  const statusText = runEval.victory
-    ? (runEval.endless ? 'ENDLESS · 算力远征记录' : 'VICTORY · 闭源神殿踏破')
-    : `DEFEAT · 止步第 ${String(runEval.wave).padStart(2, '0')} 关`;
-  ctx.fillStyle = accent;
-  ctx.fillRect(48, 120, 214, 26);
-  ctx.fillStyle = '#FAF8F3';
-  ctx.textAlign = 'left';
-  ctx.font = '900 12px "PingFang SC", "Cascadia Code", sans-serif';
-  ctx.fillText(statusText, 58, 138);
-
-  // Oversized Grade Letter + Distressed Rubber Stamp Seal
-  ctx.fillStyle = ink;
-  ctx.font = '900 104px "Cascadia Code", "Arial Black", sans-serif';
-  ctx.fillText(runEval.grade, 44, 248);
-
-  const gradeW = ctx.measureText(runEval.grade).width;
-  drawDistressedStamp(ctx, Math.min(324, 60 + gradeW + 52), 206, runEval.stamp, accent, seed);
-
-  // Operator Name
-  ctx.fillStyle = inkMuted;
-  ctx.font = '700 11px "Cascadia Code", "PingFang SC", sans-serif';
-  ctx.fillText('OPERATOR / 构筑师署名', 48, 284);
-
-  const displayName = String(playerName || '深海大肥鱼').trim();
-  const nameSize = fitFontText(ctx, displayName, 332, 30, '"PingFang SC", "Microsoft YaHei", sans-serif', '900');
-  ctx.fillStyle = ink;
-  ctx.font = `900 ${nameSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-  ctx.fillText(displayName, 48, 322);
-
-  // Dynamic Build Archetype Bar
-  ctx.fillStyle = accent;
-  ctx.fillRect(48, 340, 4, 46);
-  ctx.fillStyle = accentSoft;
-  ctx.fillRect(52, 340, 330, 46);
-
-  const archSize = fitFontText(ctx, archetype, 314, 17, '"PingFang SC", "Microsoft YaHei", sans-serif', '900');
-  ctx.fillStyle = ink;
-  ctx.font = `900 ${archSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-  ctx.fillText(archetype, 62, 362);
-
-  ctx.fillStyle = inkMuted;
-  ctx.font = '700 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText(`评定称号：${runEval.title}`, 62, 380);
-
-  // Total Score Block
-  ctx.fillStyle = inkMuted;
-  ctx.font = '700 11px "Cascadia Code", "PingFang SC", sans-serif';
-  ctx.fillText('BENCHMARK SCORE / 综合算力积分', 48, 418);
-
-  ctx.fillStyle = ink;
-  ctx.font = '900 50px "Cascadia Code", Consolas, monospace';
-  ctx.fillText(runEval.score.toLocaleString(), 46, 470);
-
-  // 4-Column Tabular Ledger (hairlines only, zero rounded cards)
-  const ledX = 48;
-  const ledY = 494;
-  const ledW = 336;
-  const ledH = 86;
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(ledX, ledY);
-  ctx.lineTo(ledX + ledW, ledY);
-  ctx.moveTo(ledX, ledY + ledH);
-  ctx.lineTo(ledX + ledW, ledY + ledH);
+  // =========================================================================
+  // 2. FLOATING COMPACT USER PASS (TOP-LEFT ONLY — NEVER COVERS HERO'S FACE!)
+  // =========================================================================
+  const passW = 356;
+  const passH = 74;
+  ctx.fillStyle = 'rgba(6, 13, 30, 0.84)';
+  drawRoundedRect(ctx, padX, 34, passW, passH, 37);
+  ctx.fill();
+  ctx.strokeStyle = `${pal.c2}88`;
+  ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  const statsRow = [
-    { k: '抵达波次', v: runEval.endless ? `∞${runEval.wave}` : `W.${String(runEval.wave).padStart(2, '0')}` },
-    { k: '峰值秒伤', v: runEval.peakDps >= 10000 ? `${(runEval.peakDps / 1000).toFixed(1)}k` : String(runEval.peakDps) },
-    { k: '斩落首领', v: `${runEval.bossesSlain}/16` },
-    { k: '擦弹次数', v: String(runEval.grazeCount) }
+  // Circular Avatar
+  const avR = 28;
+  const avCx = padX + 38;
+  const avCy = 34 + passH / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+  ctx.fillStyle = '#0F172A';
+  ctx.fill();
+  ctx.clip();
+  if (avatarImg && avatarImg.naturalWidth > 0) {
+    drawCoverImage(ctx, avatarImg, avCx - avR, avCy - avR, avR * 2, avR * 2, 0.5);
+  }
+  ctx.restore();
+  ctx.strokeStyle = pal.c2;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(avCx, avCy, avR + 1.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // User Nickname + UID (Big & Mobile-Readable!)
+  const displayName = String(userProfile.name || '深海大肥鱼').trim();
+  const nSz = fitFontText(ctx, displayName, 250, 26, '"PingFang SC", "Microsoft YaHei", sans-serif', '900');
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `900 ${nSz}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+  ctx.fillText(displayName, padX + 78, 67);
+
+  const uidLine = `UID ${userProfile.uid || 'DW-671000'} · ${DIFF_LABELS[runEval.difficulty] || '魔导实战'}`;
+  const uSz = fitFontText(ctx, uidLine, 260, 14.5, '"Cascadia Code", "PingFang SC", monospace', '800');
+  ctx.fillStyle = '#7DD3FC';
+  ctx.font = `800 ${uSz}px "Cascadia Code", "PingFang SC", monospace`;
+  ctx.fillText(uidLine, padX + 78, 94);
+
+  // Rarity Foil Pill (Top-Right corner, cleanly inside the glittering bezel!)
+  ctx.font = '900 15px "PingFang SC", sans-serif';
+  const rW = ctx.measureText(runEval.rarity).width + 24;
+  const rX = W - padX - 8 - rW;
+  const rGrad = ctx.createLinearGradient(rX, 42, rX + rW, 76);
+  rGrad.addColorStop(0, pal.c1);
+  rGrad.addColorStop(1, pal.c2);
+  ctx.fillStyle = rGrad;
+  drawRoundedRect(ctx, rX, 42, rW, 34, 8);
+  ctx.fill();
+  ctx.fillStyle = '#070B16';
+  ctx.textAlign = 'center';
+  ctx.fillText(runEval.rarity, rX + rW / 2, 65);
+
+  // =========================================================================
+  // 3. LEFT HERO TELEMETRY (BIG GRADE + TITLE + FORM + SCORE + MEME TAGS)
+  // =========================================================================
+  ctx.textAlign = 'left';
+  ctx.save();
+  ctx.shadowColor = pal.c1;
+  ctx.shadowBlur = 24;
+  const gGrad = ctx.createLinearGradient(padX, 130, padX, 248);
+  gGrad.addColorStop(0, '#FFFFFF');
+  gGrad.addColorStop(0.48, pal.c2);
+  gGrad.addColorStop(1, pal.c1);
+  ctx.fillStyle = gGrad;
+  ctx.font = '900 112px "Cascadia Code", "Arial Black", sans-serif';
+  ctx.fillText(runEval.grade, padX - 2, 232);
+  const gradeW = ctx.measureText(runEval.grade).width;
+  ctx.restore();
+
+  // Tilted Stamp beside Grade (zero overlap!)
+  const stampCx = Math.min(320, padX + gradeW + 68);
+  ctx.save();
+  ctx.translate(stampCx, 188);
+  ctx.rotate(-0.1);
+  ctx.fillStyle = 'rgba(6, 13, 30, 0.92)';
+  drawRoundedRect(ctx, -56, -21, 112, 42, 8);
+  ctx.fill();
+  ctx.strokeStyle = pal.c2;
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.fillStyle = pal.c2;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 19px "PingFang SC", sans-serif';
+  ctx.fillText(runEval.stamp, 0, 1);
+  ctx.restore();
+
+  // Big Stroke-Backed Viral Title
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const tSz = fitFontText(ctx, runEval.title, 355, 29, '"PingFang SC", "Microsoft YaHei", sans-serif', '900');
+  ctx.font = `900 ${tSz}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+  ctx.strokeStyle = 'rgba(4, 8, 20, 0.96)';
+  ctx.lineWidth = 6;
+  ctx.strokeText(runEval.title, padX, 286);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(runEval.title, padX, 286);
+
+  // Evolution Form & Skin Pill
+  const formText = `✦ LV.${runEval.level} ${runEval.formTitle} · ${skinDef.short}`;
+  const fSz = fitFontText(ctx, formText, 355, 17, '"PingFang SC", sans-serif', '900');
+  ctx.font = `900 ${fSz}px "PingFang SC", sans-serif`;
+  ctx.strokeStyle = 'rgba(4, 8, 20, 0.9)';
+  ctx.lineWidth = 4;
+  ctx.strokeText(formText, padX, 320);
+  ctx.fillStyle = runEval.formColor || pal.c2;
+  ctx.fillText(formText, padX, 320);
+
+  // Big Glowing Score flanked by Golden Laurel Wreaths!
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '800 15px "PingFang SC", sans-serif';
+  ctx.fillText('综合算力积分', padX, 358);
+  ctx.save();
+  ctx.shadowColor = `${pal.c1}AA`;
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = '#FFFFFF';
+  const scoreTxt = runEval.score.toLocaleString();
+  ctx.font = '900 58px "Cascadia Code", Consolas, monospace';
+  const scoreW = ctx.measureText(scoreTxt).width;
+  drawLaurelWreath(ctx, padX + 8, 402, 1, pal.c2);
+  ctx.fillText(scoreTxt, padX + 26, 420);
+  drawLaurelWreath(ctx, padX + 26 + scoreW + 18, 402, -1, pal.c2);
+  ctx.restore();
+
+  // 2 Crisp Meme Tag Pills
+  let tagX = padX;
+  const tagY = 444;
+  memeTags.forEach((tg, i) => {
+    ctx.font = '900 15.5px "PingFang SC", sans-serif';
+    const tw = ctx.measureText(tg).width + 22;
+    ctx.fillStyle = i === 0 ? `${pal.c1}44` : 'rgba(10, 22, 48, 0.9)';
+    drawRoundedRect(ctx, tagX, tagY, tw, 34, 99);
+    ctx.fill();
+    ctx.strokeStyle = i === 0 ? pal.c2 : 'rgba(125, 211, 252, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = i === 0 ? pal.c2 : '#F0F9FF';
+    ctx.fillText(tg, tagX + 11, tagY + 23);
+    tagX += tw + 10;
+  });
+
+  // 4-Metric Big Clean Strip right above Cut-In Ribbon (y: 500..576)
+  const statStripY = 500;
+  const statStripH = 74;
+  ctx.fillStyle = 'rgba(6, 14, 34, 0.86)';
+  drawRoundedRect(ctx, padX, statStripY, W - padX * 2, statStripH, 14);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.34)';
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+
+  const metrics = [
+    { k: '抵达波次', v: runEval.endless ? `∞ W.${runEval.wave}` : `W.${String(runEval.wave).padStart(2, '0')}/16`, col: '#38BDF8' },
+    { k: '峰值秒伤', v: runEval.peakDps >= 10000 ? `${(runEval.peakDps / 1000).toFixed(1)}k` : `${runEval.peakDps}`, col: pal.c2 },
+    { k: '斩落首领', v: `${runEval.bossesSlain}/16`, col: '#A3E635' },
+    { k: '极限擦弹', v: `${runEval.grazeCount}`, col: '#E879F9' }
   ];
-  const colW = ledW / 4;
-  statsRow.forEach((st, i) => {
-    const cx = ledX + colW * i + colW / 2;
+  const mColW = (W - padX * 2) / 4;
+  metrics.forEach((m, i) => {
+    const cx = padX + mColW * i + mColW / 2;
     if (i > 0) {
-      ctx.strokeStyle = 'rgba(21, 27, 46, 0.2)';
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.18)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(ledX + colW * i, ledY + 12);
-      ctx.lineTo(ledX + colW * i, ledY + ledH - 12);
+      ctx.moveTo(padX + mColW * i, statStripY + 14);
+      ctx.lineTo(padX + mColW * i, statStripY + statStripH - 14);
       ctx.stroke();
     }
     ctx.textAlign = 'center';
-    ctx.fillStyle = inkMuted;
-    ctx.font = '700 11px "PingFang SC", sans-serif';
-    ctx.fillText(st.k, cx, ledY + 28);
-    ctx.fillStyle = i === 1 ? accent : ink;
-    ctx.font = '900 22px "Cascadia Code", Consolas, monospace';
-    ctx.fillText(st.v, cx, ledY + 64);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '800 14.5px "PingFang SC", sans-serif';
+    ctx.fillText(m.k, cx, statStripY + 26);
+    ctx.fillStyle = m.col;
+    ctx.font = '900 28px "Cascadia Code", Consolas, monospace';
+    ctx.fillText(m.v, cx, statStripY + 60);
   });
 
-  // 4. Middle Feature: WAND CIRCUIT SCHEMATIC (y: 606..988)
-  ctx.fillStyle = ink;
-  ctx.fillRect(48, heroDividerY, W - 96, 2.2);
+  // =========================================================================
+  // 4. EX ULTIMATE CUT-IN WIDESCREEN ART BANNER + PERCENTILE RIBBON (y: 590..692)
+  // =========================================================================
+  const cutY = 590;
+  const cutH = 100;
+  const cutW = W - padX * 2;
+  ctx.save();
+  drawRoundedRect(ctx, padX, cutY, cutW, cutH, 14);
+  ctx.clip();
+  if (cutinImg && cutinImg.naturalWidth > 0) {
+    drawCoverImage(ctx, cutinImg, padX, cutY, cutW, cutH, 0.28);
+    // Atmospheric dark gradient from left for crisp big text over our real EX Cut-In artwork!
+    const cg = ctx.createLinearGradient(padX, cutY, padX + cutW, cutY);
+    cg.addColorStop(0, 'rgba(6, 12, 28, 0.9)');
+    cg.addColorStop(0.55, 'rgba(6, 12, 28, 0.62)');
+    cg.addColorStop(1, 'rgba(6, 12, 28, 0.25)');
+    ctx.fillStyle = cg;
+    ctx.fillRect(padX, cutY, cutW, cutH);
+  } else {
+    ctx.fillStyle = 'rgba(10, 22, 50, 0.94)';
+    ctx.fillRect(padX, cutY, cutW, cutH);
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = pal.c2;
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, padX, cutY, cutW, cutH, 14);
+  ctx.stroke();
+
+  const pctFlavor = runEval.beatPct >= 90
+    ? '封神级构筑 · 速来评论区当课代表！'
+    : runEval.beatPct >= 65
+      ? '硬核实力派 · 不服评论区晒图对线！'
+      : runEval.beatPct >= 35
+        ? '潜力炼丹师 · 换套推理链直接起飞！'
+        : '顶级整活局 · 发评论区让大家乐一乐！';
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = ink;
-  ctx.font = '900 14px "Cascadia Code", "PingFang SC", sans-serif';
-  ctx.fillText(`02 / WAND PIPELINE · 终局推理链 (${valid.length}/${Math.max(maxSlots, valid.length)} 槽)`, 48, 636);
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '900 18px "PingFang SC", sans-serif';
+  const pPref = '本局算力超越全服';
+  ctx.fillText(pPref, padX + 20, cutY + 46);
+  const pw = ctx.measureText(pPref).width;
 
-  // Right side: active synergy chips (solid editorial tags, max 2)
-  let tagCursorX = W - 48;
-  const shownSyns = synergies.slice(0, 2);
-  if (shownSyns.length > 0) {
-    for (let i = shownSyns.length - 1; i >= 0; i--) {
-      const syn = shownSyns[i];
-      const txt = `共鸣 · ${syn.short}`;
-      ctx.font = '900 11.5px "PingFang SC", sans-serif';
-      const tw = ctx.measureText(txt).width + 18;
-      tagCursorX -= tw;
-      ctx.fillStyle = ink;
-      ctx.fillRect(tagCursorX, 619, tw, 23);
-      ctx.fillStyle = syn.color;
-      ctx.fillRect(tagCursorX, 619, 4, 23);
-      ctx.fillStyle = '#F8FAFC';
-      ctx.textAlign = 'left';
-      ctx.fillText(txt, tagCursorX + 10, 635);
-      tagCursorX -= 8;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.9)';
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = pal.c2;
+  ctx.font = '900 38px "Cascadia Code", Consolas, monospace';
+  ctx.fillText(`${runEval.beatPct}%`, padX + 20 + pw + 10, cutY + 50);
+  ctx.restore();
+
+  ctx.fillStyle = '#E0F2FE';
+  ctx.font = '800 16px "PingFang SC", sans-serif';
+  ctx.fillText(pctFlavor, padX + 20, cutY + 80);
+
+  // =========================================================================
+  // 5. ANIME BOSS TROPHY / NEMESIS GALLERY (REAL BOSS ARTWORK SHOWCASE!) (y: 708..892)
+  // =========================================================================
+  const bgY = 708;
+  const bgH = 186;
+  const bgW = W - padX * 2;
+  ctx.fillStyle = 'rgba(7, 15, 34, 0.9)';
+  drawRoundedRect(ctx, padX, bgY, bgW, bgH, 14);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.28)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#F0F9FF';
+  ctx.font = '900 17px "PingFang SC", sans-serif';
+  const galHead = runEval.victory
+    ? '16/16 首领全制霸 · 终结英伟达算力霸权'
+    : `首领交锋图鉴 · ${runEval.boss ? `止步「${runEval.boss.name}」` : `止步第 ${runEval.wave} 关`}`;
+  const ghSz = fitFontText(ctx, galHead, bgW - 28, 17, '"PingFang SC", sans-serif', '900');
+  ctx.font = `900 ${ghSz}px "PingFang SC", sans-serif`;
+  ctx.fillText(galHead, padX + 16, bgY + 30);
+
+  // 4 Large Anime Boss Art Cards side-by-side!
+  const cardGap = 14;
+  const bCardW = Math.floor((bgW - 32 - cardGap * 3) / 4);
+  const bCardH = 132;
+  const bCardY = bgY + 42;
+  gallerySlots.forEach((slot, idx) => {
+    const bx = padX + 16 + idx * (bCardW + cardGap);
+    const isNem = slot.status === 'nemesis';
+    const isClr = slot.status === 'cleared';
+    const bImg = galleryImgs[idx];
+
+    ctx.save();
+    drawRoundedRect(ctx, bx, bCardY, bCardW, bCardH, 10);
+    ctx.fillStyle = isNem ? 'rgba(48, 12, 24, 0.92)' : 'rgba(12, 24, 52, 0.92)';
+    ctx.fill();
+    ctx.clip();
+
+    if (bImg && bImg.naturalWidth > 0) {
+      if (slot.status === 'locked') ctx.globalAlpha = 0.55;
+      const sc = Math.min((bCardW - 8) / bImg.naturalWidth, (bCardH - 28) / bImg.naturalHeight);
+      const dw = bImg.naturalWidth * sc;
+      const dh = bImg.naturalHeight * sc;
+      ctx.drawImage(bImg, bx + (bCardW - dw) / 2, bCardY + 4 + ((bCardH - 28) - dh) / 2, dw, dh);
+      ctx.globalAlpha = 1;
     }
-  } else {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = inkMuted;
-    ctx.font = '700 12px "Cascadia Code", "PingFang SC", sans-serif';
-    ctx.fillText(`理论输出 ${compiled.estDps.toLocaleString()} DPS`, W - 48, 636);
-  }
 
-  // Schematic drafting container (subtle warm recessed panel with fine hairline frame)
-  const schX = 48;
-  const schY = 652;
-  const schW = W - 96;
-  const schH = 304;
-  ctx.fillStyle = '#EAE5D8';
-  ctx.fillRect(schX, schY, schW, schH);
+    // Bottom status bar inside each Boss card
+    ctx.fillStyle = isNem ? 'rgba(225, 29, 72, 0.92)' : (isClr ? 'rgba(16, 185, 129, 0.9)' : 'rgba(15, 23, 42, 0.88)');
+    ctx.fillRect(bx, bCardY + bCardH - 26, bCardW, 26);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.font = '900 13.5px "PingFang SC", sans-serif';
+    ctx.fillText(slot.label, bx + bCardW / 2, bCardY + bCardH - 8);
+    ctx.restore();
 
-  // Subtle blueprint dot grid inside schematic
-  ctx.fillStyle = 'rgba(21, 27, 46, 0.11)';
-  for (let gx = schX + 16; gx < schX + schW - 8; gx += 22) {
-    for (let gy = schY + 16; gy < schY + schH - 8; gy += 22) {
-      ctx.fillRect(gx, gy, 1.5, 1.5);
-    }
-  }
-  ctx.strokeStyle = 'rgba(21, 27, 46, 0.35)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(schX, schY, schW, schH);
+    ctx.strokeStyle = isNem ? '#FB7185' : (isClr ? '#34D399' : 'rgba(125, 211, 252, 0.28)');
+    ctx.lineWidth = isNem || isClr ? 1.8 : 1;
+    drawRoundedRect(ctx, bx, bCardY, bCardW, bCardH, 10);
+    ctx.stroke();
+  });
 
-  // Compute slot positions cleanly for 1..5 (1 row) or 6..10 (2 rows of 5 with continuous return trace)
+  // =========================================================================
+  // 6. LARGE-ICON WAND PIPELINE SHOWCASE + BUILD CODE (y: 910..1124)
+  // =========================================================================
+  const wY = 910;
+  const wW = W - padX * 2;
+  const wH = 212;
+  ctx.fillStyle = 'rgba(7, 15, 34, 0.92)';
+  drawRoundedRect(ctx, padX, wY, wW, wH, 14);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.3)';
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#F0F9FF';
+  ctx.font = '900 17px "PingFang SC", sans-serif';
+  ctx.fillText(`终局推理链 · ${archetype}`, padX + 16, wY + 30);
+
+  ctx.textAlign = 'right';
+  const bdTxt = `BD码: ${buildCode}`;
+  const bdSz = fitFontText(ctx, bdTxt, 340, 15.5, '"Cascadia Code", monospace', '900');
+  ctx.fillStyle = pal.c2;
+  ctx.font = `900 ${bdSz}px "Cascadia Code", monospace`;
+  ctx.fillText(bdTxt, padX + wW - 16, wY + 30);
+
   const count = valid.length;
   const twoRows = count > 5;
   const cols = twoRows ? 5 : Math.max(1, count);
-  const slotW = twoRows ? 104 : 112;
-  const slotH = twoRows ? 102 : 124;
-  const gapX = twoRows ? 24 : 20;
-  const rowW = cols * slotW + (cols - 1) * gapX;
-  const startX = schX + Math.round((schW - rowW) / 2);
-  const row1Y = twoRows ? schY + 34 : schY + Math.round((schH - slotH) / 2) + 4;
-  const row2Y = schY + 174;
+  const sW = twoRows ? 116 : 118;
+  const sH = twoRows ? 72 : 124;
+  const gapX = 14;
+  const rowW = cols * sW + (cols - 1) * gapX;
+  const startX = padX + Math.round((wW - rowW) / 2);
 
-  const slotRects = valid.map((_, idx) => {
-    const r = twoRows ? Math.floor(idx / 5) : 0;
-    const c = twoRows ? idx % 5 : idx;
-    return {
-      x: startX + c * (slotW + gapX),
-      y: r === 0 ? row1Y : row2Y,
-      w: slotW,
-      h: slotH,
-      r,
-      c
-    };
-  });
-
-  // Draw circuit connectors BEFORE sockets so lines tuck cleanly behind!
-  for (let i = 0; i < valid.length - 1; i++) {
-    const a = slotRects[i];
-    const b = slotRects[i + 1];
-    const defA = RUNE_DEFS[valid[i].id];
-    const isTrig = defA?.kind === 'trigger';
-    const traceColor = isTrig ? (defA.triggerMode === 'crit' ? '#D97706' : '#A21CAF') : '#1E3A8A';
-
-    ctx.save();
-    ctx.strokeStyle = traceColor;
-    ctx.lineWidth = isTrig ? 2.6 : 1.8;
-
-    if (a.r === b.r) {
-      const yMid = a.y + a.h / 2;
-      ctx.beginPath();
-      ctx.moveTo(a.x + a.w, yMid);
-      ctx.lineTo(b.x, yMid);
-      ctx.stroke();
-
-      // Crisp directional arrowhead triangle
-      const ax = b.x - 2;
-      ctx.fillStyle = traceColor;
-      ctx.beginPath();
-      ctx.moveTo(ax, yMid);
-      ctx.lineTo(ax - 7, yMid - 4.5);
-      ctx.lineTo(ax - 7, yMid + 4.5);
-      ctx.closePath();
-      ctx.fill();
-    } else {
-      // Stepped continuous return circuit from Row 1 Slot 5 -> Row 2 Slot 6!
-      const y1 = a.y + a.h / 2;
-      const yMid = Math.round((a.y + a.h + b.y) / 2);
-      const y2 = b.y + b.h / 2;
-      const rightEdge = a.x + a.w + 13;
-      const leftEdge = b.x - 13;
-      ctx.beginPath();
-      ctx.moveTo(a.x + a.w, y1);
-      ctx.lineTo(rightEdge, y1);
-      ctx.lineTo(rightEdge, yMid);
-      ctx.lineTo(leftEdge, yMid);
-      ctx.lineTo(leftEdge, y2);
-      ctx.lineTo(b.x, y2);
-      ctx.stroke();
-
-      ctx.fillStyle = traceColor;
-      ctx.beginPath();
-      ctx.moveTo(b.x - 1, y2);
-      ctx.lineTo(b.x - 8, y2 - 4.5);
-      ctx.lineTo(b.x - 8, y2 + 4.5);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  // Draw compiled group parameter callouts above each core slot!
-  const nodeBySlot = new Map();
-  const collectNodes = (seg) => {
-    if (!seg) return;
-    nodeBySlot.set(seg.coreSlot.slotIdx, seg.node);
-    (seg.payloads || []).forEach(collectNodes);
-  };
-  (compiled.groups || []).forEach(collectNodes);
-
-  // Map original slots index -> valid index
-  const validToOrigIdx = [];
-  (slots || []).forEach((r, origIdx) => {
-    if (r && RUNE_DEFS[r.id] && validToOrigIdx.length < 10) validToOrigIdx.push(origIdx);
-  });
-
-  // Draw each precision rune socket
   valid.forEach((rune, idx) => {
     const def = RUNE_DEFS[rune.id];
-    const rc = slotRects[idx];
-    const isCore = def.kind === 'core';
-    const isTrig = def.kind === 'trigger';
+    const r = twoRows ? Math.floor(idx / 5) : 0;
+    const c = twoRows ? idx % 5 : idx;
+    const rx = startX + c * (sW + gapX);
+    const ry = twoRows ? (wY + 46 + r * 80) : (wY + 54);
 
-    // Dark-slate precision socket plate
-    ctx.fillStyle = isCore ? '#121B33' : (isTrig ? '#261433' : '#182032');
-    ctx.fillRect(rc.x, rc.y, rc.w, rc.h);
-
-    // Top accent rule per kind
-    ctx.fillStyle = def.color;
-    ctx.fillRect(rc.x, rc.y, rc.w, 3.5);
-
-    ctx.strokeStyle = isCore || isTrig ? def.color : 'rgba(148, 163, 184, 0.55)';
-    ctx.lineWidth = isCore || isTrig ? 1.5 : 1;
-    ctx.strokeRect(rc.x, rc.y, rc.w, rc.h);
-
-    // Slot index + Star diamonds
-    ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
-    ctx.font = '700 9.5px "Cascadia Code", monospace';
-    ctx.fillText(String(idx + 1).padStart(2, '0'), rc.x + 6, rc.y + 15);
-
-    if (rune.level > 1) {
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#FBBF24';
-      ctx.font = '900 10px sans-serif';
-      ctx.fillText('◆'.repeat(rune.level), rc.x + rc.w - 6, rc.y + 15);
+    if (c < cols - 1 && idx < count - 1) {
+      const aCol = def.kind === 'trigger' ? '#E879F9' : '#38BDF8';
+      const yMid = ry + sH / 2;
+      ctx.strokeStyle = aCol;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(rx + sW, yMid);
+      ctx.lineTo(rx + sW + gapX - 2, yMid);
+      ctx.stroke();
+      ctx.fillStyle = aCol;
+      ctx.beginPath();
+      ctx.moveTo(rx + sW + gapX, yMid);
+      ctx.lineTo(rx + sW + gapX - 6, yMid - 4.5);
+      ctx.lineTo(rx + sW + gapX - 6, yMid + 4.5);
+      ctx.closePath();
+      ctx.fill();
     }
 
-    // Crisp rune artwork
-    const iconSz = twoRows ? 50 : 60;
-    const ix = rc.x + Math.round((rc.w - iconSz) / 2);
-    const iy = rc.y + (twoRows ? 21 : 24);
+    ctx.fillStyle = def.kind === 'core' ? 'rgba(18, 36, 72, 0.96)' : (def.kind === 'trigger' ? 'rgba(46, 18, 68, 0.96)' : 'rgba(14, 24, 46, 0.95)');
+    drawRoundedRect(ctx, rx, ry, sW, sH, 10);
+    ctx.fill();
+    ctx.strokeStyle = def.color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
     const img = runeImgs[idx];
-    if (img && img.naturalWidth > 0) {
-      ctx.drawImage(img, ix, iy, iconSz, iconSz);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(ix, iy, iconSz, iconSz);
+    if (twoRows) {
+      if (img && img.naturalWidth > 0) ctx.drawImage(img, rx + 7, ry + 11, 50, 50);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 14.5px "PingFang SC", sans-serif';
+      ctx.fillText(def.short, rx + 62, ry + 34);
+      ctx.fillStyle = rune.level > 1 ? '#FDE047' : '#CBD5E1';
+      ctx.font = '800 13px "Cascadia Code", "PingFang SC", sans-serif';
+      ctx.fillText(rune.level > 1 ? `★Lv.${rune.level}` : def.tag, rx + 62, ry + 55);
     } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.fillRect(ix, iy, iconSz, iconSz);
+      if (img && img.naturalWidth > 0) ctx.drawImage(img, rx + (sW - 68) / 2, ry + 10, 68, 68);
       ctx.textAlign = 'center';
-      ctx.fillStyle = def.color;
-      ctx.font = '900 14px monospace';
-      ctx.fillText(def.code, ix + iconSz / 2, iy + iconSz / 2 + 5);
-    }
-
-    // Rune Short Name
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#F8FAFC';
-    ctx.font = `900 ${twoRows ? 12.5 : 14}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.fillText(def.short, rc.x + rc.w / 2, rc.y + rc.h - (twoRows ? 10 : 14));
-
-    // Compiled output micro-annotation directly above Core Spells
-    const origSlotIdx = validToOrigIdx[idx];
-    const cNode = nodeBySlot.get(origSlotIdx);
-    if (cNode) {
-      const note = cNode.triggerMode === 'crit'
-        ? `暴触 ${cNode.damage}伤`
-        : cNode.triggerMode === 'hit'
-          ? `触发 ${cNode.damage}伤`
-          : `×${cNode.shots} · ${cNode.damage}伤`;
-      ctx.fillStyle = cNode.triggerMode ? '#A21CAF' : '#1D4ED8';
-      ctx.font = '800 10px "Cascadia Code", "PingFang SC", sans-serif';
-      ctx.fillText(note, rc.x + rc.w / 2, rc.y - 8);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 16.5px "PingFang SC", sans-serif';
+      ctx.fillText(def.short, rx + sW / 2, ry + 98);
+      if (rune.level > 1) {
+        ctx.fillStyle = '#FDE047';
+        ctx.font = '900 13.5px sans-serif';
+        ctx.fillText('★'.repeat(rune.level), rx + sW / 2, ry + 117);
+      }
     }
   });
 
-  if (valid.length === 0) {
-    ctx.textAlign = 'center';
-    ctx.fillStyle = inkMuted;
-    ctx.font = '700 16px "PingFang SC", sans-serif';
-    ctx.fillText('原生鲸跃弹构筑（未装载额外词条）', W / 2, schY + schH / 2 + 6);
-  }
-
-  // Build Code Strip underneath schematic (y: 974)
+  // =========================================================================
+  // 7. FOOTER + BARCODE + METALLIC OUTER FRAME (y: 1142..1234)
+  // =========================================================================
   ctx.textAlign = 'left';
-  ctx.fillStyle = ink;
-  ctx.font = '700 11.5px "Cascadia Code", Consolas, monospace';
-  ctx.fillText(`BUILD CODE // ${buildCode}`, 48, 976);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 17.5px "PingFang SC", sans-serif';
+  ctx.fillText('《深度拼装：大肥鱼单挑大模型》', padX, 1172);
 
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '700 14.5px "PingFang SC", "Cascadia Code", sans-serif';
+  ctx.fillText(`用时 ${formatDuration(runEval.durationSec)} · 击杀 ${runEval.kills} · 长按保存发B站评论区晒战绩`, padX, 1200);
+
+  drawBarcode(ctx, W - padX - 166, 1152, 166, 32, `${buildCode}:${runEval.score}:${runEval.wave}:${userProfile.uid}`);
   ctx.textAlign = 'right';
-  ctx.fillStyle = inkMuted;
-  ctx.font = '700 11.5px "Cascadia Code", "PingFang SC", sans-serif';
-  ctx.fillText(`主施法链 ${compiled.casts.length} 组 · 理论 ${compiled.estDps.toLocaleString()} DPS`, W - 48, 976);
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '700 12.5px "Cascadia Code", monospace';
+  ctx.fillText(`UID ${userProfile.uid}`, W - padX, 1202);
 
-  // 5. Bottom Story Spotlight + Archival Footer (y: 992..1212)
-  ctx.fillStyle = ink;
-  ctx.fillRect(48, 992, W - 96, 1.5);
-
-  const boxX = 48;
-  const boxY = 1008;
-  const boxW = W - 96;
-  const boxH = 112;
-  ctx.fillStyle = '#EAE5D8';
-  ctx.fillRect(boxX, boxY, boxW, boxH);
-  ctx.strokeStyle = 'rgba(21, 27, 46, 0.35)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-  // Boss Portrait Window inside spotlight
-  const portX = boxX + 14;
-  const portY = boxY + 14;
-  const portSz = 84;
-  ctx.fillStyle = '#111827';
-  ctx.fillRect(portX, portY, portSz, portSz);
-  if (bossImg && bossImg.naturalWidth > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(portX, portY, portSz, portSz);
-    ctx.clip();
-    const sc = Math.min((portSz - 6) / bossImg.naturalWidth, (portSz - 6) / bossImg.naturalHeight);
-    const dw = bossImg.naturalWidth * sc;
-    const dh = bossImg.naturalHeight * sc;
-    ctx.drawImage(bossImg, portX + (portSz - dw) / 2, portY + (portSz - dh) / 2, dw, dh);
-    ctx.restore();
-  }
-  ctx.strokeStyle = runEval.victory ? '#1D4ED8' : '#BE123C';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(portX, portY, portSz, portSz);
-
-  const tx = portX + portSz + 18;
-  ctx.textAlign = 'left';
-
-  if (runEval.victory) {
-    // Diagonal "CLEAR" ribbon across defeated final empress thumb
-    ctx.save();
-    ctx.translate(portX + portSz / 2, portY + portSz / 2);
-    ctx.rotate(-0.32);
-    ctx.fillStyle = 'rgba(29, 78, 216, 0.88)';
-    ctx.fillRect(-38, -10, 76, 20);
-    ctx.fillStyle = '#FFF';
-    ctx.textAlign = 'center';
-    ctx.font = '900 11px "Cascadia Code", monospace';
-    ctx.fillText('DEFEATED', 0, 4);
-    ctx.restore();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = accent;
-    ctx.font = '900 11.5px "Cascadia Code", "PingFang SC", sans-serif';
-    ctx.fillText('FINAL BENCHMARK // 16/16 终焉神殿讨伐完成', tx, boxY + 32);
-
-    ctx.fillStyle = ink;
-    ctx.font = '900 19px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('已单通全部 15 位大模型首领', tx, boxY + 62);
-
-    const quote = runEval.difficulty === 'nightmare'
-      ? '“深渊噩梦都拦不住这套拼装，算力成本直接归零。”'
-      : skinDef.quote;
-    ctx.fillStyle = inkMuted;
-    ctx.font = '700 13px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(quote, tx, boxY + 90);
-  } else {
-    const nemesisName = runEval.boss?.name || `第 ${runEval.wave} 关 魔物浪潮`;
-    const nemesisPct = runEval.boss ? runEval.boss.pct : null;
-
-    ctx.fillStyle = '#BE123C';
-    ctx.font = '900 11.5px "Cascadia Code", "PingFang SC", sans-serif';
-    ctx.fillText('TERMINATED // 本局拦截记录', tx, boxY + 29);
-
-    ctx.fillStyle = ink;
-    const nSz = fitFontText(ctx, nemesisName, 360, 18, '"PingFang SC", "Microsoft YaHei", sans-serif', '900');
-    ctx.font = `900 ${nSz}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.fillText(nemesisName, tx, boxY + 56);
-
-    if (nemesisPct != null) {
-      // Residual Boss HP bar — maximum Bilibili comment meme value!
-      const barW = 240;
-      const barH = 10;
-      const barY = boxY + 68;
-      ctx.fillStyle = 'rgba(21, 27, 46, 0.14)';
-      ctx.fillRect(tx, barY, barW, barH);
-      ctx.fillStyle = '#BE123C';
-      ctx.fillRect(tx, barY, Math.max(4, Math.round(barW * (nemesisPct / 100))), barH);
-
-      ctx.fillStyle = '#BE123C';
-      ctx.font = '900 12px "Cascadia Code", monospace';
-      ctx.fillText(`残血 ${nemesisPct}%`, tx + barW + 10, barY + 9);
-    }
-
-    const cause = runEval.source ? `致命原因：${runEval.source}` : '防线耐久耗尽，推理进程中断';
-    ctx.fillStyle = inkMuted;
-    ctx.font = '700 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(cause.slice(0, 34), tx, boxY + 98);
-  }
-
-  // Right small engraved verification chop inside spotlight
-  ctx.save();
-  ctx.translate(boxX + boxW - 50, boxY + boxH / 2);
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(-26, -32, 52, 64);
-  ctx.fillStyle = ink;
-  ctx.textAlign = 'center';
-  ctx.font = '900 14px "PingFang SC", sans-serif';
-  ctx.fillText('大肥鱼', 0, -8);
-  ctx.fillRect(-16, 2, 32, 1);
-  ctx.font = '700 11px "Cascadia Code", sans-serif';
-  ctx.fillText('R1 验', 0, 20);
+  // Dazzling SSR Holographic Foil Sweeps, Bokeh Orbs & 4-Point Star Flares!
+  const seed = (runEval.score * 31 + runEval.wave * 97 + runEval.kills * 13) || 20261202;
+  drawHoloFoilOverlay(ctx, W, H, pal, seed);
   ctx.restore();
 
-  // Print Colophon Footer + Deterministic Barcode (y: 1142..1206)
-  ctx.textAlign = 'left';
-  ctx.fillStyle = ink;
-  ctx.font = '900 13px "Cascadia Code", "PingFang SC", sans-serif';
-  ctx.fillText('DEEPWHALE SPELL CRAFT · BILIBILI TOY', 48, 1164);
-
-  ctx.fillStyle = inkMuted;
-  ctx.font = '700 11.5px "Cascadia Code", "PingFang SC", sans-serif';
-  ctx.fillText(`DATE ${today}  ·  TIME ${formatDuration(runEval.durationSec)}  ·  KILLS ${runEval.kills}`, 48, 1188);
-
-  drawBarcode(ctx, W - 216, 1146, 168, 34, `${buildCode}:${runEval.score}:${runEval.wave}`);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = inkMuted;
-  ctx.font = '700 9.5px "Cascadia Code", monospace';
-  ctx.fillText(`${serial} / ${buildCode.slice(0, 18)}`, W - 48, 1194);
+  // Thick Chamfered Iridescent Prism-Glitter SSR Trading Card Bezel!
+  drawPrismaticGlitterBezel(ctx, W, H, pal, seed);
 
   return canvas.toDataURL('image/png');
+}
+
+export async function renderBDPosterDataURL(runEval, slots, userOrName = '深海大肥鱼', maxSlots = 6) {
+  const userProfile = (userOrName && typeof userOrName === 'object')
+    ? {
+        name: userOrName.name || '深海大肥鱼',
+        uid: userOrName.uid || 'DW-671000',
+        avatar: userOrName.avatar || ''
+      }
+    : {
+        name: String(userOrName || '深海大肥鱼'),
+        uid: 'DW-671000',
+        avatar: ''
+      };
+
+  try {
+    return await drawPosterCanvas(runEval, slots, userProfile, maxSlots, Boolean(userProfile.avatar));
+  } catch (_) {
+    return await drawPosterCanvas(runEval, slots, userProfile, maxSlots, false);
+  }
 }
