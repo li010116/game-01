@@ -26,11 +26,27 @@ import {
   decodeBuildCode,
   extractBuildCode,
   previewUpgradeImpact,
+  getUpgradePoolState,
   rollUpgradeChoices
 } from './spells.js';
 import { DeepWhaleBattleEngine, BOSS_CODEX, MOB_CODEX } from './engine.js';
 import { evaluateBattleRun, renderBDPosterDataURL } from './poster.js';
 import { toySDK } from './toy-sdk.js';
+import {
+  GACHA_BANNERS,
+  GACHA_CARDS,
+  GACHA_CARD_LIST,
+  RARITY_META,
+  SKIN_TO_CARD_ID,
+  PULL_COST,
+  getBanner,
+  getGachaCard,
+  getPullCostBreakdown,
+  buildCombatLoadout,
+  pickDefaultFeaturedIndex,
+  renderGachaPosterDataURL,
+  GachaRitualVFX
+} from './gacha.js';
 
 // Polyfill roundRect for older mobile WebViews
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
@@ -63,6 +79,11 @@ const els = {
   btnTitleCodex: document.getElementById('btnTitleCodex'),
   btnTitleRank: document.getElementById('btnTitleRank'),
   btnTitleMute: document.getElementById('btnTitleMute'),
+  btnTitleGacha: document.getElementById('btnTitleGacha'),
+  gachaNavBadge: document.getElementById('gachaNavBadge'),
+  gachaLoadoutStrip: document.getElementById('gachaLoadoutStrip'),
+  glsContent: document.getElementById('glsContent'),
+  glsCta: document.getElementById('glsCta'),
 
   battleScreen: document.getElementById('battleScreen'),
   gameCanvas: document.getElementById('gameCanvas'),
@@ -73,6 +94,7 @@ const els = {
   hudHpFill: document.getElementById('hudHpFill'),
   hudHpTrail: document.getElementById('hudHpTrail'),
   hudHpText: document.getElementById('hudHpText'),
+  hudShieldPill: document.getElementById('hudShieldPill'),
   hudLvText: document.getElementById('hudLvText'),
   hudFormBadge: document.getElementById('hudFormBadge'),
   hudExpFill: document.getElementById('hudExpFill'),
@@ -112,6 +134,10 @@ const els = {
   upgradeEvoBanner: document.getElementById('upgradeEvoBanner'),
   upgradeChainPreview: document.getElementById('upgradeChainPreview'),
   upgradeCards: document.getElementById('upgradeCards'),
+  upgradeOverflowBar: document.getElementById('upgradeOverflowBar'),
+  btnUpgradeConvert: document.getElementById('btnUpgradeConvert'),
+  btnToggleAutoConvert: document.getElementById('btnToggleAutoConvert'),
+  btnUpgradeReroll: document.getElementById('btnUpgradeReroll'),
   btnUpgradeWorkshop: document.getElementById('btnUpgradeWorkshop'),
 
   workshopModal: document.getElementById('workshopModal'),
@@ -145,10 +171,10 @@ const els = {
   btnDefeatBackTitle: document.getElementById('btnDefeatBackTitle'),
 
   resultScreen: document.getElementById('resultScreen'),
-  resultBadge: document.getElementById('resultBadge'),
-  resultTitle: document.getElementById('resultTitle'),
-  resultSub: document.getElementById('resultSub'),
   bdPosterImg: document.getElementById('bdPosterImg'),
+  resultPrimaryRow: document.getElementById('resultPrimaryRow'),
+  resultRenameRow: document.getElementById('resultRenameRow'),
+  btnToggleRename: document.getElementById('btnToggleRename'),
   playerNameInput: document.getElementById('playerNameInput'),
   btnRenamePoster: document.getElementById('btnRenamePoster'),
   btnEnterEndless: document.getElementById('btnEnterEndless'),
@@ -157,13 +183,16 @@ const els = {
   btnDownloadBD: document.getElementById('btnDownloadBD'),
   btnResultRank: document.getElementById('btnResultRank'),
   btnBackTitle: document.getElementById('btnBackTitle'),
+  resultGachaStrip: document.getElementById('resultGachaStrip'),
+  rgsGainText: document.getElementById('rgsGainText'),
+  rgsSubText: document.getElementById('rgsSubText'),
+  btnResultGoGacha: document.getElementById('btnResultGoGacha'),
 
   codexModal: document.getElementById('codexModal'),
   codexTitle: document.getElementById('codexTitle'),
   codexTabs: document.getElementById('codexTabs'),
   codexDetailMask: document.getElementById('codexDetailMask'),
   codexDetail: document.getElementById('codexDetail'),
-  codexSynStrip: document.getElementById('codexSynStrip'),
   codexGrid: document.getElementById('codexGrid'),
   btnCloseCodex: document.getElementById('btnCloseCodex'),
 
@@ -174,6 +203,7 @@ const els = {
   btnPauseCodex: document.getElementById('btnPauseCodex'),
   btnPauseGuide: document.getElementById('btnPauseGuide'),
   btnPauseRetry: document.getElementById('btnPauseRetry'),
+  btnPauseAutoConvert: document.getElementById('btnPauseAutoConvert'),
   btnPauseBackTitle: document.getElementById('btnPauseBackTitle'),
 
   guideModal: document.getElementById('guideModal'),
@@ -198,6 +228,80 @@ const els = {
   revealUnlockPanel: document.getElementById('revealUnlockPanel'),
   btnCloseReveal: document.getElementById('btnCloseReveal'),
   btnEquipRevealed: document.getElementById('btnEquipRevealed'),
+  btnRevealGoGacha: document.getElementById('btnRevealGoGacha'),
+  eggGiftBanner: document.getElementById('eggGiftBanner'),
+
+  gachaModal: document.getElementById('gachaModal'),
+  btnCloseGacha: document.getElementById('btnCloseGacha'),
+  gwTokens: document.getElementById('gwTokens'),
+  gwTickets: document.getElementById('gwTickets'),
+  gwShards: document.getElementById('gwShards'),
+  btnGachaOpenGifts: document.getElementById('btnGachaOpenGifts'),
+  gachaMainTabs: document.getElementById('gachaMainTabs'),
+  gachaPanelPull: document.getElementById('gachaPanelPull'),
+  gachaPanelVault: document.getElementById('gachaPanelVault'),
+  gachaPanelShop: document.getElementById('gachaPanelShop'),
+  gachaBannerTabs: document.getElementById('gachaBannerTabs'),
+  gachaStageCard: document.getElementById('gachaStageCard'),
+  gscHeroImg: document.getElementById('gscHeroImg'),
+  gscSubRow: document.getElementById('gscSubRow'),
+  gscEyebrow: document.getElementById('gscEyebrow'),
+  gscName: document.getElementById('gscName'),
+  gscTag: document.getElementById('gscTag'),
+  gscUpChips: document.getElementById('gscUpChips'),
+  gpSsrText: document.getElementById('gpSsrText'),
+  gpUrText: document.getElementById('gpUrText'),
+  gpUrFill: document.getElementById('gpUrFill'),
+  btnGachaRates: document.getElementById('btnGachaRates'),
+  gachaRatesDrawer: document.getElementById('gachaRatesDrawer'),
+  btnPullOne: document.getElementById('btnPullOne'),
+  btnPullTen: document.getElementById('btnPullTen'),
+  pullOneCost: document.getElementById('pullOneCost'),
+  pullTenCost: document.getElementById('pullTenCost'),
+  vaultLoadoutDock: document.getElementById('vaultLoadoutDock'),
+  vaultFilterRow: document.getElementById('vaultFilterRow'),
+  vaultGrid: document.getElementById('vaultGrid'),
+  vaultInspect: document.getElementById('vaultInspect'),
+  shopFilterRow: document.getElementById('shopFilterRow'),
+  shopList: document.getElementById('shopList'),
+
+  gachaRitualOverlay: document.getElementById('gachaRitualOverlay'),
+  ritualCanvas: document.getElementById('ritualCanvas'),
+  ritualChargeView: document.getElementById('ritualChargeView'),
+  btnRitualSkip: document.getElementById('btnRitualSkip'),
+  ritualFakeoutBanner: document.getElementById('ritualFakeoutBanner'),
+  rfbCode: document.getElementById('rfbCode'),
+  rfbMsg: document.getElementById('rfbMsg'),
+  ritualCaptionText: document.getElementById('ritualCaptionText'),
+  ritualHeroView: document.getElementById('ritualHeroView'),
+  rhCounter: document.getElementById('rhCounter'),
+  btnHeroSkipAll: document.getElementById('btnHeroSkipAll'),
+  rhArtImg: document.getElementById('rhArtImg'),
+  rhPlate: document.getElementById('rhPlate'),
+  rhRarSeal: document.getElementById('rhRarSeal'),
+  rhFaction: document.getElementById('rhFaction'),
+  rhStatusTag: document.getElementById('rhStatusTag'),
+  rhName: document.getElementById('rhName'),
+  rhSkill: document.getElementById('rhSkill'),
+  rhQuote: document.getElementById('rhQuote'),
+  ritualRevealView: document.getElementById('ritualRevealView'),
+  rrBannerName: document.getElementById('rrBannerName'),
+  rrTitle: document.getElementById('rrTitle'),
+  rrCountPill: document.getElementById('rrCountPill'),
+  rrSpotlight: document.getElementById('rrSpotlight'),
+  rrGrid: document.getElementById('rrGrid'),
+  btnRitualBack: document.getElementById('btnRitualBack'),
+  btnRitualPoster: document.getElementById('btnRitualPoster'),
+  btnRitualAgain: document.getElementById('btnRitualAgain'),
+  rrAgainText: document.getElementById('rrAgainText'),
+
+  gachaPosterModal: document.getElementById('gachaPosterModal'),
+  gachaPosterTitle: document.getElementById('gachaPosterTitle'),
+  gachaPosterPicker: document.getElementById('gachaPosterPicker'),
+  btnCloseGachaPoster: document.getElementById('btnCloseGachaPoster'),
+  gachaPosterImg: document.getElementById('gachaPosterImg'),
+  btnCopyGachaText: document.getElementById('btnCopyGachaText'),
+  btnDownloadGachaPoster: document.getElementById('btnDownloadGachaPoster'),
 
   rankModal: document.getElementById('rankModal'),
   btnCloseRank: document.getElementById('btnCloseRank'),
@@ -252,10 +356,30 @@ const app = {
   backpack: [],
   selectedRef: null,
   dragSrcRef: null,
+  dragPointerId: null,
+  autoConvertUpgrades: false,
   returnToUpgradeAfterWorkshop: false,
   lastRunEval: null,
   lastRunResult: null,
+  lastRunRankInfo: null,
+  lastRunGachaReward: null,
   lastPosterUrl: '',
+  upgradeRerollsLeft: 0,
+  gachaTab: 'pull',
+  gachaBannerId: 'closed_temple',
+  vaultFilter: 'all',
+  vaultSelectedId: null,
+  shopFilter: 'all',
+  lastGachaOutcome: null,
+  lastGachaPosterUrl: '',
+  selectedRevealIdx: 0,
+  posterRenderSeq: 0,
+  bdPosterSeq: 0,
+  lastPullAt: 0,
+  heroQueue: [],
+  heroIdx: 0,
+  heroShownAt: 0,
+  ritualTimers: [],
   toastTimer: 0,
   waveBannerTimer: 0,
   cutinTimer: 0,
@@ -263,12 +387,21 @@ const app = {
 };
 
 let engine = null;
+let ritualVfx = null;
 
 function showToast(msg, ms = 2200) {
   els.toast.textContent = msg;
   els.toast.classList.remove('hidden');
   clearTimeout(app.toastTimer);
   app.toastTimer = setTimeout(() => els.toast.classList.add('hidden'), ms);
+}
+
+function withTimeout(promise, ms, fallback = null) {
+  let timer = 0;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise((resolve) => { timer = setTimeout(() => resolve(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
 }
 
 const SVG_SOUND_ON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>';
@@ -281,8 +414,7 @@ function syncMuteIcons() {
 }
 
 function isSkinLocked(skinId) {
-  const sk = getSkinDef(skinId);
-  return Boolean(sk.requireFollow && !toySDK.hasMemeSkinsUnlocked());
+  return !toySDK.isSkinUnlocked(skinId);
 }
 
 const MEME_SKIN_INFO = {
@@ -336,20 +468,29 @@ function renderRevealPoster(skinId) {
   const sk = getSkinDef(id);
   const info = MEME_SKIN_INFO[id];
   const locked = isSkinLocked(id);
+  const gacha = toySDK.getGacha();
+  const cardId = SKIN_TO_CARD_ID[id];
+  const cardDef = cardId ? getGachaCard(cardId) : null;
+  const rar = cardDef ? RARITY_META[cardDef.rarity] : null;
+  const followClaimed = Boolean(gacha.claimedGifts?.follow);
+  const claimedCodeCount = Array.isArray(gacha.claimedCodes) ? gacha.claimedCodes.length : 0;
+  const hasFirstCode = Boolean(gacha.claimedGifts?.code || claimedCodeCount > 0);
+
   if (els.revealPosterImg) {
     setSafeImgSrc(els.revealPosterImg, sk.standing);
   }
   els.revealStage?.classList.toggle('locked', locked);
   els.revealMysteryMark?.classList.toggle('hidden', !locked);
-  els.revealUnlockPanel?.classList.toggle('hidden', !locked);
+  els.revealUnlockPanel?.classList.remove('hidden');
   els.btnEquipRevealed?.classList.toggle('hidden', locked);
+
   if (els.revealEyebrow) {
     els.revealEyebrow.textContent = locked
-      ? 'EASTER EGG // 摸鱼整活小彩蛋'
-      : 'GOTCHA // 整活全员已就位';
+      ? `MODEL ALCHEMY // ${rar ? rar.label : 'SSR'} 限定皮肤 & 免费福利`
+      : `UNLOCKED // 已收录 (${toySDK.getUnlockedMemeSkinCount()}/6 限定皮肤)`;
   }
   if (els.revealTitle) {
-    els.revealTitle.textContent = locked ? '黑影里这位，有点眼熟…' : '藏不住了！整活皮肤参上';
+    els.revealTitle.textContent = locked ? '黑影里这位，就在炼丹池里…' : `${sk.short} · 已加入图鉴`;
   }
   if (els.revealTabs) {
     els.revealTabs.querySelectorAll('.reveal-tab').forEach((tab) => {
@@ -357,16 +498,35 @@ function renderRevealPoster(skinId) {
       const tInfo = MEME_SKIN_INFO[tid];
       if (!tInfo) return;
       const tLocked = isSkinLocked(tid);
-      tab.textContent = tLocked ? tInfo.lockedTab : tInfo.unlockedTab;
+      tab.textContent = tLocked ? tInfo.lockedTab : `${tInfo.unlockedTab} ✓`;
       tab.classList.toggle('active', tid === id);
     });
   }
   if (els.revealBadgeRow) {
-    const perks = locked ? ['??? 专属粒子', '??? 特效光环', '黑影待揭晓'] : info.perks;
+    const perks = locked
+      ? [rar ? `${rar.label} 开源整活池 UP` : '炼丹池抽取', rar ? `粉尘黑市 ${rar.exchangeCost}粉直换` : '粉尘可换', '解锁皮肤+助战']
+      : info.perks;
     els.revealBadgeRow.innerHTML = perks.map((p) => `<span class="reveal-pill">${p}</span>`).join('');
   }
   if (els.revealDesc) {
-    els.revealDesc.textContent = locked ? info.lockedDesc : info.unlockedDesc;
+    els.revealDesc.textContent = locked
+      ? `${info.lockedDesc.split('…')[0]}…可在「开源整活 UP 池」抽取或粉尘黑市直接兑换！下方关注 UP 主直接送 50 抽（稳出 UR）。`
+      : info.unlockedDesc;
+  }
+  if (els.btnDoFollowUp) {
+    const span = els.btnDoFollowUp.querySelector('span');
+    if (span) span.textContent = followClaimed ? '已领取关注 50 抽礼包 ✓' : '关注 UP 主 · 领 50 抽大礼包';
+    els.btnDoFollowUp.disabled = followClaimed;
+  }
+  if (els.btnRedeemEggCode) {
+    els.btnRedeemEggCode.textContent = hasFirstCode ? '兑换' : '领10连';
+    els.btnRedeemEggCode.disabled = false;
+  }
+  if (els.eggCodeInput) {
+    els.eggCodeInput.disabled = false;
+    els.eggCodeInput.placeholder = hasFirstCode
+      ? `已兑 ${claimedCodeCount} 个暗号 · 输入不同暗号再领 5 连`
+      : '输入暗号 · 首码领 10 连，不同暗号各领 5 连';
   }
 }
 
@@ -413,7 +573,7 @@ function renderSkinBar() {
   if (!els.skinBar) return;
   els.skinBar.innerHTML = SKIN_LIST.map((sk) => {
     const locked = isSkinLocked(sk.id);
-    const badgeText = !locked ? '' : '彩蛋';
+    const badgeText = !locked ? '' : '炼丹';
     const label = locked ? (MEME_SKIN_INFO[sk.id]?.lockedTab || '黑影嘉宾') : sk.short;
     return `
       <button class="skin-tab ${sk.id === app.skin ? 'active' : ''} ${locked ? 'locked' : ''}" data-skin="${sk.id}" type="button" style="--skin-accent:${sk.accent}">
@@ -543,6 +703,7 @@ function renderTitleStarters() {
         return;
       }
       app.starterId = nextId;
+      toySDK.setStarterId(nextId);
       renderTitleStarters();
     });
   });
@@ -695,7 +856,8 @@ function pulseBottomSlot(uid) {
 
 function startBattle(customStartRunes = null) {
   const starter = getStarterPresets().find((s) => s.id === app.starterId) || STARTER_LOADOUTS[0];
-  app.maxSlots = 6;
+  const combatLoadout = buildCombatLoadout(toySDK.getGacha());
+  app.maxSlots = Math.min(10, 6 + (combatLoadout.bonusStartSlot || 0));
   app.wandSlots = new Array(app.maxSlots).fill(null);
   if (Array.isArray(customStartRunes) && customStartRunes.length) {
     customStartRunes.slice(0, 3).forEach((r, i) => {
@@ -708,10 +870,20 @@ function startBattle(customStartRunes = null) {
   }
   app.backpack = [];
   app.selectedRef = null;
+  app.autoConvertUpgrades = false;
+  app.returnToUpgradeAfterWorkshop = false;
+  app.lastRunGachaReward = null;
+
+  if (combatLoadout.assist) {
+    loadArtImage(combatLoadout.assist.card.thumb || combatLoadout.assist.card.art);
+  }
 
   els.titleScreen.classList.add('hidden');
   els.resultScreen.classList.add('hidden');
   els.defeatModal.classList.add('hidden');
+  els.gachaModal?.classList.add('hidden');
+  els.gachaRitualOverlay?.classList.add('hidden');
+  ritualVfx?.stop();
   els.cutinOverlay.classList.add('hidden');
   els.cutinOverlay.classList.remove('leaving');
   clearTimeout(app.cutinTimer);
@@ -721,15 +893,128 @@ function startBattle(customStartRunes = null) {
   renderBottomWandStrip();
   fitViewport();
   const battleSkin = isSkinLocked(app.skin) ? (app.equippedSkin || 'academy') : app.skin;
-  engine.startNewRun(app.wandSlots, app.difficulty, battleSkin);
+  engine.startNewRun(app.wandSlots, app.difficulty, battleSkin, combatLoadout);
   requestAnimationFrame(() => engine.resize());
 }
 
 /* =========================================================================
-   LEVEL-UP 3-PICK UPGRADE MODAL (WITH LIVE IMPACT PREVIEW)
+   LEVEL-UP 3-PICK UPGRADE MODAL (WITH LIVE IMPACT PREVIEW & CURSOR TAB REROLL)
    ========================================================================= */
+function renderUpgradeChoices() {
+  const shieldGenLv = engine?.shieldGenLv || 0;
+  const choices = rollUpgradeChoices({
+    wave: engine.wave,
+    maxSlots: app.maxSlots,
+    currentSlots: app.wandSlots,
+    backpack: app.backpack,
+    shieldGenLv
+  });
+
+  els.upgradeCards.innerHTML = choices.map((c, idx) => {
+    const impact = previewUpgradeImpact(c, app.wandSlots, app.backpack, { shieldGenLv });
+    const isHot = impact.includes('共鸣') || impact.includes('合成');
+    if (c.type === 'relic') {
+      const rel = c.relic;
+      const iconKey = rel.icon || `icon-relic-${rel.id}`;
+      return `
+        <button class="up-card kind-relic" data-idx="${idx}" type="button">
+          <div class="up-icon">${renderIconHtml(iconKey, 'RL', 'art-icon')}</div>
+          <div class="up-body">
+            <div class="up-top"><strong>${rel.name}</strong><span class="up-badge">${c.badge}</span></div>
+            <div class="up-desc">${rel.desc}</div>
+            <div class="up-impact">${impact}</div>
+          </div>
+        </button>
+      `;
+    }
+    const def = RUNE_DEFS[c.id];
+    const star = c.level > 1 ? ` ★${c.level}` : '';
+    return `
+      <button class="up-card kind-${def.kind}" data-idx="${idx}" type="button">
+        <div class="up-icon">${renderIconHtml(`icon-${c.id}`, def.code, 'art-icon')}</div>
+        <div class="up-body">
+          <div class="up-top"><strong>${def.name}${star}</strong><span class="up-badge">${c.badge}</span></div>
+          <div class="up-desc">${def.desc}</div>
+          <div class="up-impact ${isHot ? 'hot' : ''}">${impact}</div>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  let pickedOnce = false;
+  els.upgradeCards.querySelectorAll('.up-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (pickedOnce) return;
+      pickedOnce = true;
+      audio.uiClick();
+      const picked = choices[Number(btn.dataset.idx)];
+      const openedWorkshop = applyUpgradePick(picked);
+      els.upgradeModal.classList.add('hidden');
+      const workshopVisible = openedWorkshop && !els.workshopModal.classList.contains('hidden');
+      if (!workshopVisible) engine.setPaused(false);
+    });
+  });
+
+  if (els.btnUpgradeReroll) {
+    const rem = app.upgradeRerollsLeft || 0;
+    els.btnUpgradeReroll.classList.toggle('hidden', rem <= 0);
+    if (rem > 0) {
+      els.btnUpgradeReroll.textContent = `Tab 免费重随 (${rem})`;
+    }
+  }
+
+  const poolState = getUpgradePoolState({
+    wave: engine?.wave || 1,
+    maxSlots: app.maxSlots,
+    currentSlots: app.wandSlots,
+    backpack: app.backpack,
+    shieldGenLv
+  });
+  if (els.upgradeOverflowBar) {
+    const showOverflow = poolState.wandAllMaxed;
+    els.upgradeOverflowBar.classList.toggle('hidden', !showOverflow);
+    if (showOverflow) {
+      const stacks = engine?.overflowDmgStacks || 0;
+      if (els.btnUpgradeConvert) {
+        els.btnUpgradeConvert.textContent = stacks < 10
+          ? `跳过技能 · 转为算力补给 (+3%伤 ${stacks}/10 · +25%奥义 · +50算力)`
+          : '跳过技能 · 转为算力补给 (+10HP · +25%奥义 · +50算力)';
+      }
+      syncAutoConvertButtons();
+    }
+  }
+}
+
+function syncAutoConvertButtons() {
+  const on = Boolean(app.autoConvertUpgrades);
+  if (els.btnToggleAutoConvert) {
+    els.btnToggleAutoConvert.classList.toggle('active', on);
+    els.btnToggleAutoConvert.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.btnToggleAutoConvert.textContent = on
+      ? '☑ 以后宝箱/升级自动转化（不再弹窗）'
+      : '☐ 以后宝箱/升级自动转化（不再弹窗）';
+  }
+  if (els.btnPauseAutoConvert) {
+    const poolState = getUpgradePoolState({
+      wave: engine?.wave || 1,
+      maxSlots: app.maxSlots,
+      currentSlots: app.wandSlots,
+      backpack: app.backpack,
+      shieldGenLv: engine?.shieldGenLv || 0
+    });
+    const showInPause = on || poolState.wandAllMaxed;
+    els.btnPauseAutoConvert.classList.toggle('hidden', !showInPause);
+    els.btnPauseAutoConvert.classList.toggle('active', on);
+    els.btnPauseAutoConvert.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.btnPauseAutoConvert.textContent = on
+      ? '☑ 满星自动转化补给：已开启（点此关闭恢复选卡）'
+      : '☐ 满星自动转化补给：已关闭（点此开启免弹窗）';
+  }
+}
+
 function openUpgradeModal(reason, evolution = null, nextForm = null, curLevel = 1) {
   els.upgradeTitle.textContent = reason || '选择新词条或圣遗物';
+  app.upgradeRerollsLeft = buildCombatLoadout(toySDK.getGacha()).rerolls || 0;
   if (els.upgradeEvoBanner) {
     if (evolution) {
       els.upgradeEvoBanner.classList.remove('is-progress');
@@ -768,53 +1053,7 @@ function openUpgradeModal(reason, evolution = null, nextForm = null, curLevel = 
     return `<span class="defeat-rune-chip kind-${def.kind}">${renderIconHtml(`icon-${r.id}`, def.code, 'defeat-rune-ico')}<span class="defeat-rune-name">${def.short}${r.level > 1 ? `★${r.level}` : ''}</span></span>`;
   }).join('') || '<span>空推理链</span>';
 
-  const choices = rollUpgradeChoices({
-    wave: engine.wave,
-    maxSlots: app.maxSlots,
-    currentSlots: app.wandSlots,
-    backpack: app.backpack
-  });
-
-  els.upgradeCards.innerHTML = choices.map((c, idx) => {
-    const impact = previewUpgradeImpact(c, app.wandSlots, app.backpack);
-    const isHot = impact.includes('共鸣') || impact.includes('合成');
-    if (c.type === 'relic') {
-      const rel = c.relic;
-      return `
-        <button class="up-card kind-relic" data-idx="${idx}" type="button">
-          <div class="up-icon">${renderIconHtml(`icon-relic-${rel.id}`, 'RL', 'art-icon')}</div>
-          <div class="up-body">
-            <div class="up-top"><strong>${rel.name}</strong><span class="up-badge">${c.badge}</span></div>
-            <div class="up-desc">${rel.desc}</div>
-            <div class="up-impact">${impact}</div>
-          </div>
-        </button>
-      `;
-    }
-    const def = RUNE_DEFS[c.id];
-    const star = c.level > 1 ? ` ★${c.level}` : '';
-    return `
-      <button class="up-card kind-${def.kind}" data-idx="${idx}" type="button">
-        <div class="up-icon">${renderIconHtml(`icon-${c.id}`, def.code, 'art-icon')}</div>
-        <div class="up-body">
-          <div class="up-top"><strong>${def.name}${star}</strong><span class="up-badge">${c.badge}</span></div>
-          <div class="up-desc">${def.desc}</div>
-          <div class="up-impact ${isHot ? 'hot' : ''}">${impact}</div>
-        </div>
-      </button>
-    `;
-  }).join('');
-
-  els.upgradeCards.querySelectorAll('.up-card').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      audio.uiClick();
-      const picked = choices[Number(btn.dataset.idx)];
-      const openedWorkshop = applyUpgradePick(picked);
-      els.upgradeModal.classList.add('hidden');
-      if (!openedWorkshop) engine.setPaused(false);
-    });
-  });
-
+  renderUpgradeChoices();
   els.upgradeModal.classList.remove('hidden');
 }
 
@@ -869,6 +1108,18 @@ function applyUpgradePick(picked) {
   if (bagMatchIdx !== -1) {
     const upgraded = app.backpack[bagMatchIdx];
     upgraded.level += 1;
+    const wandCascade = upgraded.level < 3
+      ? app.wandSlots.find((s) => s && s.id === upgraded.id && s.level === upgraded.level)
+      : null;
+    if (wandCascade) {
+      app.backpack.splice(bagMatchIdx, 1);
+      wandCascade.level += 1;
+      cascadeAutoFuseOnWand(wandCascade);
+      audio.levelUp();
+      showToast(`连环升星：${def.name} ★Lv.${wandCascade.level}`);
+      syncWandToEngine();
+      return false;
+    }
     const emptyIdx = app.wandSlots.findIndex((s) => !s);
     if (emptyIdx !== -1) {
       app.backpack.splice(bagMatchIdx, 1);
@@ -904,11 +1155,8 @@ function applyUpgradePick(picked) {
 
   app.backpack.push(newRune);
   syncWandToEngine();
-  openWorkshop(false);
-  app.selectedRef = { area: 'bag', idx: app.backpack.length - 1 };
-  renderWorkshop();
-  showToast(`槽位已满，点选上方槽位即可换上 ${def.name}`, 3200);
-  return true;
+  showToast(`槽位已满，${def.name} 已静默存入背包（点右上工坊随时换装）`, 2400);
+  return false;
 }
 
 function syncWandToEngine() {
@@ -939,16 +1187,19 @@ function findFusiblePairs() {
 }
 
 function openWorkshop(fromUpgrade = false) {
-  if (!fromUpgrade && (!engine || !engine.running || engine.defeatSeq || engine.victorySeq)) return;
+  if (!fromUpgrade && (!engine || !engine.running || engine.defeatSeq || engine.victorySeq)) return false;
   app.returnToUpgradeAfterWorkshop = fromUpgrade;
   app.selectedRef = null;
   engine.setPaused(true);
   if (fromUpgrade) els.upgradeModal.classList.add('hidden');
   els.workshopModal.classList.remove('hidden');
   renderWorkshop();
+  return true;
 }
 
 function closeWorkshop() {
+  app.dragSrcRef = null;
+  app.dragPointerId = null;
   els.workshopModal.classList.add('hidden');
   syncWandToEngine();
   if (app.returnToUpgradeAfterWorkshop) {
@@ -1033,12 +1284,19 @@ function renderWorkshop() {
   els.wsBagGrid.innerHTML = bagHtml.join('');
   els.wsSelHint.textContent = app.selectedRef ? '再点目标槽位完成交换' : '支持拖拽或点击互换';
 
-  // Wire both Pointer Drag-Swap AND Click-Swap cleanly!
+  // Wire both Pointer Drag-Swap AND Click-Swap cleanly (with pointer capture & cancel cleanup)!
   els.workshopModal.querySelectorAll('.ws-slot').forEach((btn) => {
     let startX = 0;
     let startY = 0;
     let dragged = false;
     const ref = { area: btn.dataset.area, idx: Number(btn.dataset.idx) };
+
+    const clearDrag = () => {
+      els.workshopModal.querySelectorAll('.ws-slot.drag-over').forEach((el) => el.classList.remove('drag-over'));
+      app.dragSrcRef = null;
+      app.dragPointerId = null;
+      dragged = false;
+    };
 
     btn.addEventListener('pointerdown', (e) => {
       startX = e.clientX;
@@ -1046,11 +1304,16 @@ function renderWorkshop() {
       dragged = false;
       if (getSlotRune(ref)) {
         app.dragSrcRef = ref;
+        app.dragPointerId = e.pointerId;
+        try { btn.setPointerCapture?.(e.pointerId); } catch (_) {}
+      } else {
+        app.dragSrcRef = null;
+        app.dragPointerId = null;
       }
     });
 
     btn.addEventListener('pointermove', (e) => {
-      if (!app.dragSrcRef) return;
+      if (!app.dragSrcRef || app.dragPointerId !== e.pointerId) return;
       if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) {
         dragged = true;
         const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('.ws-slot');
@@ -1060,22 +1323,29 @@ function renderWorkshop() {
     });
 
     btn.addEventListener('pointerup', (e) => {
-      els.workshopModal.querySelectorAll('.ws-slot.drag-over').forEach((el) => el.classList.remove('drag-over'));
-      if (dragged && app.dragSrcRef) {
+      const wasDrag = dragged && app.dragSrcRef && app.dragPointerId === e.pointerId;
+      const srcRef = app.dragSrcRef;
+      clearDrag();
+      if (wasDrag && srcRef) {
         const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('.ws-slot');
         if (under) {
           const dst = { area: under.dataset.area, idx: Number(under.dataset.idx) };
-          if (dst.area !== app.dragSrcRef.area || dst.idx !== app.dragSrcRef.idx) {
-            swapSlotRefs(app.dragSrcRef, dst);
+          if (dst.area !== srcRef.area || dst.idx !== srcRef.idx) {
+            swapSlotRefs(srcRef, dst);
             audio.uiClick();
           }
         }
-        app.dragSrcRef = null;
         return;
       }
-      app.dragSrcRef = null;
       audio.uiClick();
       handleWorkshopSlotClick(ref.area, ref.idx);
+    });
+
+    btn.addEventListener('pointercancel', clearDrag);
+    btn.addEventListener('lostpointercapture', () => {
+      if (app.dragSrcRef && app.dragSrcRef.area === ref.area && app.dragSrcRef.idx === ref.idx) {
+        clearDrag();
+      }
     });
   });
 }
@@ -1128,31 +1398,78 @@ async function handleRunEnd(res) {
   const ev = evaluateBattleRun(res);
   app.lastRunEval = ev;
   app.lastRunResult = res;
+  app.lastRunRankInfo = null;
 
-  toySDK.recordRun({
+  // Grant post-run Gacha Tokens, Boss First-Clear bonuses & in-run Cache Tickets!
+  const reward = toySDK.grantRunGachaReward(res);
+  app.lastRunGachaReward = reward;
+  renderTitleGachaStatus();
+
+  const bestCandidate = Math.max(ev.score, toySDK.saveData.bestScore || 0);
+  const needsRankRefresh = ev.score > (toySDK.saveData.bestScore || 0)
+    || bestCandidate > (toySDK.saveData.submittedBestScore || 0);
+  await withTimeout(toySDK.recordRun({
     score: ev.score,
     wave: ev.wave,
     build: describeWandChain(app.wandSlots),
-    defeatedBossSprites: res.defeatedBossSprites || [],
+    defeatedBossSprites: res.incrementalOnly ? (res.newDefeatedBossSprites || []) : (res.defeatedBossSprites || []),
     nemesisBossSprite: !ev.victory && res.boss ? res.boss.sprite : null,
-    synergyIds: res.synergyIds || []
-  });
+    synergyIds: res.synergyIds || [],
+    incrementalOnly: Boolean(res.incrementalOnly)
+  }), 2200, null);
+
+  // Fetch real Bilibili Toy personal rank after score submission (silent graceful fallback if mock/guest/307044)
+  app.lastRunRankInfo = await withTimeout(toySDK.fetchMyRank({ force: needsRankRefresh }), 1800, null);
 
   // Unified single-screen settlement: go straight to the SSR Battle Report Card for both Victory & Defeat!
   await showResultPoster(res, ev);
 }
 
+function renderResultGachaStrip() {
+  if (!els.resultGachaStrip) return;
+  if (!app.lastRunGachaReward) {
+    els.resultGachaStrip.classList.add('hidden');
+    return;
+  }
+  const rw = app.lastRunGachaReward;
+  const g = toySDK.getGacha();
+  const totalPullsAvail = (g.tickets || 0) + Math.floor((g.tokens || 0) / PULL_COST);
+  els.resultGachaStrip.classList.remove('hidden');
+  const extras = [];
+  if (rw.firstClearTokens > 0) extras.push(`首杀赏 +${rw.firstClearTokens}`);
+  if (rw.bonusTokens > 0) extras.push(`外挂加成 +${rw.bonusTokens}`);
+  if (rw.ticketsFound > 0) extras.push(`宝箱抽卡券 ×${rw.ticketsFound}`);
+  els.rgsGainText.textContent = rw.totalTokens > 0 || rw.ticketsFound > 0
+    ? `+${rw.totalTokens.toLocaleString()} 算力${rw.ticketsFound > 0 ? ` · +${rw.ticketsFound}券` : ''}`
+    : '无尽模式结算完成';
+  els.rgsSubText.textContent = `${extras.length ? `${extras.join(' · ')} | ` : ''}当前余额可抽 ${totalPullsAvail} 次`;
+  if (els.btnResultGoGacha) {
+    els.btnResultGoGacha.textContent = totalPullsAvail >= 10 ? '立刻十连 →' : '去炼丹池 →';
+  }
+}
+
 async function showResultPoster(res, ev = evaluateBattleRun(res)) {
   app.lastRunEval = ev;
+  app.returnToUpgradeAfterWorkshop = false;
   els.defeatModal.classList.add('hidden');
   els.battleScreen.classList.add('hidden');
   els.upgradeModal.classList.add('hidden');
   els.workshopModal.classList.add('hidden');
+  els.pauseModal.classList.add('hidden');
   els.resultScreen.classList.remove('hidden');
 
-  els.btnEnterEndless.classList.toggle('hidden', !res?.canEndless);
+  renderResultGachaStrip();
+
+  const canEndless = Boolean(res?.canEndless);
+  els.btnEnterEndless.classList.toggle('hidden', !canEndless);
+  els.resultPrimaryRow?.classList.toggle('has-endless', canEndless);
+  if (els.btnResultQuickRetry) {
+    els.btnResultQuickRetry.textContent = canEndless ? '再来一局' : '再来一局 →';
+  }
+  els.resultRenameRow?.classList.add('hidden');
+  els.btnToggleRename?.classList.remove('active');
   if (!toySDK.getUserProfile().isReal) {
-    await toySDK.fetchUserProfile();
+    await withTimeout(toySDK.fetchUserProfile(), 1800, null);
   }
   els.playerNameInput.value = toySDK.getPlayerName();
 
@@ -1161,10 +1478,24 @@ async function showResultPoster(res, ev = evaluateBattleRun(res)) {
 
 async function refreshBDPoster() {
   if (!app.lastRunEval) return;
-  const profile = toySDK.getUserProfile();
-  const url = await renderBDPosterDataURL(app.lastRunEval, app.wandSlots, profile, app.maxSlots);
-  app.lastPosterUrl = url;
-  els.bdPosterImg.src = url;
+  const seq = (app.bdPosterSeq || 0) + 1;
+  app.bdPosterSeq = seq;
+  try {
+    const profile = toySDK.getUserProfile();
+    const url = await withTimeout(
+      renderBDPosterDataURL(app.lastRunEval, app.wandSlots, profile, app.maxSlots, app.lastRunRankInfo),
+      8000,
+      ''
+    );
+    if (seq !== app.bdPosterSeq) return;
+    if (url) {
+      app.lastPosterUrl = url;
+      els.bdPosterImg.src = url;
+    }
+  } catch (err) {
+    console.error('[DeepWhale Poster Error]', err);
+    showToast('战报渲染超时，可点「刷新战报」重试');
+  }
 }
 
 const codexState = { tab: 'boss', selectedKey: null };
@@ -1258,12 +1589,12 @@ function getCodexEntries(tab) {
     waveLabel: '圣遗物',
     short: rel.name,
     title: rel.name,
-    sub: '升级三选一被动圣遗物',
-    img: getArtUrl(`icon-relic-${rel.id}`),
-    statLine: '全局强化',
+    sub: rel.minWave ? `W.${String(rel.minWave).padStart(2, '0')}起解锁 · 升级三选一被动圣遗物` : '升级三选一被动圣遗物',
+    img: getArtUrl(rel.icon || `icon-relic-${rel.id}`),
+    statLine: rel.minWave ? `W.${rel.minWave}+ 解锁` : '全局强化',
     cleared: true,
     locked: false,
-    stats: ['获取途径：算力升级 / 词条宝箱', '不占用推理链槽位'],
+    stats: [rel.minWave ? `获取途径：W.${rel.minWave} 起算力升级 / 词条宝箱` : '获取途径：算力升级 / 词条宝箱', '不占用推理链槽位'],
     desc: rel.desc
   }));
   const synMeta = {
@@ -1384,6 +1715,7 @@ function openPauseMenu() {
     `;
   });
   els.pauseWandChain.innerHTML = chainParts.length ? chainParts.join('') : '<span style="opacity:0.5;">原生鲸跃弹</span>';
+  syncAutoConvertButtons();
   els.pauseModal.classList.remove('hidden');
 }
 
@@ -1394,6 +1726,7 @@ function closePauseMenu() {
 
 function returnToTitleFromBattle() {
   engine.stop();
+  app.returnToUpgradeAfterWorkshop = false;
   audio.setBgmMode('title');
   els.pauseModal.classList.add('hidden');
   els.workshopModal.classList.add('hidden');
@@ -1406,6 +1739,7 @@ function returnToTitleFromBattle() {
   if (isSkinLocked(app.skin)) app.skin = toySDK.getSkin();
   renderSkinBar();
   applySkinVisuals(false);
+  renderTitleGachaStatus();
 }
 
 async function openLeaderboard(manual = false) {
@@ -1421,24 +1755,736 @@ async function openLeaderboard(manual = false) {
     ? '本地模拟周榜（上架 B 站自动切全站榜）'
     : 'Bilibili Toy 全站高分周榜 · 60s 缓存';
 
-  els.rankList.innerHTML = (res.items || []).map((it) => `
-    <div class="rank-item ${it.isMe ? 'me' : ''}">
-      <span class="rank-num">${it.rank}</span>
-      <div class="rank-info">
-        <div class="rank-name">${escapeHtml(it.name)}${it.isMe ? ' (我)' : ''} · W.${it.wave}</div>
-        <div class="rank-build">${escapeHtml(it.build)}</div>
+  els.rankList.innerHTML = (res.items || []).map((it) => {
+    const wavePart = (it.wave && it.wave !== '-') ? ` · W.${escapeHtml(it.wave)}` : '';
+    const buildText = it.build || (res.isMock ? '开源推理链' : 'B站全服实时高分');
+    return `
+      <div class="rank-item ${it.isMe ? 'me' : ''}">
+        <span class="rank-num">${it.rank}</span>
+        <div class="rank-info">
+          <div class="rank-name">${escapeHtml(it.name)}${it.isMe ? ' (我)' : ''}${wavePart}</div>
+          <div class="rank-build">${escapeHtml(buildText)}</div>
+        </div>
+        <span class="rank-score tabular">${Number(it.score).toLocaleString()}</span>
       </div>
-      <span class="rank-score tabular">${Number(it.score).toLocaleString()}</span>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 
+  const myRank = res.myRank || toySDK.myRankCache;
+  const rankPrefix = (myRank && myRank.isReal && myRank.ranked && myRank.rank > 0)
+    ? `全服第 ${myRank.rank} 名${myRank.percent != null ? `（超越 ${myRank.percent}%）` : ''} · `
+    : '';
   els.rankMyFoot.textContent = toySDK.saveData.bestScore > 0
-    ? `个人最高记录：${toySDK.saveData.bestScore.toLocaleString()}（最高 W.${toySDK.saveData.bestWave}）`
-    : '完成一局即可记录个人最高分';
+    ? `${rankPrefix}个人最高记录：${toySDK.saveData.bestScore.toLocaleString()}（最高 W.${toySDK.saveData.bestWave}）`
+    : (rankPrefix ? `${rankPrefix.replace(/ · $/, '')}` : '完成一局即可记录个人最高分');
 }
 
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+/* =========================================================================
+   CYBER ALCHEMY MODEL GACHA HUB, RITUAL & LOADOUT CONTROLLER
+   ========================================================================= */
+function renderTitleGachaStatus() {
+  const g = toySDK.getGacha();
+  const pullsAvail = (g.tickets || 0) + Math.floor((g.tokens || 0) / PULL_COST);
+  if (els.gachaNavBadge) {
+    els.gachaNavBadge.textContent = pullsAvail > 99 ? '99+' : String(pullsAvail);
+    els.gachaNavBadge.classList.toggle('hidden', pullsAvail <= 0);
+  }
+  els.btnTitleGacha?.classList.toggle('hot', pullsAvail >= 10);
+
+  if (!els.glsContent) return;
+  const loadout = buildCombatLoadout(g);
+  const ownedCount = Object.keys(g.owned || {}).length;
+
+  if (loadout.assist || loadout.chips.length > 0) {
+    const assistHtml = loadout.assist
+      ? `<span class="gls-assist">
+           <img class="gls-ava" src="${getArtUrl(loadout.assist.card.thumb || loadout.assist.card.art)}" alt="" />
+           <span class="gls-a-txt"><b>${escapeHtml(loadout.assist.card.short)}</b><i class="gls-star r-${loadout.assist.card.rarity}">★${loadout.assist.star}</i></span>
+         </span>`
+      : '<span class="gls-no-assist">未装助战</span>';
+    const chipsHtml = loadout.chips.map((c) => `
+      <span class="gls-chip" title="${escapeHtml(c.card.name)}">
+        <img src="${getArtUrl(c.card.thumb)}" alt="" />
+      </span>
+    `).join('');
+    els.glsContent.innerHTML = `<span class="gls-badge">算力外挂</span>${assistHtml}<span class="gls-chips">${chipsHtml}</span>`;
+    if (els.glsCta) els.glsCta.textContent = pullsAvail >= 10 ? `可十连 (${pullsAvail}抽) →` : `装配 (${ownedCount}/36) →`;
+  } else {
+    els.glsContent.innerHTML = `<span class="gls-badge">算力外挂</span><span class="gls-empty">${pullsAvail >= 10 ? `免费 ${pullsAvail} 连就绪 · 抽大模型助战 & 限定皮肤！` : '抽大模型助战、限定皮肤与调参芯片'}</span>`;
+    if (els.glsCta) els.glsCta.textContent = pullsAvail >= 1 ? `去抽卡 (${pullsAvail}) →` : '炼丹池 →';
+  }
+}
+
+function formatPullCostText(cost) {
+  if (cost.useTickets > 0 && cost.useTokens > 0) return `${cost.useTickets} 券 + ${cost.useTokens} 算力`;
+  if (cost.useTickets > 0) return `${cost.useTickets} 抽卡券`;
+  return `${cost.useTokens} 算力`;
+}
+
+function openGachaModal(defaultTab = 'pull', defaultBannerId = null) {
+  app.gachaTab = defaultTab || 'pull';
+  if (defaultBannerId) app.gachaBannerId = defaultBannerId;
+  renderGachaModal();
+  els.gachaModal?.classList.remove('hidden');
+}
+
+function closeGachaModal() {
+  els.gachaModal?.classList.add('hidden');
+  if (toySDK.dirty) toySDK.flushSave(false);
+  renderSkinBar();
+  applySkinVisuals(false);
+  renderTitleGachaStatus();
+  if (els.resultScreen && !els.resultScreen.classList.contains('hidden')) {
+    renderResultGachaStrip();
+  }
+}
+
+function renderGachaModal() {
+  const g = toySDK.getGacha();
+  if (els.gwTokens) els.gwTokens.textContent = (g.tokens || 0).toLocaleString();
+  if (els.gwTickets) els.gwTickets.textContent = String(g.tickets || 0);
+  if (els.gwShards) els.gwShards.textContent = String(g.shards || 0);
+
+  els.gachaMainTabs?.querySelectorAll('.gacha-mtab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.gtab === app.gachaTab);
+  });
+  els.gachaPanelPull?.classList.toggle('hidden', app.gachaTab !== 'pull');
+  els.gachaPanelVault?.classList.toggle('hidden', app.gachaTab !== 'vault');
+  els.gachaPanelShop?.classList.toggle('hidden', app.gachaTab !== 'shop');
+
+  if (app.gachaTab === 'pull') renderGachaPullTab();
+  else if (app.gachaTab === 'vault') renderGachaVaultTab();
+  else renderGachaShopTab();
+}
+
+function renderGachaPullTab() {
+  const g = toySDK.getGacha();
+  const banner = getBanner(app.gachaBannerId);
+
+  if (els.gachaBannerTabs) {
+    els.gachaBannerTabs.innerHTML = GACHA_BANNERS.map((b) => `
+      <button class="gb-tab ${b.id === banner.id ? 'active' : ''}" data-banner="${b.id}" type="button" style="--b-acc:${b.accent}">
+        <span>${escapeHtml(b.short)}</span>
+      </button>
+    `).join('');
+    els.gachaBannerTabs.querySelectorAll('.gb-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.uiClick();
+        app.gachaBannerId = btn.dataset.banner;
+        renderGachaPullTab();
+      });
+    });
+  }
+
+  if (els.gachaStageCard) {
+    els.gachaStageCard.style.setProperty('--b-acc', banner.accent);
+    els.gachaStageCard.style.setProperty('--b-acc2', banner.accent2);
+  }
+  if (els.gscHeroImg) setSafeImgSrc(els.gscHeroImg, banner.heroArt);
+  if (els.gscSubRow) {
+    els.gscSubRow.innerHTML = (banner.subArts || []).map((slot) => `
+      <span class="gsc-sub-ava"><img src="${getArtUrl(slot)}" alt="" /></span>
+    `).join('');
+  }
+  if (els.gscEyebrow) els.gscEyebrow.textContent = banner.eyebrow;
+  if (els.gscName) els.gscName.textContent = banner.name;
+  if (els.gscTag) els.gscTag.textContent = banner.tagline;
+  if (els.gscUpChips) {
+    els.gscUpChips.innerHTML = banner.upIds.slice(0, 6).map((id) => {
+      const c = getGachaCard(id);
+      if (!c) return '';
+      const owned = Boolean(g.owned?.[id]);
+      return `<span class="gsc-up-pill r-${c.rarity} ${owned ? 'owned' : ''}">${c.rarity} · ${escapeHtml(c.short)}${owned ? ' ✓' : ''}</span>`;
+    }).join('');
+  }
+
+  if (els.gpSsrText) els.gpSsrText.textContent = `${g.pitySsr || 0}/20`;
+  if (els.gpUrText) els.gpUrText.textContent = `${g.pityUr || 0}/50`;
+  if (els.gpUrFill) els.gpUrFill.style.width = `${Math.min(100, ((g.pityUr || 0) / 50) * 100)}%`;
+
+  const c1 = getPullCostBreakdown(g, 1);
+  const c10 = getPullCostBreakdown(g, 10);
+  if (els.pullOneCost) els.pullOneCost.textContent = formatPullCostText(c1);
+  if (els.pullTenCost) els.pullTenCost.textContent = formatPullCostText(c10);
+  els.btnPullOne?.classList.toggle('insufficient', !c1.canAfford);
+  els.btnPullTen?.classList.toggle('insufficient', !c10.canAfford);
+}
+
+function renderGachaVaultTab() {
+  const g = toySDK.getGacha();
+  const eqAssist = g.equipped?.assist ? getGachaCard(g.equipped.assist) : null;
+  const eqChips = (g.equipped?.chips || []).map((id) => getGachaCard(id)).filter(Boolean);
+
+  if (els.vaultLoadoutDock) {
+    const assistSlotHtml = eqAssist
+      ? `<button class="vld-slot filled r-${eqAssist.rarity}" data-unequip="assist" type="button">
+           <img src="${getArtUrl(eqAssist.thumb || eqAssist.art)}" alt="" />
+           <div class="vld-meta">
+             <span class="vld-kicker">主助战 · ★${g.owned[eqAssist.id]}</span>
+             <strong>${escapeHtml(eqAssist.short)}</strong>
+           </div>
+           <span class="vld-x">×</span>
+         </button>`
+      : `<div class="vld-slot empty"><span class="vld-kicker">主助战槽</span><strong>未装配</strong></div>`;
+
+    const chipSlotsHtml = [0, 1].map((idx) => {
+      const ch = eqChips[idx];
+      if (!ch) return `<div class="vld-slot chip empty"><span class="vld-kicker">芯片 0${idx + 1}</span><strong>空槽</strong></div>`;
+      return `<button class="vld-slot chip filled r-${ch.rarity}" data-unequip-chip="${ch.id}" type="button">
+        <img src="${getArtUrl(ch.thumb)}" alt="" />
+        <div class="vld-meta">
+          <span class="vld-kicker">芯片 · ★${g.owned[ch.id]}</span>
+          <strong>${escapeHtml(ch.short)}</strong>
+        </div>
+        <span class="vld-x">×</span>
+      </button>`;
+    }).join('');
+
+    els.vaultLoadoutDock.innerHTML = `<div class="vld-row">${assistSlotHtml}${chipSlotsHtml}</div>`;
+    els.vaultLoadoutDock.querySelector('[data-unequip="assist"]')?.addEventListener('click', () => {
+      audio.uiClick();
+      toySDK.equipAssist(null);
+      renderGachaVaultTab();
+      renderTitleGachaStatus();
+    });
+    els.vaultLoadoutDock.querySelectorAll('[data-unequip-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.uiClick();
+        toySDK.toggleEquipChip(btn.dataset.unequipChip);
+        renderGachaVaultTab();
+        renderTitleGachaStatus();
+      });
+    });
+  }
+
+  els.vaultFilterRow?.querySelectorAll('.vf-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.vf === app.vaultFilter);
+  });
+
+  const sorted = [...GACHA_CARD_LIST].sort((a, b) => {
+    const oa = g.owned?.[a.id] ? 1 : 0;
+    const ob = g.owned?.[b.id] ? 1 : 0;
+    if (oa !== ob) return ob - oa;
+    return RARITY_META[b.rarity].order - RARITY_META[a.rarity].order;
+  });
+
+  const filtered = sorted.filter((c) => {
+    if (app.vaultFilter === 'assist') return c.kind === 'assist' || c.kind === 'skin';
+    if (app.vaultFilter === 'chip') return c.kind === 'chip';
+    if (app.vaultFilter === 'owned') return Boolean(g.owned?.[c.id]);
+    return true;
+  });
+
+  if (els.vaultGrid) {
+    els.vaultGrid.innerHTML = filtered.map((c) => {
+      const star = g.owned?.[c.id] || 0;
+      const isEq = g.equipped?.assist === c.id || (g.equipped?.chips || []).includes(c.id);
+      const isSel = app.vaultSelectedId === c.id;
+      return `
+        <button class="v-card r-${c.rarity} ${star > 0 ? 'owned' : 'unowned'} ${isEq ? 'equipped' : ''} ${isSel ? 'selected' : ''}" data-card="${c.id}" type="button">
+          <span class="vc-rar">${c.rarity}</span>
+          ${isEq ? '<span class="vc-eq-tag">出战</span>' : (c.kind === 'skin' ? '<span class="vc-skin-tag">皮肤</span>' : '')}
+          <img class="vc-img" src="${getArtUrl(c.thumb || c.art)}" alt="" decoding="async" />
+          <span class="vc-name">${escapeHtml(c.short)}</span>
+          <span class="vc-star">${star > 0 ? `★${star}` : '未收录'}</span>
+        </button>
+      `;
+    }).join('');
+
+    els.vaultGrid.querySelectorAll('.v-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.uiClick();
+        app.vaultSelectedId = btn.dataset.card;
+        renderGachaVaultTab();
+      });
+    });
+  }
+
+  renderVaultInspect();
+}
+
+function renderVaultInspect() {
+  if (!els.vaultInspect) return;
+  const g = toySDK.getGacha();
+  const card = app.vaultSelectedId ? getGachaCard(app.vaultSelectedId) : null;
+  if (!card) {
+    els.vaultInspect.innerHTML = '<div class="vi-placeholder">点击任意卡牌查看机制详情，已收录卡牌可一键装配出战。</div>';
+    return;
+  }
+  const star = g.owned?.[card.id] || 0;
+  const isEq = g.equipped?.assist === card.id || (g.equipped?.chips || []).includes(card.id);
+  const meta = RARITY_META[card.rarity];
+  const isSkinEquipped = card.kind === 'skin' && app.skin === card.skinId;
+
+  const actionHtml = star > 0
+    ? `<div class="vi-actions">
+         <button class="vi-btn primary" id="btnViEquip" type="button">${isEq ? '卸下外挂' : (card.kind === 'chip' ? '装入芯片槽' : '设为助战')}</button>
+         ${card.kind === 'skin' ? `<button class="vi-btn gold" id="btnViWearSkin" type="button">${isSkinEquipped ? '正穿戴此皮 ✓' : '穿戴此皮肤'}</button>` : ''}
+       </div>`
+    : `<div class="vi-actions">
+         <button class="vi-btn gold" id="btnViGoShop" type="button">粉尘黑市直换 (${meta.exchangeCost}粉)</button>
+       </div>`;
+
+  els.vaultInspect.innerHTML = `
+    <div class="vi-row">
+      <img class="vi-thumb r-${card.rarity}" src="${getArtUrl(card.thumb || card.art)}" alt="" />
+      <div class="vi-body">
+        <div class="vi-head">
+          <span class="vi-rar r-${card.rarity}">${card.rarity}</span>
+          <strong>${escapeHtml(card.name)}</strong>
+          <span class="vi-star">${star > 0 ? `★${star}/5` : '未收录'}</span>
+        </div>
+        <div class="vi-skill"><b>${escapeHtml(card.skillName)}：</b>${escapeHtml(card.describe(Math.max(1, star)))}</div>
+        <div class="vi-quote">${escapeHtml(card.quote)}</div>
+      </div>
+    </div>
+    ${actionHtml}
+  `;
+
+  document.getElementById('btnViEquip')?.addEventListener('click', () => {
+    audio.uiClick();
+    if (card.kind === 'chip') toySDK.toggleEquipChip(card.id);
+    else toySDK.equipAssist(card.id);
+    renderGachaVaultTab();
+    renderTitleGachaStatus();
+    showToast(isEq ? `已卸下「${card.short}」` : `已装配「${card.short}」出战！`, 1800);
+  });
+
+  document.getElementById('btnViWearSkin')?.addEventListener('click', () => {
+    if (!card.skinId) return;
+    audio.levelUp();
+    selectSkin(card.skinId, true);
+    renderGachaVaultTab();
+    showToast(`已换上限定皮肤「${card.short}」！`, 2000);
+  });
+
+  document.getElementById('btnViGoShop')?.addEventListener('click', () => {
+    audio.uiClick();
+    app.gachaTab = 'shop';
+    app.shopFilter = card.rarity;
+    renderGachaModal();
+  });
+}
+
+function renderGachaShopTab() {
+  const g = toySDK.getGacha();
+  els.shopFilterRow?.querySelectorAll('.vf-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.sf === app.shopFilter);
+  });
+
+  const list = [...GACHA_CARD_LIST]
+    .filter((c) => app.shopFilter === 'all' || c.rarity === app.shopFilter)
+    .sort((a, b) => RARITY_META[b.rarity].order - RARITY_META[a.rarity].order);
+
+  if (!els.shopList) return;
+  els.shopList.innerHTML = list.map((c) => {
+    const star = g.owned?.[c.id] || 0;
+    const cost = RARITY_META[c.rarity].exchangeCost;
+    const canBuy = star < 5 && (g.shards || 0) >= cost;
+    const btnText = star >= 5 ? '已满 ★5' : (star === 0 ? `兑换 (${cost}粉)` : `升★${star + 1} (${cost}粉)`);
+    return `
+      <div class="shop-row r-${c.rarity}">
+        <img class="sr-img" src="${getArtUrl(c.thumb || c.art)}" alt="" decoding="async" />
+        <div class="sr-body">
+          <div class="sr-top">
+            <span class="vi-rar r-${c.rarity}">${c.rarity}</span>
+            <strong>${escapeHtml(c.short)}</strong>
+            <span class="sr-tag">${c.kind === 'skin' ? '皮肤+助战' : (c.kind === 'assist' ? '大模型助战' : '调参芯片')}</span>
+            <span class="sr-star">${star > 0 ? `★${star}` : '未拥有'}</span>
+          </div>
+          <div class="sr-desc">${escapeHtml(c.describe(Math.max(1, star)))}</div>
+        </div>
+        <button class="sr-buy-btn ${canBuy ? 'ready' : ''}" data-buy="${c.id}" ${star >= 5 ? 'disabled' : ''} type="button">${btnText}</button>
+      </div>
+    `;
+  }).join('');
+
+  els.shopList.querySelectorAll('.sr-buy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.buy;
+      const res = toySDK.exchangeGachaCard(id);
+      if (!res.ok) {
+        audio.uiClick();
+        showToast(res.reason || '兑换失败');
+        return;
+      }
+      audio.gachaReveal(res.card.rarity);
+      if (res.card.kind === 'skin' && res.isNew) {
+        selectSkin(res.card.skinId, false);
+        showToast(`粉尘兑换成功！已解锁限定皮肤「${res.card.short}」`, 2600);
+      } else {
+        showToast(res.isNew ? `已兑换解锁「${res.card.short}」！` : `「${res.card.short}」升星至 ★${res.newStar}！`, 2400);
+      }
+      renderGachaModal();
+      renderSkinBar();
+      renderTitleGachaStatus();
+    });
+  });
+}
+
+function clearRitualTimers() {
+  (app.ritualTimers || []).forEach((t) => clearTimeout(t));
+  app.ritualTimers = [];
+}
+
+function startGachaPull(count = 1) {
+  const now = performance.now();
+  if (now - (app.lastPullAt || 0) < 450) return;
+  if (els.ritualChargeView && !els.ritualChargeView.classList.contains('hidden')
+    && els.gachaRitualOverlay && !els.gachaRitualOverlay.classList.contains('hidden')) {
+    return;
+  }
+  app.lastPullAt = now;
+  const outcome = toySDK.pullGacha(app.gachaBannerId, count);
+  if (!outcome.ok) {
+    audio.uiClick();
+    showToast(outcome.reason || '算力晶石不足，打一局或领免费福利吧！', 2600);
+    return;
+  }
+  app.lastGachaOutcome = outcome;
+  renderGachaModal();
+  renderSkinBar();
+  renderTitleGachaStatus();
+  runGachaRitual(outcome);
+}
+
+function ensureRitualVfx() {
+  if (!ritualVfx && els.ritualCanvas) {
+    ritualVfx = new GachaRitualVFX(els.ritualCanvas);
+  }
+  return ritualVfx;
+}
+
+function renderSpotlightCard(rec, isSingle = false) {
+  if (!els.rrSpotlight || !rec) return;
+  const c = rec.card;
+  const statusHtml = rec.isNew
+    ? `<span class="rrs-new">${c.kind === 'skin' ? 'NEW 皮肤' : 'NEW!'}</span>`
+    : `<span class="rrs-star">★${rec.newStar}${rec.shardsGained ? ` · +${rec.shardsGained}粉` : ''}</span>`;
+  els.rrSpotlight.className = `rr-spotlight r-${rec.rarity}${isSingle ? ' is-single' : ''}`;
+  els.rrSpotlight.style.setProperty('--spot-acc', c.accent || RARITY_META[rec.rarity]?.color || '#38BDF8');
+  els.rrSpotlight.innerHTML = `
+    <div class="rrs-hero-stage">
+      <div class="rrs-aura"></div>
+      <div class="rrs-halo"></div>
+      <img class="rrs-hero-art" src="${getArtUrl(c.art || c.thumb)}" alt="${escapeHtml(c.short)}" />
+    </div>
+    <div class="rrs-plate">
+      <div class="rrs-top">
+        <span class="vi-rar r-${rec.rarity}">${rec.rarity}</span>
+        <strong class="rrs-name">${escapeHtml(c.name)}</strong>
+        <span class="rrs-status">${statusHtml}</span>
+      </div>
+      <div class="rrs-skill"><b>${escapeHtml(c.skillName)}</b>：${escapeHtml(c.describe(rec.newStar))}</div>
+      ${isSingle && c.quote ? `<div class="rrs-quote">${escapeHtml(c.quote)}</div>` : ''}
+    </div>
+  `;
+}
+
+function runGachaRitual(outcome) {
+  clearRitualTimers();
+  const results = outcome.results || [];
+  els.gachaRitualOverlay?.classList.remove('hidden');
+  els.ritualChargeView?.classList.remove('hidden');
+  els.ritualHeroView?.classList.add('hidden');
+  els.ritualRevealView?.classList.add('hidden');
+  els.ritualFakeoutBanner?.classList.add('hidden');
+  els.ritualFakeoutBanner?.classList.remove('override');
+
+  if (els.ritualCaptionText) {
+    const temp = (1.12 + Math.random() * 0.28).toFixed(2);
+    els.ritualCaptionText.textContent = `TEMP ${temp} // ${outcome.banner.short} · 算力星门跃迁中…`;
+  }
+
+  // Build Hero Arrival highlight queue: all UR then SSR for 10-pull, or single pulled card for 1-pull
+  if (results.length === 1) {
+    app.heroQueue = [results[0]];
+  } else {
+    app.heroQueue = results
+      .filter((r) => r.rarity === 'UR' || r.rarity === 'SSR')
+      .sort((a, b) => RARITY_META[b.rarity].order - RARITY_META[a.rarity].order);
+  }
+  app.heroIdx = 0;
+
+  // Warm up highlight & card art while warp animation plays
+  results.forEach((r) => {
+    const slot = r.card?.art || r.card?.thumb;
+    if (slot) loadArtImage(slot, { retries: 1, timeoutMs: 2500 });
+  });
+
+  audio.gachaCharge();
+
+  const vfx = ensureRitualVfx();
+  if (vfx) {
+    vfx.startWarp({
+      rarity: outcome.bestRarity,
+      fakeout: outcome.triggerFakeout,
+      count: results.length,
+      onFakeoutCue() {
+        if (els.rfbCode) els.rfbCode.textContent = 'HTTP 429 // SERVER BUSY';
+        if (els.rfbMsg) els.rfbMsg.textContent = '服务器繁忙，请稍后再试…？';
+        els.ritualFakeoutBanner?.classList.remove('hidden');
+        if (els.ritualCaptionText) els.ritualCaptionText.textContent = 'WARN 429 // 推理限流降级检测…？';
+        audio.gachaFakeout();
+      },
+      onCrackCue() {
+        els.ritualFakeoutBanner?.classList.add('override');
+        if (els.rfbCode) els.rfbCode.textContent = '[PTX OVERRIDE] 绕过 429 限流!!';
+        if (els.rfbMsg) {
+          els.rfbMsg.textContent = outcome.bestRarity === 'UR'
+            ? '671B 虹彩奇点强制破壁降临！'
+            : '鎏金满血权重强行拉满！';
+        }
+        if (els.ritualCaptionText) {
+          els.ritualCaptionText.textContent = `[PTX OVERRIDE] ${outcome.bestRarity} 满血权重锁死!!`;
+        }
+      },
+      onBurst() {
+        audio.gachaReveal(outcome.bestRarity);
+        if (els.ritualCaptionText && !outcome.triggerFakeout) {
+          els.ritualCaptionText.textContent = outcome.bestRarity === 'UR'
+            ? 'SINGULARITY // 671B 虹彩奇点降临!!'
+            : (outcome.bestRarity === 'SSR' ? 'FULL PRECISION // 鎏金高能信号锁定!' : 'STREAM LOCKED // 模型权重解码完成');
+        }
+      },
+      onComplete() {
+        if (app.heroQueue.length > 0) {
+          showHeroArrival(outcome, 0);
+        } else {
+          showRitualReveal(outcome);
+        }
+      }
+    });
+    requestAnimationFrame(() => vfx.resize());
+  } else {
+    showRitualReveal(outcome);
+  }
+}
+
+function showHeroArrival(outcome, idx) {
+  clearRitualTimers();
+  const rec = app.heroQueue[idx];
+  if (!rec) {
+    showRitualReveal(outcome);
+    return;
+  }
+  app.heroIdx = idx;
+  app.heroShownAt = performance.now();
+
+  const c = rec.card;
+  els.ritualChargeView?.classList.add('hidden');
+  els.ritualRevealView?.classList.add('hidden');
+  if (els.ritualHeroView) {
+    els.ritualHeroView.dataset.rarity = rec.rarity;
+    els.ritualHeroView.classList.remove('hidden');
+  }
+
+  const vfx = ensureRitualVfx();
+  if (vfx) {
+    vfx.setAmbient(rec.rarity);
+    vfx.pulseAmbient(rec.rarity);
+  }
+  audio.gachaReveal(rec.rarity);
+
+  if (els.rhCounter) {
+    const total = app.heroQueue.length;
+    els.rhCounter.textContent = total > 1
+      ? `${rec.rarity} ARRIVAL ${idx + 1}/${total}`
+      : `${rec.rarity} // MODEL ARRIVAL`;
+  }
+
+  if (els.rhArtImg) {
+    els.rhArtImg.style.animation = 'none';
+    setSafeImgSrc(els.rhArtImg, c.art || c.thumb);
+    void els.rhArtImg.offsetWidth;
+    els.rhArtImg.style.animation = '';
+  }
+  if (els.rhPlate) {
+    els.rhPlate.style.animation = 'none';
+    void els.rhPlate.offsetWidth;
+    els.rhPlate.style.animation = '';
+  }
+  if (els.rhRarSeal) els.rhRarSeal.textContent = rec.rarity;
+  if (els.rhFaction) els.rhFaction.textContent = c.faction || (c.kind === 'skin' ? '限定皮肤' : '算力伙伴');
+  if (els.rhStatusTag) {
+    els.rhStatusTag.classList.toggle('dup', !rec.isNew);
+    els.rhStatusTag.textContent = rec.isNew
+      ? (c.kind === 'skin' ? 'NEW 皮肤!' : 'NEW!')
+      : `★${rec.newStar}${rec.shardsGained ? ` · +${rec.shardsGained}粉` : ''}`;
+  }
+  if (els.rhName) els.rhName.textContent = c.name;
+  if (els.rhSkill) {
+    els.rhSkill.innerHTML = `<b>${escapeHtml(c.skillName)}</b>：${escapeHtml(c.describe(rec.newStar))}`;
+  }
+  if (els.rhQuote) els.rhQuote.textContent = c.quote || '';
+}
+
+function showRitualReveal(outcome) {
+  clearRitualTimers();
+  els.ritualChargeView?.classList.add('hidden');
+  els.ritualHeroView?.classList.add('hidden');
+  els.ritualRevealView?.classList.remove('hidden');
+
+  const vfx = ensureRitualVfx();
+  if (vfx) {
+    vfx.setAmbient(outcome.bestRarity);
+    requestAnimationFrame(() => vfx.resize());
+  }
+
+  const results = outcome.results || [];
+  const isSingle = results.length === 1;
+  const totalShards = results.reduce((sum, r) => sum + (r.shardsGained || 0), 0);
+  if (els.rrBannerName) els.rrBannerName.textContent = `${outcome.banner.name} // ${isSingle ? '单抽' : '十连'}出货`;
+  if (els.rrCountPill) {
+    els.rrCountPill.textContent = isSingle
+      ? '×1'
+      : (totalShards > 0 ? `×${results.length} · +${totalShards}粉` : `×${results.length}`);
+  }
+
+  const urN = results.filter((r) => r.rarity === 'UR').length;
+  const ssrN = results.filter((r) => r.rarity === 'SSR').length;
+  if (els.rrTitle) {
+    if (urN > 0) els.rrTitle.textContent = `虹彩奇点降临！(UR ×${urN}${ssrN ? ` · SSR ×${ssrN}` : ''})`;
+    else if (ssrN > 0) els.rrTitle.textContent = `鎏金满血出货！(SSR ×${ssrN})`;
+    else els.rrTitle.textContent = isSingle ? `炼丹出货 · ${results[0].card.short}` : '十连炼丹出货总览';
+  }
+
+  // Spotlight top pull by default (preferring NEW / skin on ties); clicking any tile swaps hero & poster star
+  const bestIdx = pickDefaultFeaturedIndex(results);
+  app.selectedRevealIdx = bestIdx;
+  if (results[bestIdx]) {
+    renderSpotlightCard(results[bestIdx], isSingle);
+  } else {
+    els.rrSpotlight?.classList.add('hidden');
+  }
+
+  if (els.rrGrid) {
+    els.rrGrid.classList.toggle('hidden', isSingle);
+    if (isSingle) {
+      els.rrGrid.innerHTML = '';
+    } else {
+      els.rrGrid.innerHTML = results.map((rec, idx) => {
+        const c = rec.card;
+        const artClass = c.kind === 'skin' ? 'pc-art' : 'pc-art art-cutout';
+        return `
+          <button class="pull-card r-${rec.rarity} ${idx === bestIdx ? 'focused' : ''}" data-idx="${idx}" type="button" title="${escapeHtml(c.name)}" style="--enter-delay:${idx * 44}ms;--card-acc:${c.accent || '#38BDF8'}">
+            <img class="${artClass}" src="${getArtUrl(c.art || c.thumb)}" alt="${escapeHtml(c.short)}" />
+            <div class="pc-top">
+              <span class="pc-rar">${rec.rarity}</span>
+              ${rec.isNew ? '<span class="pc-new">NEW</span>' : ''}
+            </div>
+            <div class="pc-bar"></div>
+          </button>
+        `;
+      }).join('');
+
+      const cards = [...els.rrGrid.querySelectorAll('.pull-card')];
+      cards.forEach((el, idx) => {
+        el.addEventListener('click', () => {
+          const rec = results[idx];
+          if (!rec) return;
+          app.selectedRevealIdx = idx;
+          cards.forEach((cEl) => cEl.classList.toggle('focused', cEl === el));
+          renderSpotlightCard(rec, false);
+          audio.gachaFlip(rec.rarity);
+          ritualVfx?.pulseAmbient(rec.rarity);
+        });
+      });
+
+      // Subtle crisp chime accent as tiles stagger in
+      app.ritualTimers.push(setTimeout(() => {
+        audio.gachaFlip(outcome.bestRarity);
+      }, 120));
+    }
+  }
+
+  const againCount = isSingle ? 1 : 10;
+  const g = toySDK.getGacha();
+  const nextCost = getPullCostBreakdown(g, againCount);
+  if (els.btnRitualPoster) {
+    els.btnRitualPoster.textContent = isSingle ? '生成单抽晒卡图' : '生成十连晒卡图';
+  }
+  if (els.rrAgainText) {
+    els.rrAgainText.textContent = `${isSingle ? '再来单抽' : '再来十连'} (${formatPullCostText(nextCost)})`;
+  }
+}
+
+async function renderGachaPosterPreview(silent = false) {
+  if (!app.lastGachaOutcome) return;
+  const seq = (app.posterRenderSeq || 0) + 1;
+  app.posterRenderSeq = seq;
+  const isSingle = (app.lastGachaOutcome.results || []).length === 1;
+  if (!silent) {
+    showToast(isSingle ? '正在渲染高清单抽出货图…' : '正在渲染高清十连晒卡战报…', 1400);
+  }
+  try {
+    const profile = toySDK.getUserProfile();
+    const url = await withTimeout(
+      renderGachaPosterDataURL(app.lastGachaOutcome, profile, toySDK.getGacha(), { featuredIndex: app.selectedRevealIdx }),
+      8000,
+      ''
+    );
+    if (seq !== app.posterRenderSeq) return;
+    if (url) {
+      app.lastGachaPosterUrl = url;
+      if (els.gachaPosterImg) els.gachaPosterImg.src = url;
+      clearTimeout(app.toastTimer);
+      els.toast?.classList.add('hidden');
+    } else {
+      showToast('晒卡图生成超时，请关闭后重试');
+    }
+  } catch (err) {
+    console.error('[DeepWhale Gacha Poster Error]', err);
+    showToast('晒卡图生成失败，请重试');
+  }
+}
+
+function renderGachaPosterPicker() {
+  if (!els.gachaPosterPicker || !app.lastGachaOutcome) return;
+  const results = app.lastGachaOutcome.results || [];
+  if (results.length <= 1) {
+    els.gachaPosterPicker.classList.add('hidden');
+    els.gachaPosterPicker.innerHTML = '';
+    return;
+  }
+  els.gachaPosterPicker.classList.remove('hidden');
+  els.gachaPosterPicker.innerHTML = results.map((rec, idx) => `
+    <button class="gp-pick-btn r-${rec.rarity} ${idx === app.selectedRevealIdx ? 'active' : ''}" data-idx="${idx}" type="button" title="切换 C 位：${escapeHtml(rec.card.name)}">
+      <img src="${getArtUrl(rec.card.thumb || rec.card.art)}" alt="${escapeHtml(rec.card.short)}" />
+    </button>
+  `).join('');
+
+  els.gachaPosterPicker.querySelectorAll('.gp-pick-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.idx);
+      if (Number.isNaN(idx) || idx === app.selectedRevealIdx) return;
+      audio.uiClick();
+      app.selectedRevealIdx = idx;
+      // Sync live reveal selection behind modal too
+      const rec = results[idx];
+      if (rec) {
+        renderSpotlightCard(rec, false);
+        els.rrGrid?.querySelectorAll('.pull-card').forEach((el, i) => el.classList.toggle('focused', i === idx));
+      }
+      els.gachaPosterPicker.querySelectorAll('.gp-pick-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      renderGachaPosterPreview(true);
+    });
+  });
+}
+
+async function openGachaPoster() {
+  if (!app.lastGachaOutcome) return;
+  const isSingle = (app.lastGachaOutcome.results || []).length === 1;
+  if (els.gachaPosterTitle) {
+    els.gachaPosterTitle.textContent = isSingle ? '单抽出货长图' : '十连晒卡长图';
+  }
+  els.gachaPosterModal?.classList.remove('hidden');
+  renderGachaPosterPicker();
+  await renderGachaPosterPreview(false);
 }
 
 /* =========================================================================
@@ -1474,6 +2520,9 @@ function fitViewport() {
     shell.style.transform = 'none';
   }
   if (engine) engine.resize();
+  if (ritualVfx && els.gachaRitualOverlay && !els.gachaRitualOverlay.classList.contains('hidden')) {
+    ritualVfx.resize();
+  }
 }
 
 async function boot() {
@@ -1493,50 +2542,100 @@ async function boot() {
     if (msg && bootStatus) bootStatus.textContent = msg;
   };
 
-  setBootProgress(12, '正在连接平台环境…');
-  await toySDK.init();
-  await toySDK.checkFollowUp();
-  app.skin = toySDK.getSkin();
-
-  setBootProgress(20, '正在加载首屏核心美术…');
-  await preloadBootArt(app.skin, (ratio, done, total) => {
-    setBootProgress(20 + ratio * 75, `正在加载首屏核心美术 (${done}/${total})…`);
+  const diffBar = document.getElementById('diffBar');
+  const syncDifficultyPills = () => {
+    diffBar?.querySelectorAll('.diff-pill').forEach((b) => {
+      b.classList.toggle('active', (b.dataset.diff || 'normal') === app.difficulty);
+    });
+  };
+  const applySavePreferencesToApp = () => {
+    app.skin = toySDK.getSkin();
+    app.difficulty = toySDK.getDifficulty();
+    audio.setMuted(toySDK.getMuted(), false);
+    const cloudCustom = toySDK.getCustomStarter();
+    if (Array.isArray(cloudCustom) && cloudCustom.length === 3 && cloudCustom.every((id) => RUNE_DEFS[id] && RUNE_DEFS[id].kind !== 'relic') && cloudCustom.some((id) => RUNE_DEFS[id]?.kind === 'core')) {
+      app.customStarterRunes = cloudCustom;
+      app.customDraftRunes = [...cloudCustom];
+    }
+    const savedStarterId = toySDK.getStarterId(STARTER_LOADOUTS[0].id);
+    if (savedStarterId === 'custom' || STARTER_LOADOUTS.some((s) => s.id === savedStarterId)) {
+      app.starterId = savedStarterId;
+    }
+  };
+  let bootFinished = false;
+  toySDK.onHydrated(() => {
+    if (!bootFinished) return;
+    applySavePreferencesToApp();
+    syncDifficultyPills();
+    syncMuteIcons();
+    if (!engine?.running) {
+      renderSkinBar();
+      applySkinVisuals(false);
+      renderTitleGachaStatus();
+      renderTitleStarters();
+    }
+    if (els.gachaModal && !els.gachaModal.classList.contains('hidden')) {
+      renderGachaModal();
+    }
+    if (els.skinRevealModal && !els.skinRevealModal.classList.contains('hidden')) {
+      renderRevealPoster(app.revealedSkin || 'ascend');
+    }
   });
 
-  const bgTitle = getArtUrl('bg-title');
-  if (bgTitle) els.titleBg.style.backgroundImage = `url("${bgTitle}")`;
+  try {
+    setBootProgress(12, '正在连接平台环境…');
+    await withTimeout(toySDK.init(), 3500, null);
+    await withTimeout(toySDK.checkFollowUp(), 2000, false);
+    applySavePreferencesToApp();
 
-  const icoTrophy = document.getElementById('icoTitleTrophy');
-  const icoShield = document.getElementById('icoHudShield');
-  const icoUlt = document.getElementById('ultIconSlot');
-  if (icoTrophy) icoTrophy.innerHTML = renderIconHtml('icon-trophy', '', 'hud-art-icon');
-  if (icoShield) icoShield.innerHTML = renderIconHtml('icon-shield', 'HP', 'hud-art-icon');
-  if (els.btnOpenWorkshop) els.btnOpenWorkshop.innerHTML = renderIconHtml('icon-wand', '链', 'hud-btn-art');
-  if (icoUlt) icoUlt.innerHTML = renderIconHtml('icon-ultimate', 'R1', 'ult-icon-img');
+    setBootProgress(20, '正在加载首屏核心美术…');
+    await withTimeout(
+      preloadBootArt(app.skin, (ratio, done, total) => {
+        setBootProgress(20 + ratio * 75, `正在加载首屏核心美术 (${done}/${total})…`);
+      }),
+      6000,
+      null
+    );
 
-  renderSkinBar();
-  applySkinVisuals(false);
-  renderTitleStarters();
-  syncMuteIcons();
-  audio.setBgmMode('title');
+    const bgTitle = getArtUrl('bg-title');
+    if (bgTitle) els.titleBg.style.backgroundImage = `url("${bgTitle}")`;
 
-  // Ensure hero standing image is decoded before revealing title screen
-  await loadArtImage(getSkinDef(app.skin).standing);
-  setBootProgress(100, '算力回路就绪！');
-  if (bootLoader) {
-    bootLoader.classList.add('leaving');
-    setTimeout(() => bootLoader.classList.add('hidden'), 380);
+    const icoTrophy = document.getElementById('icoTitleTrophy');
+    const icoShield = document.getElementById('icoHudShield');
+    const icoUlt = document.getElementById('ultIconSlot');
+    if (icoTrophy) icoTrophy.innerHTML = renderIconHtml('icon-trophy', '', 'hud-art-icon');
+    if (icoShield) icoShield.innerHTML = renderIconHtml('icon-shield', 'HP', 'hud-art-icon');
+    if (els.btnOpenWorkshop) els.btnOpenWorkshop.innerHTML = renderIconHtml('icon-wand', '链', 'hud-btn-art');
+    if (icoUlt) icoUlt.innerHTML = renderIconHtml('icon-ultimate', 'R1', 'ult-icon-img');
+
+    renderSkinBar();
+    applySkinVisuals(false);
+    renderTitleGachaStatus();
+    renderTitleStarters();
+    syncDifficultyPills();
+    syncMuteIcons();
+    audio.setBgmMode('title');
+
+    // Ensure hero standing image is decoded before revealing title screen (bounded timeout)
+    await withTimeout(loadArtImage(getSkinDef(app.skin).standing, { retries: 1, timeoutMs: 2500 }), 2600, null);
+  } finally {
+    bootFinished = true;
+    setBootProgress(100, '算力回路就绪！');
+    if (bootLoader) {
+      bootLoader.classList.add('leaving');
+      setTimeout(() => bootLoader.classList.add('hidden'), 380);
+    }
   }
   // Gently preload battle & remaining art in background with low concurrency
   startBackgroundArtPreload(app.skin);
 
   // Difficulty Selector
-  const diffBar = document.getElementById('diffBar');
-  diffBar.querySelectorAll('.diff-pill').forEach((btn) => {
+  diffBar?.querySelectorAll('.diff-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       audio.uiClick();
       app.difficulty = btn.dataset.diff || 'normal';
-      diffBar.querySelectorAll('.diff-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      toySDK.setDifficulty(app.difficulty);
+      syncDifficultyPills();
     });
   });
 
@@ -1611,6 +2710,20 @@ async function boot() {
       els.hudHpFill.dataset.low = hpPct < 35 ? '1' : '0';
       if (els.hudHpTrail) els.hudHpTrail.style.width = `${hpPct}%`;
       els.hudHpText.textContent = `${h.hp}/${h.maxHp}`;
+      if (els.hudShieldPill) {
+        const maxS = h.maxShields || 0;
+        const curS = h.shields || 0;
+        const showShield = maxS > 0 || curS > 0;
+        els.hudShieldPill.classList.toggle('hidden', !showShield);
+        if (showShield) {
+          els.hudShieldPill.dataset.lv = String(Math.min(3, curS));
+          const cooling = curS > 0 && (h.shieldCd || 0) > 0.05;
+          els.hudShieldPill.classList.toggle('cooling', cooling);
+          els.hudShieldPill.textContent = cooling
+            ? `盾${curS}·${Math.ceil(h.shieldCd)}s`
+            : `盾${curS}/${Math.max(1, maxS)}`;
+        }
+      }
       els.hudLvText.textContent = `LV.${h.level}`;
       if (els.hudFormBadge) {
         const tier = h.formTier || 1;
@@ -1669,6 +2782,19 @@ async function boot() {
         els.bossHud.classList.remove('enraged');
       }
     },
+    shouldAutoConvertUpgrade({ isBossMajor = false } = {}) {
+      const st = getUpgradePoolState({
+        wave: engine?.wave || 1,
+        maxSlots: app.maxSlots,
+        currentSlots: app.wandSlots,
+        backpack: app.backpack,
+        shieldGenLv: engine?.shieldGenLv || 0
+      });
+      if (isBossMajor && app.maxSlots < 10) return false;
+      if (st.fullyExhausted) return true;
+      if (app.autoConvertUpgrades && st.wandAllMaxed) return true;
+      return false;
+    },
     onLevelUp({ reason, bonusSlot, evolution, nextForm, level }) {
       if (bonusSlot && app.maxSlots < 10) {
         app.maxSlots += 1;
@@ -1679,12 +2805,16 @@ async function boot() {
       openUpgradeModal(reason, evolution || null, nextForm || null, level || engine.level || 1);
     },
     onDefeatImpact() {
+      app.returnToUpgradeAfterWorkshop = false;
       els.upgradeModal.classList.add('hidden');
       els.workshopModal.classList.add('hidden');
       els.pauseModal.classList.add('hidden');
       els.codexModal.classList.add('hidden');
       els.guideModal.classList.add('hidden');
       els.cutinOverlay.classList.add('hidden');
+    },
+    onAutoPause() {
+      openPauseMenu();
     },
     onRunEnd(res) {
       handleRunEnd(res);
@@ -1722,9 +2852,22 @@ async function boot() {
     audio.uiClick();
     const res = toySDK.redeemMemeCode(els.eggCodeInput?.value);
     if (res.ok) {
-      unlockAndEquipMemeSkin(app.revealedSkin || 'ascend', `暗号「${res.code}」对上啦！整活梁圣已归队～`);
+      if (els.eggCodeInput) els.eggCodeInput.value = '';
+      if (res.isDemo) {
+        audio.gachaReveal('UR');
+        showToast(`畅玩演示包生效！+${res.tokens.toLocaleString()} 算力 · +${res.tickets} 券 · +${res.shards} 粉尘`, 3000);
+      } else {
+        audio.gachaTicket();
+        const pulls = Math.round(res.tokens / PULL_COST);
+        showToast(`暗号「${res.code}」生效！+${res.tokens} 算力 (${pulls}连) 已入账（已兑 ${res.claimedCount} 个）`, 2800);
+      }
+      renderRevealPoster(app.revealedSkin || 'ascend');
+      renderTitleGachaStatus();
+      renderGachaModal();
+    } else if (res.already) {
+      showToast(`暗号「${res.code}」已经领过啦，换一个不同暗号还能继续领！`, 2400);
     } else {
-      showToast('暗号没对上，去 UP 主视频简介或置顶评论看看？', 2400);
+      showToast('暗号没对上，试试视频置顶评论里的关键词（如 950 / 梁圣 / PTX）', 2400);
     }
   };
   els.btnRedeemEggCode?.addEventListener('click', handleRedeemCode);
@@ -1738,23 +2881,200 @@ async function boot() {
     audio.uiClick();
     const res = await toySDK.requestFollowUp();
     if (res?.ok) {
-      unlockAndEquipMemeSkin(app.revealedSkin || 'ascend', '谢啦朋友！两套整活梁圣已永久入库～');
+      audio.gachaReveal('UR');
+      renderRevealPoster(app.revealedSkin || 'ascend');
+      renderTitleGachaStatus();
+      renderGachaModal();
+      showToast('感谢关注！大气 50 抽大礼包 (+8000 算力，必出 UR) 已入账！', 3000);
     } else {
-      showToast('关注一下 UP 主就能直接掀开黑影啦～');
+      showToast('关注 UP 主就能白嫖 50 抽免费大礼包（稳出 UR）哦～');
     }
   });
   els.btnCheckFollowUp?.addEventListener('click', async () => {
     audio.uiClick();
+    const alreadyClaimed = Boolean(toySDK.getGacha().claimedGifts?.follow);
     let ok = await toySDK.checkFollowUp();
     if (!ok && toySDK.isMock) {
       toySDK.setFollowedUp(true);
       ok = true;
     }
     if (ok) {
-      unlockAndEquipMemeSkin(app.revealedSkin || 'ascend', '刷到关注啦！整活梁圣直接带走～');
+      toySDK.claimFollowGift();
+      audio.gachaTicket();
+      renderRevealPoster(app.revealedSkin || 'ascend');
+      renderTitleGachaStatus();
+      renderGachaModal();
+      showToast(alreadyClaimed ? '关注 50 抽礼包已入账，快去炼丹池开抽吧！' : '刷到关注啦！50 抽大礼包 (+8000 算力，必出 UR) 已发放！', 2800);
     } else {
-      showToast('还没刷到关注呢，也可以用暗号或打赢第 10 关解锁～');
+      showToast('还没刷到关注呢，也可以输入暗号领连抽哦～');
     }
+  });
+  els.btnRevealGoGacha?.addEventListener('click', () => {
+    audio.uiClick();
+    els.skinRevealModal?.classList.add('hidden');
+    openGachaModal('pull', 'open_meme');
+  });
+
+  // Gacha Hub, Ritual, Loadout & Poster Event Wiring
+  els.btnTitleGacha?.addEventListener('click', () => {
+    audio.uiClick();
+    openGachaModal('pull');
+  });
+  els.gachaLoadoutStrip?.addEventListener('click', () => {
+    audio.uiClick();
+    const hasOwned = Object.keys(toySDK.getGacha().owned || {}).length > 0;
+    openGachaModal(hasOwned ? 'vault' : 'pull');
+  });
+  els.btnResultGoGacha?.addEventListener('click', () => {
+    audio.uiClick();
+    openGachaModal('pull');
+  });
+  els.btnCloseGacha?.addEventListener('click', () => {
+    audio.uiClick();
+    closeGachaModal();
+  });
+  els.btnGachaOpenGifts?.addEventListener('click', () => {
+    audio.uiClick();
+    openSkinRevealModal('ascend');
+  });
+  els.gachaMainTabs?.querySelectorAll('.gacha-mtab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.uiClick();
+      app.gachaTab = btn.dataset.gtab || 'pull';
+      renderGachaModal();
+    });
+  });
+  els.btnGachaRates?.addEventListener('click', () => {
+    audio.uiClick();
+    els.gachaRatesDrawer?.classList.toggle('hidden');
+  });
+  els.btnPullOne?.addEventListener('click', () => startGachaPull(1));
+  els.btnPullTen?.addEventListener('click', () => startGachaPull(10));
+  els.vaultFilterRow?.querySelectorAll('.vf-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.uiClick();
+      app.vaultFilter = btn.dataset.vf || 'all';
+      renderGachaVaultTab();
+    });
+  });
+  els.shopFilterRow?.querySelectorAll('.vf-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.uiClick();
+      app.shopFilter = btn.dataset.sf || 'all';
+      renderGachaShopTab();
+    });
+  });
+  els.btnRitualSkip?.addEventListener('click', () => {
+    if (!app.lastGachaOutcome) return;
+    audio.uiClick();
+    showRitualReveal(app.lastGachaOutcome);
+  });
+  els.btnHeroSkipAll?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!app.lastGachaOutcome) return;
+    audio.uiClick();
+    showRitualReveal(app.lastGachaOutcome);
+  });
+  els.ritualHeroView?.addEventListener('click', () => {
+    if (!app.lastGachaOutcome) return;
+    if (performance.now() - (app.heroShownAt || 0) < 220) return;
+    audio.uiClick();
+    const nextIdx = (app.heroIdx || 0) + 1;
+    if (nextIdx < (app.heroQueue?.length || 0)) {
+      showHeroArrival(app.lastGachaOutcome, nextIdx);
+    } else {
+      showRitualReveal(app.lastGachaOutcome);
+    }
+  });
+  els.btnRitualBack?.addEventListener('click', () => {
+    clearRitualTimers();
+    ritualVfx?.stop();
+    audio.uiClick();
+    els.gachaRitualOverlay?.classList.add('hidden');
+    renderGachaModal();
+    renderSkinBar();
+    renderTitleGachaStatus();
+  });
+  els.btnRitualAgain?.addEventListener('click', () => {
+    const cnt = app.lastGachaOutcome?.results?.length === 1 ? 1 : 10;
+    startGachaPull(cnt);
+  });
+  els.btnRitualPoster?.addEventListener('click', () => {
+    audio.uiClick();
+    openGachaPoster();
+  });
+  els.btnCloseGachaPoster?.addEventListener('click', () => {
+    audio.uiClick();
+    els.gachaPosterModal?.classList.add('hidden');
+  });
+  els.btnCopyGachaText?.addEventListener('click', async () => {
+    if (!app.lastGachaOutcome) return;
+    audio.uiClick();
+    const res = app.lastGachaOutcome.results || [];
+    const isSingle = res.length === 1;
+    const urList = res.filter((r) => r.rarity === 'UR').map((r) => r.card.short);
+    const ssrList = res.filter((r) => r.rarity === 'SSR').map((r) => r.card.short);
+    const summary = urList.length
+      ? `${isSingle ? '单抽奇迹！' : ''}虹彩 UR 降临：${urList.join('、')}${ssrList.length ? ` + SSR ${ssrList.join('、')}` : ''}！`
+      : (ssrList.length
+        ? `${isSingle ? '单抽出金！' : ''}鎏金出货：${ssrList.join('、')}！`
+        : (isSingle
+          ? `单抽收获 ${res[0]?.rarity || 'R'}「${res[0]?.card?.short || ''}」，保底正在路上！`
+          : '十连保底紫气东来，下次必出虹彩 B200！'));
+    const txt = `《深度拼装：大肥鱼单挑大模型》炼丹${isSingle ? '单抽' : '十连'}战报\n${summary}\n卡池：${app.lastGachaOutcome.banner.name} | 累计 ${toySDK.getGacha().totalPulls} 抽\n#深度拼装 #大肥鱼 #大模型炼丹抽卡 #BilibiliToy`;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast(isSingle ? '已复制单抽欧气文案！' : '已复制十连欧气战报文案！');
+    } catch (_) {
+      showToast('长按上方晒卡图即可保存分享');
+    }
+  });
+  els.btnDownloadGachaPoster?.addEventListener('click', () => {
+    if (!app.lastGachaPosterUrl) return;
+    audio.uiClick();
+    const results = app.lastGachaOutcome?.results || [];
+    const isSingle = results.length === 1;
+    const heroName = results[app.selectedRevealIdx]?.card?.short || app.lastGachaOutcome?.bestRarity || 'SSR';
+    const a = document.createElement('a');
+    a.href = app.lastGachaPosterUrl;
+    a.download = `大肥鱼炼丹${isSingle ? '单抽' : '十连'}战报_${heroName}.png`;
+    a.click();
+  });
+
+  // Cursor Assist: Tab Free Reroll button inside Upgrade Modal
+  els.btnUpgradeReroll?.addEventListener('click', () => {
+    if ((app.upgradeRerollsLeft || 0) <= 0) return;
+    app.upgradeRerollsLeft -= 1;
+    audio.gachaFlip('SSR');
+    renderUpgradeChoices();
+    showToast('Cursor Tab 自动补全 · 已刷新三选一词条！', 1800);
+  });
+
+  // Max-Star Upgrade Overflow Convert + Auto-Skip Toggle
+  els.btnUpgradeConvert?.addEventListener('click', () => {
+    if (els.upgradeModal.classList.contains('hidden')) return;
+    const res = engine.applyOverflowSupply('跳过转化');
+    els.upgradeModal.classList.add('hidden');
+    engine.setPaused(false);
+    showToast(res.dmgAdded
+      ? `已转化为补给：全伤 +3% (${res.stacks}/${res.maxStacks}) · 奥义 +25% · +50算力`
+      : '已转化为补给：防线 +10 HP · 奥义 +25% · +50算力', 2200);
+  });
+  els.btnToggleAutoConvert?.addEventListener('click', () => {
+    audio.uiClick();
+    app.autoConvertUpgrades = !app.autoConvertUpgrades;
+    syncAutoConvertButtons();
+    showToast(app.autoConvertUpgrades
+      ? '已开启自动转化：后续宝箱/升级直接转补给不再弹窗（暂停菜单可关闭）'
+      : '已关闭自动转化：恢复正常三选一弹窗', 2400);
+  });
+  els.btnPauseAutoConvert?.addEventListener('click', () => {
+    audio.uiClick();
+    app.autoConvertUpgrades = !app.autoConvertUpgrades;
+    syncAutoConvertButtons();
+    showToast(app.autoConvertUpgrades
+      ? '已开启满星自动转化（免弹窗）'
+      : '已关闭自动转化，下次升级/宝箱将恢复选卡', 2200);
   });
 
   // Title hero left/right swipe & arrow skin switching
@@ -1769,7 +3089,7 @@ async function boot() {
   let swipeTracking = false;
   els.titleScreen?.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) return;
-    if (e.target.closest('#skinBar, #starterGrid, #diffBar, button, input')) {
+    if (e.target.closest('#skinBar, #starterGrid, #diffBar, #gachaLoadoutStrip, button, input')) {
       swipeTracking = false;
       return;
     }
@@ -1787,21 +3107,25 @@ async function boot() {
     }
   }, { passive: true });
 
-  // Hidden Easter Egg: Tap the cover character 5 times to unlock meme skins!
+  // Hidden Easter Egg: Tap the cover character 5 times to claim 5-pull bonus Tokens!
   let heroTapCount = 0;
   let heroTapTimer = 0;
   els.titleHeroImg?.addEventListener('click', () => {
-    if (!isSkinLocked('ascend')) return;
+    if (toySDK.getGacha().claimedGifts?.eggTap) return;
     heroTapCount += 1;
     clearTimeout(heroTapTimer);
     heroTapTimer = setTimeout(() => { heroTapCount = 0; }, 2200);
     if (heroTapCount === 3 || heroTapCount === 4) {
       audio.uiClick();
-      showToast(`别戳了别戳了…要藏不住了 (${heroTapCount}/5)`, 1100);
+      showToast(`别戳了别戳了…要掉算力晶石了 (${heroTapCount}/5)`, 1100);
     } else if (heroTapCount >= 5) {
       heroTapCount = 0;
-      toySDK.unlockMemeSkinsByEgg();
-      unlockAndEquipMemeSkin('ascend', '被你摸出来了！两套整活梁圣直接带走！');
+      const gRes = toySDK.claimEggTapGift();
+      if (gRes.ok) {
+        audio.gachaTicket();
+        renderTitleGachaStatus();
+        showToast(`隐藏彩蛋触发！白嫖 5 连 (+${gRes.tokens} 算力晶石) 已入账！`, 2800);
+      }
     }
   });
   els.btnTitleGuide?.addEventListener('click', () => { audio.uiClick(); els.guideModal.classList.remove('hidden'); });
@@ -1847,7 +3171,11 @@ async function boot() {
   els.btnCloseRank.addEventListener('click', () => { audio.uiClick(); els.rankModal.classList.add('hidden'); });
   els.btnRefreshRank.addEventListener('click', () => { audio.uiClick(); openLeaderboard(true); });
 
-  const onMute = () => { audio.toggleMute(); syncMuteIcons(); };
+  const onMute = () => {
+    audio.toggleMute();
+    toySDK.setMuted(audio.muted);
+    syncMuteIcons();
+  };
   els.btnTitleMute.addEventListener('click', onMute);
   els.btnBattleMute.addEventListener('click', onMute);
 
@@ -1947,7 +3275,7 @@ async function boot() {
     audio.uiClick();
     app.customStarterRunes = first3;
     app.starterId = 'custom';
-    try { localStorage.setItem(CUSTOM_STARTER_KEY, JSON.stringify(first3)); } catch (_) {}
+    toySDK.setCustomStarter(first3);
     renderTitleStarters();
     els.importModal.classList.add('hidden');
     showToast('已导入为自选初始流派！');
@@ -1995,7 +3323,7 @@ async function boot() {
     audio.uiClick();
     app.customStarterRunes = [...app.customDraftRunes];
     app.starterId = 'custom';
-    try { localStorage.setItem(CUSTOM_STARTER_KEY, JSON.stringify(app.customStarterRunes)); } catch (_) {}
+    toySDK.setCustomStarter(app.customStarterRunes);
     renderTitleStarters();
     els.customStarterModal?.classList.add('hidden');
     showToast('已保存自选初始流派！');
@@ -2012,13 +3340,36 @@ async function boot() {
     els.defeatModal.classList.add('hidden');
     els.battleScreen.classList.add('hidden');
     els.titleScreen.classList.remove('hidden');
+    renderSkinBar();
+    applySkinVisuals(false);
+    renderTitleGachaStatus();
   });
 
-  els.btnRenamePoster.addEventListener('click', async () => {
+  els.btnToggleRename?.addEventListener('click', () => {
+    audio.uiClick();
+    const opening = els.resultRenameRow?.classList.contains('hidden');
+    els.resultRenameRow?.classList.toggle('hidden', !opening);
+    els.btnToggleRename?.classList.toggle('active', Boolean(opening));
+    if (opening) {
+      els.playerNameInput?.focus();
+      els.resultRenameRow?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+
+  const applyPosterRename = async () => {
     audio.uiClick();
     toySDK.setPlayerName(els.playerNameInput.value);
     await refreshBDPoster();
+    els.resultRenameRow?.classList.add('hidden');
+    els.btnToggleRename?.classList.remove('active');
     showToast('已更新署名并重新盖章');
+  };
+  els.btnRenamePoster.addEventListener('click', applyPosterRename);
+  els.playerNameInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyPosterRename();
+    }
   });
 
   els.btnCopyBD.addEventListener('click', async () => {
@@ -2051,6 +3402,7 @@ async function boot() {
   });
 
   els.btnEnterEndless.addEventListener('click', () => {
+    if (engine?.running) return;
     audio.ultimate();
     els.resultScreen.classList.add('hidden');
     els.battleScreen.classList.remove('hidden');
@@ -2064,6 +3416,9 @@ async function boot() {
     els.resultScreen.classList.add('hidden');
     els.battleScreen.classList.add('hidden');
     els.titleScreen.classList.remove('hidden');
+    renderSkinBar();
+    applySkinVisuals(false);
+    renderTitleGachaStatus();
   });
 }
 

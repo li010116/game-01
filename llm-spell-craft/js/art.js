@@ -267,7 +267,7 @@ function waitMs(ms) {
 }
 
 export function loadArtImage(slot, opts = {}) {
-  const { retries = 3, timeoutMs = 12000 } = opts;
+  const { retries = 2, timeoutMs = 4500 } = opts;
   if (IMG_CACHE[slot] && IMG_CACHE[slot].complete && IMG_CACHE[slot].naturalWidth > 0) {
     return Promise.resolve(IMG_CACHE[slot]);
   }
@@ -337,7 +337,7 @@ export function loadArtImage(slot, opts = {}) {
   return task;
 }
 
-export async function preloadSlots(slots, { concurrency = 4, onProgress = null } = {}) {
+export async function preloadSlots(slots, { concurrency = 4, onProgress = null, loadOpts = {} } = {}) {
   const unique = [...new Set(slots.filter((s) => s && (CUSTOM_ART?.[s] || FALLBACKS[s])))];
   const total = unique.length;
   if (total === 0) {
@@ -355,7 +355,7 @@ export async function preloadSlots(slots, { concurrency = 4, onProgress = null }
   const workers = Array.from({ length: workerCount }, async () => {
     while (cursor < total) {
       const slot = unique[cursor++];
-      await loadArtImage(slot);
+      await loadArtImage(slot, loadOpts);
       done += 1;
       notify();
     }
@@ -378,7 +378,7 @@ export async function preloadBootArt(skinId = 'academy', onProgress = null) {
     'icon-rag_homing',
     'icon-whale_tide'
   ];
-  await preloadSlots(p0, { concurrency: 4, onProgress });
+  await preloadSlots(p0, { concurrency: 4, onProgress, loadOpts: { retries: 1, timeoutMs: 3000 } });
 }
 
 /** Priority preload when user switches skin */

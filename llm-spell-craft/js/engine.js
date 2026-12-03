@@ -176,57 +176,57 @@ export const DIFF_PROFILES = {
 export const WAVE_CONFIGS = [
   {
     name: '第 01 关 · 豆包',
-    duration: 8.5, rate: 0.84,
-    types: ['hallucination', 'hallucination', 'tokenbat'],
-    boss: { name: '豆包 · 软萌蒸笼娘', short: '豆包', faction: '国产', tag: '软糯连环蒸笼弹', sprite: 'boss-doubao', hp: 4200, style: 'doubao', aura: '#38BDF8', major: false }
+    duration: 8.5, rate: 0.76,
+    types: ['hallucination', 'hallucination', 'tokenbat', 'tokenbat'],
+    boss: { name: '豆包 · 软萌蒸笼娘', short: '豆包', faction: '国产', tag: '软糯连环蒸笼弹', sprite: 'boss-doubao', hp: 5100, style: 'doubao', aura: '#38BDF8', major: false }
   },
   {
     name: '第 02 关 · Kimi',
-    duration: 8.5, rate: 0.78,
-    types: ['hallucination', 'tokenbat', 'busy'],
-    boss: { name: 'Kimi · 月之暗面', short: 'Kimi', faction: '国产', tag: '200万字超长卷轴幕墙', sprite: 'boss-kimi', hp: 7500, style: 'kimi', aura: '#94A3B8', major: false }
+    duration: 8.8, rate: 0.72,
+    types: ['hallucination', 'tokenbat', 'busy', 'oom'],
+    boss: { name: 'Kimi · 月之暗面', short: 'Kimi', faction: '国产', tag: '200万字超长卷轴幕墙', sprite: 'boss-kimi', hp: 9200, style: 'kimi', aura: '#94A3B8', major: false }
   },
   {
     name: '第 03 关 · 通义千问',
-    duration: 9.0, rate: 0.76,
-    types: ['tokenbat', 'ratelimit', 'busy'],
-    boss: { name: '通义千问 · Qwen', short: '千问', faction: '国产', tag: '7B/32B/72B 全家桶齐射', sprite: 'boss-qwen', hp: 13000, style: 'qwen', aura: '#A855F7', major: true }
+    duration: 9.0, rate: 0.69,
+    types: ['tokenbat', 'ratelimit', 'busy', 'crawler'],
+    boss: { name: '通义千问 · Qwen', short: '千问', faction: '国产', tag: '7B/32B/72B 全家桶齐射', sprite: 'boss-qwen', hp: 16000, style: 'qwen', aura: '#A855F7', major: true }
   },
   {
     name: '第 04 关 · 文心一言',
-    duration: 9.0, rate: 0.72, cacheRaid: true,
+    duration: 9.0, rate: 0.66, cacheRaid: true,
     types: ['hallucination', 'ratelimit', 'oom', 'crawler'],
-    boss: { name: '文心一言 · 青花墨韵', short: '文心', faction: '国产', tag: '青花墨韵旋转诗环', sprite: 'boss-ernie', hp: 19000, style: 'ernie', aura: '#2563EB', major: false }
+    boss: { name: '文心一言 · 青花墨韵', short: '文心', faction: '国产', tag: '青花墨韵旋转诗环', sprite: 'boss-ernie', hp: 23500, style: 'ernie', aura: '#2563EB', major: false }
   },
   {
     name: '第 05 关 · 智谱清言',
-    duration: 9.0, rate: 0.70,
+    duration: 9.2, rate: 0.64,
     types: ['ratelimit', 'busy', 'crawler', 'worm'],
-    boss: { name: '智谱清言 · GLM 青鸟', short: '智谱', faction: '国产', tag: '多模态双轨交叉激光', sprite: 'boss-glm', hp: 28000, style: 'glm', aura: '#10B981', major: false }
+    boss: { name: '智谱清言 · GLM 青鸟', short: '智谱', faction: '国产', tag: '多模态双轨交叉激光', sprite: 'boss-glm', hp: 34000, style: 'glm', aura: '#10B981', major: false }
   },
   {
     name: '第 06 关 · 腾讯混元',
-    duration: 9.5, rate: 0.68,
-    types: ['ratelimit', 'oom', 'worm', 'busy'],
-    boss: { name: '腾讯混元 · 太极双生', short: '混元', faction: '国产', tag: '企鹅浮游炮 × 阴阳太极环', sprite: 'boss-hunyuan', hp: 42000, style: 'hunyuan', aura: '#E2E8F0', major: true }
+    duration: 9.5, rate: 0.62,
+    types: ['ratelimit', 'oom', 'worm', 'busy', 'paywall'],
+    boss: { name: '腾讯混元 · 太极双生', short: '混元', faction: '国产', tag: '企鹅浮游炮 × 阴阳太极环', sprite: 'boss-hunyuan', hp: 50000, style: 'hunyuan', aura: '#E2E8F0', major: true }
   },
   {
     name: '第 07 关 · 讯飞星火',
-    duration: 9.0, rate: 0.65,
-    types: ['tokenbat', 'oom', 'crawler', 'worm'],
-    boss: { name: '讯飞星火 · 炽翼声纹', short: '星火', faction: '国产', tag: '高频语音转写声波圈', sprite: 'boss-spark', hp: 60000, style: 'spark', aura: '#F97316', major: false }
+    duration: 9.2, rate: 0.60,
+    types: ['tokenbat', 'oom', 'crawler', 'worm', 'paywall'],
+    boss: { name: '讯飞星火 · 炽翼声纹', short: '星火', faction: '国产', tag: '高频语音转写声波圈', sprite: 'boss-spark', hp: 70000, style: 'spark', aura: '#F97316', major: false }
   },
   {
     name: '第 08 关 · MiniMax 海螺',
-    duration: 9.0, rate: 0.62, cacheRaid: true,
+    duration: 9.2, rate: 0.58, cacheRaid: true,
     types: ['busy', 'crawler', 'paywall', 'censor'],
-    boss: { name: 'MiniMax · 珊瑚海螺姬', short: '海螺', faction: '国产', tag: '音画气泡陷阱 × 镜像瞬移', sprite: 'boss-hailuo', hp: 84000, style: 'hailuo', aura: '#FB7185', major: false }
+    boss: { name: 'MiniMax · 珊瑚海螺姬', short: '海螺', faction: '国产', tag: '音画气泡陷阱 × 镜像瞬移', sprite: 'boss-hailuo', hp: 96000, style: 'hailuo', aura: '#FB7185', major: false }
   },
   {
     name: '第 09 关 · Llama 羊驼',
-    duration: 9.5, rate: 0.60,
-    types: ['ratelimit', 'oom', 'paywall', 'quant'],
-    boss: { name: 'Llama · 开源羊驼骑士', short: 'Llama', faction: '海外', tag: '开源战旗冲锋 × 羊驼突击', sprite: 'boss-llama', hp: 115000, style: 'llama', aura: '#60A5FA', major: true }
+    duration: 9.5, rate: 0.57,
+    types: ['ratelimit', 'oom', 'paywall', 'quant', 'censor'],
+    boss: { name: 'Llama · 开源羊驼骑士', short: 'Llama', faction: '海外', tag: '开源战旗冲锋 × 羊驼突击', sprite: 'boss-llama', hp: 126000, style: 'llama', aura: '#60A5FA', major: true }
   },
   {
     name: '第 10 关 · Mistral 疾风狐',
@@ -395,9 +395,36 @@ export class DeepWhaleBattleEngine {
     return this.feverTimer > 0 ? Math.round(base * 1.15) : base;
   }
 
+  _clearActiveInputs() {
+    if (this.pointer?.active && this.pointer.id != null && this.canvas?.releasePointerCapture) {
+      try {
+        if (this.canvas.hasPointerCapture?.(this.pointer.id)) {
+          this.canvas.releasePointerCapture(this.pointer.id);
+        }
+      } catch (_) {}
+    }
+    if (this.pointer) {
+      this.pointer.active = false;
+      this.pointer.id = null;
+    }
+    this.keys?.clear();
+  }
+
   _bindInputs() {
     this._onResize = () => this.resize();
     window.addEventListener('resize', this._onResize);
+
+    this._onBlur = () => this._clearActiveInputs();
+    this._onVisibility = () => {
+      if (document.hidden) {
+        this._clearActiveInputs();
+        if (this.running && !this.paused && !this.defeatSeq && !this.victorySeq) {
+          this.cb.onAutoPause?.();
+        }
+      }
+    };
+    window.addEventListener('blur', this._onBlur);
+    document.addEventListener('visibilitychange', this._onVisibility);
 
     this._onKeyDown = (e) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
@@ -420,7 +447,9 @@ export class DeepWhaleBattleEngine {
       this.pointer.id = e.pointerId;
       this.pointer.lastX = (e.clientX - r.left) * (this.w / Math.max(1, r.width));
       this.pointer.lastY = (e.clientY - r.top) * (this.h / Math.max(1, r.height));
-      if (this.canvas.setPointerCapture) this.canvas.setPointerCapture(e.pointerId);
+      if (this.canvas.setPointerCapture) {
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
@@ -447,37 +476,41 @@ export class DeepWhaleBattleEngine {
     };
     this.canvas.addEventListener('pointerup', stopPtr);
     this.canvas.addEventListener('pointercancel', stopPtr);
+    this.canvas.addEventListener('lostpointercapture', stopPtr);
   }
 
   _clampX(x) { return Math.max(26, Math.min(this.w - 26, x)); }
   _clampY(y) { return Math.max(Math.round(this.h * 0.34), Math.min(this.barrierY - 26, y)); }
 
-  startNewRun(initialSlots, difficulty = 'normal', skin = this.skin) {
+  startNewRun(initialSlots, difficulty = 'normal', skin = this.skin, combatLoadout = null) {
     this.resize();
     this.skin = normalizeSkinId(skin);
+    this.loadout = combatLoadout || null;
+    const L = this.loadout || {};
     this.running = true;
     this.paused = false;
     this.endless = false;
+    this._clearActiveInputs();
     this.diffKey = DIFF_PROFILES[difficulty] ? difficulty : 'normal';
     this.diff = DIFF_PROFILES[this.diffKey];
 
-    this.barrierMaxHp = 100;
-    this.barrierHp = 100;
+    this.barrierMaxHp = 100 + (L.maxHpAdd || 0);
+    this.barrierHp = this.barrierMaxHp;
     this.barrierY = this.h - 106;
 
     this.player = {
       x: this.w / 2,
       y: this.barrierY - 56,
       radius: 13,
-      speed: 292,
+      speed: Math.round(292 * (1 + (L.speedAdd || 0))),
       tilt: 0,
       iFrames: 0,
       castFlash: 0,
       castRecoil: 0,
-      magnetR: 134,
-      damageMult: 1,
-      critDmgMult: 1.85,
-      ultChargeMult: 1.0
+      magnetR: Math.round(134 * (1 + (L.magnetAdd || 0))),
+      damageMult: 1 + (L.dmgAdd || 0),
+      critDmgMult: 1.85 + (L.critDmgAdd || 0),
+      ultChargeMult: 1.0 + (L.ultChargeAdd || 0)
     };
 
     this.level = 1;
@@ -491,7 +524,7 @@ export class DeepWhaleBattleEngine {
     this.afterimageCooldown = 0;
     this.exp = 0;
     this.expNext = 130;
-    this.ultCharge = 10;
+    this.ultCharge = Math.min(95, 10 + (L.startUltAdd || 0));
     this.cotUltCooldown = 0;
     this.score = 0;
     this.kills = 0;
@@ -501,6 +534,36 @@ export class DeepWhaleBattleEngine {
     this.peakDps = 0;
     this.dpsSamples = [];
     this.defeatedBossSprites = new Set();
+    this.alreadySettledVictory = false;
+    this.settledBaseWave = 0;
+    this.settledBossesSlain = 0;
+    this.settledGrazeCount = 0;
+    this.settledDefeatedBosses = new Set();
+
+    // Gacha Assist & In-run Ticket State
+    this.gachaTicketsFound = 0;
+    this.bonusGachaTokens = 0;
+    this.assistTimer = 2.0;
+    this.assistShieldReady = L.assist?.id === 'assist_claude';
+    this.assistShieldCd = 0;
+    this.assistGrazeCount = 0;
+    this.assistCastCount = 0;
+    this.assistBark = null;
+    this.assistOrbitAngle = 0;
+    this.assistPos = { x: this.player.x - 46, y: this.player.y - 8 };
+    this.assistTilt = 0;
+    this.assistProcFlash = 0;
+
+    // Wave 9+ Computing Shield Matrix (zero early-game bloat; late-game defense loop!)
+    this.shieldCount = 0;
+    this.shieldGenLv = 0;
+    this.shieldKillProgress = 0;
+    this.shieldGrazeProgress = 0;
+    this.shieldProcCd = 0;
+    this.shieldUnlockAnnounced = false;
+    this.lastHealDropAt = -99;
+    this.lastShieldDropAt = -99;
+    this.overflowDmgStacks = 0;
 
     this.wave = 1;
     this.waveElapsed = 0;
@@ -568,15 +631,26 @@ export class DeepWhaleBattleEngine {
   }
 
   enterEndlessMode() {
+    this.alreadySettledVictory = true;
+    this.settledBaseWave = this.wave;
+    this.settledBossesSlain = this.bossesSlain;
+    this.settledGrazeCount = this.grazeCount;
+    this.settledDefeatedBosses = new Set(this.defeatedBossSprites);
+    this.gachaTicketsFound = 0;
+    this.bonusGachaTokens = 0;
+    this.victorySeq = null;
+    this.defeatSeq = null;
     this.endless = true;
     this.running = true;
     this.paused = false;
+    this._clearActiveInputs();
     this.wave = WAVE_CONFIGS.length + 1;
     this.waveElapsed = 0;
     this.bossSpawnedForWave = false;
     this.activeBoss = null;
     this.cacheRaidSpawned = false;
     this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + 40);
+    if (this.player) this.player.iFrames = Math.max(this.player.iFrames || 0, 1.2);
     this._announceWave(this.wave);
     audio.setBgmMuffled(false);
     audio.setBgmMode('battle');
@@ -602,11 +676,87 @@ export class DeepWhaleBattleEngine {
       this.player.critDmgMult += 0.25;
     } else if (relicId === 'haste') {
       this.player.speed = Math.min(430, this.player.speed * 1.22);
-      this.player.damageMult = Math.min(1.85, this.player.damageMult * 1.18);
+      const overflowBonus = (this.overflowDmgStacks || 0) * 0.03;
+      this.player.damageMult = Math.min(1.85 + overflowBonus, this.player.damageMult * 1.18);
     } else if (relicId === 'ult') {
       this.player.ultChargeMult = Math.min(1.85, this.player.ultChargeMult * 1.25);
       this.ultCharge = Math.min(100, this.ultCharge + 30);
+    } else if (relicId === 'shield_gen') {
+      this.shieldGenLv = Math.min(3, (this.shieldGenLv || 0) + 1);
+      this._grantShield(2, `防火墙 Lv.${this.shieldGenLv} · 护盾`, '#22D3EE');
     }
+  }
+
+  applyOverflowSupply(label = '满星算力补给') {
+    if (!this.player) return { dmgAdded: false, stacks: 0, maxStacks: 10, hp: 0, ult: 0, tokens: 0 };
+    const maxStacks = 10;
+    let dmgAdded = false;
+    if ((this.overflowDmgStacks || 0) < maxStacks) {
+      this.overflowDmgStacks = (this.overflowDmgStacks || 0) + 1;
+      this.player.damageMult += 0.03;
+      dmgAdded = true;
+    }
+    this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + 10);
+    this._addUltCharge(25, true);
+    this.bonusGachaTokens = (this.bonusGachaTokens || 0) + 50;
+    this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: 88, color: '#FDE047', color2: '#38BDF8', life: 0.36, maxLife: 0.36 });
+    this._spawnBurst(this.player.x, this.player.y, '#FDE047', 14, true);
+    audio.pickup();
+    if (this.floats.length < MAX_FLOATS) {
+      const txt = dmgAdded
+        ? `${label} · 全伤+3% 奥义+25% +50算力`
+        : `${label} · 回血+10 奥义+25% +50算力`;
+      this.floats.push({ x: this.player.x, y: this.player.y - 38, text: txt, color: '#FDE047', size: 12.5, crit: true, life: 1.05, maxLife: 1.05 });
+    }
+    return { dmgAdded, stacks: this.overflowDmgStacks, maxStacks, hp: 10, ult: 25, tokens: 50 };
+  }
+
+  _getMaxShields() {
+    if (this.wave < 9 && (this.shieldGenLv || 0) <= 0 && (this.shieldCount || 0) <= 0) return 0;
+    if (this.diffKey === 'nightmare') return 2;
+    return (this.shieldGenLv || 0) > 0 ? 3 : 2;
+  }
+
+  _getShieldKillReq() {
+    const lv = Math.max(1, Math.min(3, this.shieldGenLv || 1));
+    const base = [35, 26, 20][lv - 1];
+    return this.diffKey === 'nightmare' ? Math.round(base * 1.25) : base;
+  }
+
+  _getShieldGrazeReq() {
+    return this.diffKey === 'nightmare' ? 28 : 22;
+  }
+
+  _grantShield(amount = 1, label = '算力护盾 +1', color = '#22D3EE') {
+    const maxS = this._getMaxShields();
+    if (maxS <= 0 || !this.player) return false;
+    const prev = this.shieldCount || 0;
+    this.shieldCount = Math.min(maxS, prev + Math.max(1, amount));
+    const added = this.shieldCount - prev;
+    if (added > 0) {
+      this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: 72, color, color2: '#E0F2FE', life: 0.34, maxLife: 0.34 });
+      if (this.floats.length < MAX_FLOATS) {
+        this.floats.push({ x: this.player.x, y: this.player.y - 36, text: `${label} (${this.shieldCount}/${maxS})`, color, size: 13, crit: true, life: 0.85, maxLife: 0.85 });
+      }
+      audio.pickup();
+      return true;
+    }
+    // Overflow when already at max shields: convert to HP heal + mini bullet clear wave
+    this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + 12);
+    const clearR = 78;
+    for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+      const b = this.enemyBullets[i];
+      if (Math.hypot(b.x - this.player.x, b.y - this.player.y) <= clearR) {
+        this._spawnBurst(b.x, b.y, '#34D399', 2, false);
+        this.enemyBullets.splice(i, 1);
+      }
+    }
+    this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: clearR, color: '#34D399', color2: '#A7F3D0', life: 0.3, maxLife: 0.3 });
+    if (this.floats.length < MAX_FLOATS) {
+      this.floats.push({ x: this.player.x, y: this.player.y - 36, text: '满盾转换 +12 HP', color: '#34D399', size: 12.5, crit: false, life: 0.78, maxLife: 0.78 });
+    }
+    audio.pickup();
+    return false;
   }
 
   getForm() {
@@ -686,8 +836,10 @@ export class DeepWhaleBattleEngine {
 
   setPaused(flag) {
     const nextPaused = Boolean(flag);
+    if (nextPaused && (this.defeatSeq || this.victorySeq)) return;
     const resuming = this.paused && !nextPaused;
     this.paused = nextPaused;
+    if (this.paused) this._clearActiveInputs();
     audio.setBgmMuffled(this.paused);
     if (!this.paused) {
       this.lastTs = performance.now();
@@ -722,6 +874,8 @@ export class DeepWhaleBattleEngine {
 
   stop() {
     this.running = false;
+    this.paused = false;
+    this._clearActiveInputs();
     cancelAnimationFrame(this.rafId);
     audio.setBgmMuffled(false);
   }
@@ -850,6 +1004,24 @@ export class DeepWhaleBattleEngine {
       elapsed: 0,
       step: 0
     };
+
+    // Assist: ChatGPT o1 Judgment Extra Holy Beams on Ultimate!
+    if (this.loadout?.assist?.id === 'assist_gpt') {
+      const gp = this.loadout.assist.params || {};
+      const beamCount = gp.beams || 1;
+      const beamDmg = Math.round(baseDmg * 0.72 * (gp.dmgScale || 1));
+      const xs = beamCount >= 2 ? [this.w * 0.34, this.w * 0.66] : [this.w * 0.5];
+      xs.forEach((bx) => {
+        this.beams.push({ x1: bx, y1: 10, x2: bx, y2: this.barrierY, width: 42, color: '#FDE047', life: 0.62, maxLife: 0.62, isRainbow: false });
+        for (const e of this.enemies) {
+          if (!e || e.dead) continue;
+          if (Math.abs(e.x - bx) <= e.r + 48) {
+            this._damageEnemy(e, beamDmg, true, '#FDE047', 0, -24, 'o1审判', true);
+          }
+        }
+      });
+      this._triggerAssistBark(this.loadout.assist.card.bark, '#FDE047');
+    }
     return true;
   }
 
@@ -1333,23 +1505,38 @@ export class DeepWhaleBattleEngine {
     const rawDt = Math.min(0.045, Math.max(0.001, (now - this.lastTs) / 1000));
     this.lastTs = now;
 
-    if (!this.paused) {
-      if (this.hitstop > 0) {
-        this.hitstop = Math.max(0, this.hitstop - rawDt);
-        this._stepCameraSpring(rawDt);
-      } else {
-        if (this.cutinTimer > 0 && !this.defeatSeq && !this.victorySeq) {
-          this.cutinTimer -= rawDt;
-          if (this.cutinTimer <= 0) this.timeScale = 1;
-        } else if (this.resumeGraceTimer > 0 && !this.defeatSeq && !this.victorySeq) {
-          this.resumeGraceTimer = Math.max(0, this.resumeGraceTimer - rawDt);
-          this.timeScale = this.resumeGraceTimer > 0 ? (0.35 + 0.65 * (1 - this.resumeGraceTimer / 0.45)) : 1;
+    // Never allow defeat/victory cinematics to freeze under a stale paused flag
+    if ((this.defeatSeq || this.victorySeq) && this.paused) {
+      this.paused = false;
+    }
+
+    try {
+      if (!this.paused) {
+        if (this.hitstop > 0) {
+          this.hitstop = Math.max(0, this.hitstop - rawDt);
+          this._stepCameraSpring(rawDt);
+        } else {
+          if (this.cutinTimer > 0 && !this.defeatSeq && !this.victorySeq) {
+            this.cutinTimer -= rawDt;
+            if (this.cutinTimer <= 0) this.timeScale = 1;
+          } else if (this.resumeGraceTimer > 0 && !this.defeatSeq && !this.victorySeq) {
+            this.resumeGraceTimer = Math.max(0, this.resumeGraceTimer - rawDt);
+            this.timeScale = this.resumeGraceTimer > 0 ? (0.35 + 0.65 * (1 - this.resumeGraceTimer / 0.45)) : 1;
+          }
+          this._update(rawDt * this.timeScale, rawDt);
         }
-        this._update(rawDt * this.timeScale, rawDt);
+      }
+      this._render();
+    } catch (err) {
+      if (!this._lastLoopErrAt || now - this._lastLoopErrAt > 2000) {
+        this._lastLoopErrAt = now;
+        console.error('[DeepWhale Engine Loop Guard]', err);
       }
     }
-    this._render();
-    this.rafId = requestAnimationFrame((ts) => this._loop(ts));
+
+    if (this.running) {
+      this.rafId = requestAnimationFrame((ts) => this._loop(ts));
+    }
   }
 
   _stepCameraSpring(rawDt) {
@@ -1496,8 +1683,10 @@ export class DeepWhaleBattleEngine {
     }
 
     if (this.player.iFrames > 0) this.player.iFrames = Math.max(0, this.player.iFrames - dt);
+    if (this.shieldProcCd > 0) this.shieldProcCd = Math.max(0, this.shieldProcCd - dt);
     if (this.player.castFlash > 0) this.player.castFlash = Math.max(0, this.player.castFlash - dt * 5);
     if (this.player.castRecoil > 0) this.player.castRecoil = Math.max(0, this.player.castRecoil - dt * 28);
+    this._updateAssist(dt);
     this._stepCameraSpring(rawDt);
     if (this.shakeCooldown > 0) this.shakeCooldown = Math.max(0, this.shakeCooldown - rawDt);
     if (this.hitstopCooldown > 0) this.hitstopCooldown = Math.max(0, this.hitstopCooldown - rawDt);
@@ -1525,22 +1714,23 @@ export class DeepWhaleBattleEngine {
     const mobCap = this.activeBoss ? 18 : 44;
     if (this.spawnTimer <= 0 && this.enemies.length < mobCap) {
       const type = spec.types[Math.floor(Math.random() * spec.types.length)];
-      const formChance = this.activeBoss ? 0.22 : (this.wave === 1 ? 0.28 : 0.36);
+      const formChance = this.activeBoss ? (this.wave <= 9 ? 0.25 : 0.22) : (this.wave === 1 ? 0.32 : (this.wave <= 9 ? 0.39 : 0.36));
       const ramp = Math.min(1, (this.wave - 1) / 4);
       const rawRate = this.diff?.rateMult || 1;
-      const effRate = (1 + (rawRate - 1) * (0.35 + 0.65 * ramp)) * (this.activeBoss ? 1.2 : 1);
+      const effRate = (1 + (rawRate - 1) * (0.45 + 0.55 * ramp)) * (this.activeBoss ? 1.18 : 1);
       if (Math.random() < formChance && type !== 'cache' && type !== 'paywall' && type !== 'crawler') {
         const patterns = this.wave === 1 ? ['v', 'row'] : ['v', 'row', 'pincer'];
         this._spawnFormation(type, patterns[Math.floor(Math.random() * patterns.length)]);
-        this.spawnTimer = spec.rate * 1.7 * effRate;
+        this.spawnTimer = spec.rate * (this.wave <= 9 ? 1.62 : 1.7) * effRate;
       } else {
         this._spawnEnemy(type);
-        const dblChance = this.activeBoss ? 0.38 : (this.wave === 1 ? 0.35 : 0.56);
+        const dblChance = this.activeBoss ? (this.wave <= 9 ? 0.43 : 0.38) : (this.wave === 1 ? 0.44 : (this.wave <= 9 ? 0.60 : 0.56));
         if (Math.random() < dblChance && type !== 'cache') {
           const type2 = spec.types[Math.floor(Math.random() * spec.types.length)];
           if (type2 !== 'cache') this._spawnEnemy(type2);
         }
-        if (!this.activeBoss && this.wave >= 4 && Math.random() < 0.28) {
+        const tripleChance = this.wave >= 4 ? (this.wave <= 9 ? 0.30 : 0.28) : (this.wave >= 3 ? 0.20 : 0);
+        if (!this.activeBoss && tripleChance > 0 && Math.random() < tripleChance) {
           const type3 = spec.types[Math.floor(Math.random() * spec.types.length)];
           if (type3 !== 'cache') this._spawnEnemy(type3);
         }
@@ -1577,21 +1767,41 @@ export class DeepWhaleBattleEngine {
       this.cacheRaidSpawned = false;
       this.score += Math.round(620 * this.wave * (this.diff?.scoreMult || 1));
       const isMajor = Boolean(spec.boss?.major);
-      const healAmt = isMajor ? (this.diff?.waveHeal ? 18 : 10) : (this.diff?.waveHeal || 0);
+      const healAmt = (isMajor ? (this.diff?.waveHeal ? 18 : 10) : (this.diff?.waveHeal || 0)) + (this.loadout?.waveHeal || 0);
       if (healAmt > 0) this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + healAmt);
+      if (this.loadout?.waveUltGain > 0) {
+        this._addUltCharge(this.loadout.waveUltGain, true);
+      }
+      if (this.loadout?.assist?.id === 'assist_doubao') {
+        this._triggerAssistBark(this.loadout.assist.card.bark, '#38BDF8');
+      } else if (this.loadout?.assist?.id === 'skin_ascend') {
+        this._triggerAssistBark(this.loadout.assist.card.bark, '#F43F5E');
+      }
       audio.setBgmMode('battle');
       this._announceWave(this.wave);
-      if (isMajor) {
-        this.paused = true;
-        audio.setBgmMuffled(true);
-        audio.levelUp();
-        this.cb.onLevelUp?.({ reason: '巨头首领讨伐大赏 · 推理链免费 +1 槽', bonusSlot: true });
+      if (this.wave >= 9 && !this.shieldUnlockAnnounced) {
+        this.shieldUnlockAnnounced = true;
+        if (this.floats.length < MAX_FLOATS) {
+          this.floats.push({ x: this.w * 0.5, y: Math.max(120, this.player.y - 76), text: '海外神殿高压区 · 算力护盾矩阵上线！', color: '#22D3EE', size: 14, crit: true, life: 1.75, maxLife: 1.75 });
+        }
+      }
+      if (isMajor && !this.defeatSeq && !this.victorySeq) {
+        if (this.cb.shouldAutoConvertUpgrade?.({ isChest: false, isBossMajor: true })) {
+          this.applyOverflowSupply('巨头赏金转化');
+        } else {
+          this.paused = true;
+          this._clearActiveInputs();
+          audio.setBgmMuffled(true);
+          audio.levelUp();
+          this.cb.onLevelUp?.({ reason: '巨头首领讨伐大赏 · 推理链免费 +1 槽', bonusSlot: true });
+          return;
+        }
       }
     }
 
     // 3. Auto-Cast Compiled Wand Spell Chain (tight fireRateMult cap so late-game stays clean & readable!)
-    const rawFireMult = (this.feverTimer > 0 ? 1.2 : 1) * (this.awakeningTimer > 0 ? 1.1 : 1) * (1 + this.movingBoost * 0.08) * form.fireRateMult;
-    const fireRateMult = Math.min(1.32, rawFireMult);
+    const rawFireMult = (this.feverTimer > 0 ? 1.2 : 1) * (this.awakeningTimer > 0 ? 1.1 : 1) * (1 + this.movingBoost * 0.08 + (this.loadout?.fireRateAdd || 0)) * form.fireRateMult;
+    const fireRateMult = Math.min(1.42, rawFireMult);
     const castRange = this._getCastRange();
     if (this.enemies.length > 0 && this.compiled) {
       for (const node of this.compiled.casts) {
@@ -1679,8 +1889,8 @@ export class DeepWhaleBattleEngine {
           const desired = Math.atan2(tgt.y - p.y, tgt.x - p.x);
           const cur = Math.atan2(p.vy, p.vx);
           let diff = desired - cur;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (!Number.isFinite(diff)) diff = 0;
+          else diff = Math.atan2(Math.sin(diff), Math.cos(diff));
           const next = cur + Math.max(-p.homing * dt, Math.min(p.homing * dt, diff));
           const spd = Math.hypot(p.vx, p.vy);
           p.vx = Math.cos(next) * spd;
@@ -1854,19 +2064,40 @@ export class DeepWhaleBattleEngine {
         this.player.iFrames = 0.42;
         this._spawnBurst(b.x, b.y, '#F43F5E', 10, true);
         this.enemyBullets.splice(i, 1);
+        if (this.defeatSeq) return;
         continue;
       }
 
-      // GRAZE detection: passed within 28px of core without hitting!
-      if (!b.grazed && d < hitDist + 24 && d >= hitDist) {
+      // GRAZE detection: passed within 28px (+chip bonus) of core without hitting!
+      const grazeBonusR = this.loadout?.grazeRadiusAdd || 0;
+      if (!b.grazed && d < hitDist + 24 + grazeBonusR && d >= hitDist) {
         b.grazed = true;
         this.grazeCount += 1;
         this.score += Math.round(55 * (this.diff?.scoreMult || 1));
-        this._addUltCharge(1.5, true);
+        const grazeUltMult = 1 + (this.loadout?.grazeUltAdd || 0);
+        this._addUltCharge(1.5 * grazeUltMult, true);
         audio.graze();
         this._spawnBurst((b.x + this.player.x) * 0.5, (b.y + this.player.y) * 0.5, '#38BDF8', 4, true);
         if (this.floats.length < MAX_FLOATS) {
           this.floats.push({ x: this.player.x + (Math.random() - 0.5) * 18, y: this.player.y - 24, text: 'GRAZE', color: '#38BDF8', size: 11, crit: false, life: 0.36, maxLife: 0.36 });
+        }
+        // Assist: Gemini Twin-Star Counter on Graze / Hailuo Graze Heal
+        if (this.loadout?.assist?.id === 'assist_gemini') {
+          this.assistGrazeCount += 1;
+          const gp = this.loadout.assist.params || {};
+          if (this.assistGrazeCount >= (gp.grazeEvery || 8)) {
+            this.assistGrazeCount = 0;
+            this._fireAssistHomingBolts(2, '#818CF8', Math.round((32 + this.wave * 11) * (gp.dmgScale || 1)));
+            this._triggerAssistBark(this.loadout.assist.card.bark, '#818CF8');
+          }
+        } else if (this.loadout?.assist?.id === 'assist_hailuo') {
+          this.assistGrazeCount += 1;
+          if (this.assistGrazeCount >= 20) {
+            this.assistGrazeCount = 0;
+            const hpGain = this.loadout.assist.params?.grazeHealAmt || 3;
+            this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + hpGain);
+            this._triggerAssistBark(this.loadout.assist.card.bark, '#FB7185');
+          }
         }
         // Stage IV+ Graze Auto-Counter Barrage!
         if (form.tier >= 4) {
@@ -1875,6 +2106,17 @@ export class DeepWhaleBattleEngine {
           if (this.grazeCounterBurst >= threshold) {
             this.grazeCounterBurst = 0;
             this._fireGrazeCounter(form);
+          }
+        }
+        // Wave 9+ Graze Shield Recharge (dense bullet hell rewards bold dodging!)
+        if (this.wave >= 9 || this.shieldGenLv > 0) {
+          const maxS = this._getMaxShields();
+          if (maxS > 0 && this.shieldCount < maxS) {
+            this.shieldGrazeProgress += 1;
+            if (this.shieldGrazeProgress >= this._getShieldGrazeReq()) {
+              this.shieldGrazeProgress = 0;
+              this._grantShield(1, '擦弹充能 · 护盾 +1', '#38BDF8');
+            }
           }
         }
       }
@@ -1892,6 +2134,7 @@ export class DeepWhaleBattleEngine {
           if (this.player.iFrames <= 0 && Math.hypot(this.player.x - tg.x, this.player.y - tg.y) <= tg.r + this.player.radius * 0.4) {
             this._damageBarrier(tg.dmg || 13, tg.source || '高危区域轰炸');
             this.player.iFrames = 0.55;
+            if (this.defeatSeq) return;
           }
         } else {
           const x1 = tg.x1 ?? tg.x;
@@ -1905,14 +2148,18 @@ export class DeepWhaleBattleEngine {
           if (this.player.iFrames <= 0 && dist < w * 0.52 + this.player.radius * 0.5) {
             this._damageBarrier(tg.dmg || 16, tg.source || '首领高能光束');
             this.player.iFrames = 0.6;
+            if (this.defeatSeq) return;
           }
         }
         this.telegraphs.splice(i, 1);
       }
     }
 
+    if (this.paused || this.defeatSeq || this.victorySeq) return;
+
     // 8. EXP Gems (Awakening auto-vacuums entire screen!) & Magnetic Field Pickups
     for (let i = this.gems.length - 1; i >= 0; i--) {
+      if (this.paused || this.defeatSeq || this.victorySeq) break;
       const g = this.gems[i];
       const dx = this.player.x - g.x;
       const dy = this.player.y - g.y;
@@ -1931,13 +2178,14 @@ export class DeepWhaleBattleEngine {
       if (dist < 26) {
         this.gems.splice(i, 1);
         this._gainExp(g.val);
-        if (this.paused) break;
+        if (this.paused || this.defeatSeq || this.victorySeq) break;
       } else if (g.y > this.h + 24) {
         this.gems.splice(i, 1);
       }
     }
 
     for (let i = this.pickups.length - 1; i >= 0; i--) {
+      if (this.paused || this.defeatSeq || this.victorySeq) break;
       const pk = this.pickups[i];
       pk.age += dt;
       pk.y += pk.vy * dt;
@@ -1949,6 +2197,7 @@ export class DeepWhaleBattleEngine {
       if (dist < 32) {
         this._collectPickup(pk);
         this.pickups.splice(i, 1);
+        if (this.paused || this.defeatSeq || this.victorySeq) break;
       } else if (pk.y > this.barrierY + 18 || pk.age > 15) {
         this.pickups.splice(i, 1);
       }
@@ -2141,7 +2390,23 @@ export class DeepWhaleBattleEngine {
     const feverBonus = (depth === 0 && this.feverTimer > 0) ? 1 : 0;
     const count = depth === 0 ? Math.min(12, (node.shots || 1) + feverBonus) : Math.min(4, node.shots || 1);
     const spread = count > 1 ? Math.min(0.82, 0.15 * (count - 1)) : 0;
-    const critAdd = (this.feverTimer > 0 ? 0.35 : 0) + form.critAdd;
+    const critAdd = (this.feverTimer > 0 ? 0.35 : 0) + form.critAdd + (this.loadout?.critAdd || 0);
+    const lowHpRatio = Math.max(0, 1 - this.barrierHp / Math.max(1, this.barrierMaxHp));
+    const grokBoost = this.loadout?.assist?.id === 'assist_grok'
+      ? lowHpRatio * (this.loadout.assist.params?.maxLowHpDmg || 0.25)
+      : 0;
+    const hallucSpike = (this.loadout?.spikeChance > 0 && Math.random() < this.loadout.spikeChance) ? 1.35 : 1.0;
+    const extraDmgMult = (1 + grokBoost) * hallucSpike;
+
+    // Assist: Hunyuan Yin-Yang Twin Bolts every N root casts
+    if (depth === 0 && this.loadout?.assist?.id === 'assist_hunyuan') {
+      this.assistCastCount += 1;
+      const hp = this.loadout.assist.params || {};
+      if (this.assistCastCount >= (hp.everyCast || 6)) {
+        this.assistCastCount = 0;
+        this._fireAssistHomingBolts(2, '#E2E8F0', Math.round((28 + this.wave * 9) * (hp.dmgScale || 1)));
+      }
+    }
 
     if (def.isBeam) {
       for (let i = 0; i < count; i++) {
@@ -2165,8 +2430,8 @@ export class DeepWhaleBattleEngine {
         id: node.id,
         color: def.color,
         glow: def.glow,
-        damage: Math.round(node.damage * this.player.damageMult * form.dmgMult),
-        pierce: (def.pierce || 0) + form.bonusPierce,
+        damage: Math.round(node.damage * this.player.damageMult * form.dmgMult * extraDmgMult),
+        pierce: (def.pierce || 0) + form.bonusPierce + (this.loadout?.bonusPierce || 0),
         armorPierce: Boolean(def.armorPierce),
         homing: def.boomerang && depth > 0 ? Math.max(node.homing || 0, 2.8) : (node.homing || 0),
         split: depth === 0 ? (node.split || 0) : 0,
@@ -2562,7 +2827,8 @@ export class DeepWhaleBattleEngine {
     const hudClear = this._hudBottomY();
     const entryBase = this.activeBoss ? Math.max(158, hudClear + 26) : Math.max(118, hudClear + 22);
     for (let i = 0; i < n; i++) {
-      const isLeaderElite = pattern === 'v' && i === Math.floor(n / 2) && this.wave >= 2 && Math.random() < 0.45;
+      const eliteChance = this.wave <= 9 ? 0.48 : 0.45;
+      const isLeaderElite = pattern === 'v' && i === Math.floor(n / 2) && this.wave >= 2 && Math.random() < eliteChance;
       const e = this._spawnEnemy(kind, false, isLeaderElite);
       if (!e) continue;
       const offset = i - (n - 1) / 2;
@@ -2589,32 +2855,62 @@ export class DeepWhaleBattleEngine {
     const roll = Math.random();
     let pickId = forceKind;
     if (!pickId) {
-      if (this.wave >= 4) {
+      if (this.wave >= 10 && this.wave <= 15) {
+        // W.10-W.15 controlled sustain: low defensive weights + 9s per-type cooldown + 1-on-screen cap!
+        const hpRatio = this.barrierHp / Math.max(1, this.barrierMaxHp);
+        const hasHealOnField = this.pickups.some((p) => p.id === 'heal');
+        const hasShieldOnField = this.pickups.some((p) => p.id === 'shield');
+        const healReady = !hasHealOnField && (this.totalTime - (this.lastHealDropAt ?? -99) >= 9.0);
+        const shieldReady = !hasShieldOnField && (this.totalTime - (this.lastShieldDropAt ?? -99) >= 9.0);
+        const healCut = (!healReady || hpRatio >= 0.90) ? 0 : (hpRatio < 0.55 ? 0.13 : 0.05);
+        const shieldUnlocked = this.wave >= 9 || (this.shieldGenLv || 0) > 0;
+        const needShield = shieldUnlocked && (this.shieldCount || 0) < this._getMaxShields();
+        const shieldCut = (shieldReady && needShield) ? 0.11 : 0;
+        if (roll < healCut) pickId = 'heal';
+        else if (roll < healCut + shieldCut) pickId = 'shield';
+        else if (roll > 0.93) pickId = 'chest';
+        else {
+          // Redistribute remaining share smoothly to fun offensive pickups (frenzy / magnet / ult)
+          const rem = (roll - (healCut + shieldCut)) / Math.max(0.01, 0.93 - (healCut + shieldCut));
+          pickId = rem < 0.36 ? 'frenzy' : (rem < 0.68 ? 'magnet' : 'ult');
+        }
+      } else if (this.wave >= 4) {
         const lowHp = this.barrierHp < this.barrierMaxHp * 0.62;
         const healCut = this.wave >= 10 ? (lowHp ? 0.24 : 0.14) : (lowHp ? 0.34 : 0.22);
+        const shieldUnlocked = this.wave >= 9 || (this.shieldGenLv || 0) > 0;
+        const needShield = shieldUnlocked && (this.shieldCount || 0) < this._getMaxShields();
+        const shieldCut = shieldUnlocked ? (needShield ? 0.24 : 0.08) : 0;
         if (roll < healCut) pickId = 'heal';
-        else if (roll < healCut + 0.25) pickId = 'magnet';
-        else if (roll < healCut + 0.52) pickId = 'frenzy';
+        else if (roll < healCut + shieldCut) pickId = 'shield';
+        else if (roll < healCut + shieldCut + 0.22) pickId = 'magnet';
+        else if (roll < healCut + shieldCut + 0.44) pickId = 'frenzy';
         else if (roll > 0.92) pickId = 'chest';
         else pickId = 'ult';
       } else {
         pickId = roll < 0.36 ? 'magnet' : roll < 0.68 ? 'frenzy' : roll < 0.84 ? 'ult' : (allowChest && roll > 0.93) ? 'chest' : 'heal';
       }
     }
+    if (!forceKind) {
+      if (pickId === 'heal') this.lastHealDropAt = this.totalTime;
+      else if (pickId === 'shield') this.lastShieldDropAt = this.totalTime;
+    }
     const kinds = {
       magnet: { id: 'magnet', label: '全图吸附', color: '#38BDF8', icon: 'icon-relic-magnet' },
       frenzy: { id: 'frenzy', label: '算力超频', color: '#F59E0B', icon: 'icon-relic-haste' },
       heal:   { id: 'heal',   label: '防线热修', color: '#34D399', icon: 'icon-relic-heal' },
+      shield: { id: 'shield', label: '护盾矩阵', color: '#22D3EE', icon: 'icon-shield' },
       ult:    { id: 'ult',    label: '思维充能', color: '#A78BFA', icon: 'icon-relic-ult' },
-      chest:  { id: 'chest',  label: '词条宝箱', color: '#FDE047', icon: 'icon-trophy' }
+      chest:  { id: 'chest',  label: '词条宝箱', color: '#FDE047', icon: 'icon-trophy' },
+      ticket: { id: 'ticket', label: '算力抽卡券 +1', color: '#E879F9', icon: 'icon-trophy' }
     };
     const pk = kinds[pickId] || kinds.magnet;
     this.pickups.push({ ...pk, x: Math.max(30, Math.min(this.w - 30, x)), y, vy: 42, age: 0 });
   }
 
   _collectPickup(pk) {
-    audio.pickup();
-    this._pushEffect({ type: 'shockwave', x: pk.x, y: pk.y, maxR: 68, color: pk.color, life: 0.28, maxLife: 0.28 });
+    if (pk.id === 'ticket') audio.gachaTicket();
+    else audio.pickup();
+    this._pushEffect({ type: 'shockwave', x: pk.x, y: pk.y, maxR: pk.id === 'ticket' ? 92 : 68, color: pk.color, life: 0.28, maxLife: 0.28 });
     if (pk.id === 'magnet') {
       for (const g of this.gems) g.magnet = true;
     } else if (pk.id === 'frenzy') {
@@ -2622,16 +2918,28 @@ export class DeepWhaleBattleEngine {
     } else if (pk.id === 'heal') {
       const healVal = this.wave >= 6 ? 22 : 20;
       this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + healVal);
+    } else if (pk.id === 'shield') {
+      this._grantShield(1, '拾取护盾 +1', '#22D3EE');
     } else if (pk.id === 'ult') {
       this._addUltCharge(24, true);
+    } else if (pk.id === 'ticket') {
+      this.gachaTicketsFound += 1;
+      this._spawnBurst(pk.x, pk.y, '#FDE047', 16, true);
     } else if (pk.id === 'chest') {
-      this.paused = true;
-      audio.setBgmMuffled(true);
-      audio.levelUp();
-      this.cb.onLevelUp?.({ reason: '拾取黄金词条箱 · 免费自选强力词条', bonusSlot: false });
+      if (!this.paused && !this.defeatSeq && !this.victorySeq) {
+        if (this.cb.shouldAutoConvertUpgrade?.({ isChest: true })) {
+          this.applyOverflowSupply('满星宝箱转化');
+        } else {
+          this.paused = true;
+          this._clearActiveInputs();
+          audio.setBgmMuffled(true);
+          audio.levelUp();
+          this.cb.onLevelUp?.({ reason: '拾取黄金词条箱 · 免费自选强力词条', bonusSlot: false });
+        }
+      }
     }
     if (this.floats.length < MAX_FLOATS) {
-      this.floats.push({ x: pk.x, y: pk.y - 10, text: pk.label, color: pk.color, size: 13, crit: true, life: 0.65, maxLife: 0.65 });
+      this.floats.push({ x: pk.x, y: pk.y - 10, text: pk.label, color: pk.color, size: pk.id === 'ticket' ? 14 : 13, crit: true, life: 0.72, maxLife: 0.72 });
     }
   }
 
@@ -2647,11 +2955,17 @@ export class DeepWhaleBattleEngine {
       effectiveDmg = Math.max(4, Math.round(effectiveDmg * 0.55));
     }
 
+    // Combo crit bonus for 557 Quant assist
+    if (isCrit && this.combo >= 15 && this.loadout?.assist?.id === 'skin_quant') {
+      effectiveDmg = Math.round(effectiveDmg * (1 + (this.loadout.assist.params?.comboCritDmg || 0.18)));
+    }
+
     // 429 Shield Knight breakable front shield + satisfying BREAK!! stun payoff!
     if (e.shield > 0 && !ignoreShield) {
-      const absorbed = Math.round(effectiveDmg * 0.72);
+      const shieldBonus = 1 + (this.loadout?.shieldDmgAdd || 0);
+      const absorbed = Math.round(effectiveDmg * 0.72 * shieldBonus);
       e.shield -= absorbed;
-      effectiveDmg = Math.max(3, Math.round(effectiveDmg * 0.32));
+      effectiveDmg = Math.max(3, Math.round(effectiveDmg * 0.32 * shieldBonus));
       if (e.shield <= 0) {
         e.shield = 0;
         e.stunTimer = 1.25;
@@ -2665,6 +2979,15 @@ export class DeepWhaleBattleEngine {
     }
 
     e.hp -= effectiveDmg;
+    // Assist: PTX Welding Crit Spark splash!
+    if (isCrit && customLabel !== 'PTX焊弧' && this.loadout?.assist?.id === 'skin_ptx') {
+      const ratio = this.loadout.assist.params?.weldDmgRatio || 0.3;
+      const nearby = this._findNearestEnemy(e.x, e.y, new Set([e]), 115);
+      if (nearby) {
+        this._spawnBurst(e.x, e.y, '#F97316', 5, true);
+        this._damageEnemy(nearby, Math.max(6, Math.round(effectiveDmg * ratio)), false, '#F97316', 0, 0, 'PTX焊弧', false);
+      }
+    }
     e.hitFlash = 1;
     e.hitSquash = 1;
     if (!e.isBoss) {
@@ -2722,6 +3045,17 @@ export class DeepWhaleBattleEngine {
       e.dead = true;
       this.kills += 1;
       this.killPickupCounter += 1;
+      // 403 Firewall Shield Generator Relic: every 35/26/20 kills auto-refreshes +1 shield!
+      if ((this.shieldGenLv || 0) > 0) {
+        const maxS = this._getMaxShields();
+        if (maxS > 0 && (this.shieldCount || 0) < maxS) {
+          this.shieldKillProgress += e.isBoss ? 8 : (e.isElite ? 3 : 1);
+          if (this.shieldKillProgress >= this._getShieldKillReq()) {
+            this.shieldKillProgress = 0;
+            this._grantShield(1, '防火墙续盾 +1', '#22D3EE');
+          }
+        }
+      }
       this.combo += 1;
       this.comboTimer = 3.2;
       this.comboPop = 1;
@@ -2729,8 +3063,9 @@ export class DeepWhaleBattleEngine {
         this._activateFever(5.2, '36 连击达成 · 算力超频暴走！');
       }
 
-      const eliteDropChance = this.wave >= 4 ? 0.65 : 0.58;
-      const killThreshold = this.wave >= 4 ? 22 : 30;
+      const inLateBand = this.wave >= 10 && this.wave <= 15;
+      const eliteDropChance = inLateBand ? 0.45 : (this.wave >= 4 ? 0.65 : 0.58);
+      const killThreshold = inLateBand ? 34 : (this.wave >= 4 ? 22 : 30);
       if (e.isElite && Math.random() < eliteDropChance) {
         this._spawnPickup(e.x, e.y);
       } else if (this.killPickupCounter >= killThreshold) {
@@ -2784,8 +3119,28 @@ export class DeepWhaleBattleEngine {
           }
         } else if (e.kind === 'cache') {
           this._spawnPickup(e.x, e.y, this.wave >= 3 && Math.random() < 0.45 ? 'chest' : null);
+          // Scheme C In-run Gacha Link: Cache Mimic can drop a real Gacha Ticket (up to 2/run)!
+          if (this.gachaTicketsFound < 2 && Math.random() < 0.62) {
+            this._spawnPickup(Math.max(34, Math.min(this.w - 34, e.x + 24)), e.y - 10, 'ticket');
+          }
+          if (this.loadout?.cacheBonusTokens > 0) {
+            this.bonusGachaTokens += this.loadout.cacheBonusTokens;
+            if (this.floats.length < MAX_FLOATS) {
+              this.floats.push({ x: e.x, y: e.y - 24, text: `+${this.loadout.cacheBonusTokens} 算力`, color: '#FACC15', size: 12, crit: true, life: 0.85, maxLife: 0.85 });
+            }
+            if (this.loadout?.assist?.id === 'skin_fortune') {
+              this._triggerAssistBark(this.loadout.assist.card.bark, '#EAB308');
+            }
+          }
           this._spawnBurst(e.x, e.y, '#FBBF24', 18, true);
         }
+      }
+
+      // Assist: Llama Open-Source Knight grants bonus Ult charge on Elite / Boss kills
+      if ((e.isBoss || e.isElite) && this.loadout?.assist?.id === 'assist_llama') {
+        const gain = this.loadout.assist.params?.eliteUlt || 6;
+        this._addUltCharge(gain, true);
+        if (e.isBoss) this._triggerAssistBark(this.loadout.assist.card.bark, '#60A5FA');
       }
 
       if (e.isBoss) {
@@ -2798,6 +3153,12 @@ export class DeepWhaleBattleEngine {
         this.screenFlashColor = '#FDE047';
         this._spawnBurst(e.x, e.y, '#FDE047', 34, true);
         this._spawnPickup(e.x, e.y, 'magnet');
+        if (this.wave >= 9 && (this.shieldCount || 0) < this._getMaxShields()) {
+          const bossShieldChance = (this.wave >= 10 && this.wave <= 15 && !e.major) ? 0.40 : 1.0;
+          if (Math.random() < bossShieldChance) {
+            this._spawnPickup(Math.max(36, Math.min(this.w - 36, e.x + 28)), e.y - 8, 'shield');
+          }
+        }
         for (let g = 0; g < 10; g++) {
           this.gems.push({ x: e.x + (Math.random() - 0.5) * 56, y: e.y + (Math.random() - 0.5) * 34, vx: (Math.random() - 0.5) * 130, vy: -70 - Math.random() * 70, val: 7, magnet: true });
         }
@@ -2817,7 +3178,49 @@ export class DeepWhaleBattleEngine {
 
   _damageBarrier(amount, source = '敌方突破算力防线') {
     if (this.defeatSeq || this.victorySeq) return;
-    const dmg = Math.max(1, Math.round(amount * (this.diff?.dmgMult || 1)));
+    // Assist: Claude "Polite Refusal Shield" blocks 1 full hit & clears nearby bullets!
+    if (this.loadout?.assist?.id === 'assist_claude' && this.assistShieldReady) {
+      this.assistShieldReady = false;
+      this.assistShieldCd = this.loadout.assist.params?.shieldCd || 18;
+      const clearR = this.loadout.assist.params?.clearR || 115;
+      this.player.iFrames = Math.max(this.player.iFrames, 0.85);
+      for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+        const b = this.enemyBullets[i];
+        if (Math.hypot(b.x - this.player.x, b.y - this.player.y) <= clearR) {
+          this._spawnBurst(b.x, b.y, '#EA580C', 3, true);
+          this.enemyBullets.splice(i, 1);
+        }
+      }
+      this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: clearR, color: '#EA580C', color2: '#FDE047', life: 0.36, maxLife: 0.36 });
+      audio.pickup();
+      this._triggerAssistBark(this.loadout.assist.card.bark, '#EA580C');
+      return;
+    }
+
+    // Wave 9+ General Computing Shield Matrix (4s internal cooldown prevents laser face-tanking!)
+    if ((this.shieldCount || 0) > 0 && (this.shieldProcCd || 0) <= 0) {
+      this.shieldCount -= 1;
+      this.shieldProcCd = 4.0;
+      this.player.iFrames = Math.max(this.player.iFrames, 0.62);
+      const clearR = 95;
+      for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+        const b = this.enemyBullets[i];
+        if (Math.hypot(b.x - this.player.x, b.y - this.player.y) <= clearR) {
+          this._spawnBurst(b.x, b.y, '#38BDF8', 3, true);
+          this.enemyBullets.splice(i, 1);
+        }
+      }
+      this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: clearR, color: '#22D3EE', color2: '#E0F2FE', life: 0.34, maxLife: 0.34 });
+      if (this.floats.length < MAX_FLOATS) {
+        this.floats.push({ x: this.player.x, y: this.player.y - 34, text: `护盾抵挡! (余 ${this.shieldCount})`, color: '#7DD3FC', size: 13.5, crit: true, life: 0.8, maxLife: 0.8 });
+      }
+      this._addShake(3.2, false, 0, 1);
+      audio.pickup();
+      return;
+    }
+
+    const dmgReduce = this.loadout?.dmgReduce || 0;
+    const dmg = Math.max(1, Math.round(amount * (this.diff?.dmgMult || 1) * (1 - dmgReduce)));
     this.barrierHp = Math.max(0, this.barrierHp - dmg);
     this.barrierFlash = 1;
     this.lastHitSource = source;
@@ -2825,7 +3228,30 @@ export class DeepWhaleBattleEngine {
     this._addShake(5.5, true, 0, 1);
     audio.damage();
 
+    if (this.loadout?.iFrameAdd > 0) {
+      this.player.iFrames = Math.max(this.player.iFrames, 0.42 + this.loadout.iFrameAdd);
+    }
+
+    // Assist: Busy Daughter 429 Bullet Clear Wave on hit
+    if (this.loadout?.assist?.id === 'skin_busy') {
+      const clearR = this.loadout.assist.params?.clearR || 130;
+      for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+        const b = this.enemyBullets[i];
+        if (Math.hypot(b.x - this.player.x, b.y - this.player.y) <= clearR) {
+          this._spawnBurst(b.x, b.y, '#38BDF8', 2, false);
+          this.enemyBullets.splice(i, 1);
+        }
+      }
+      this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: clearR, color: '#FDE047', color2: '#38BDF8', life: 0.32, maxLife: 0.32 });
+      this._triggerAssistBark(this.loadout.assist.card.bark, '#FDE047');
+    } else if (this.loadout?.assist?.id === 'assist_grok') {
+      this._fireAssistHomingBolts(this.loadout.assist.params?.counterCount || 6, '#EAB308', Math.round(28 + this.wave * 10));
+      this._triggerAssistBark(this.loadout.assist.card.bark, '#EAB308');
+    }
+
     if (this.barrierHp <= 0) {
+      this.paused = false;
+      this._clearActiveInputs();
       this.defeatSeq = { elapsed: 0 };
       this.timeScale = 0.16;
       this.screenFlash = 0.4;
@@ -2837,12 +3263,17 @@ export class DeepWhaleBattleEngine {
   }
 
   _gainExp(val) {
+    if (this.defeatSeq || this.victorySeq) return;
     audio.gem();
-    this.exp += val;
-    if (this.exp >= this.expNext) {
+    const expGain = val * (1 + (this.loadout?.expAdd || 0));
+    this.exp += expGain;
+    if (this.exp >= this.expNext && !this.paused) {
       this.exp -= this.expNext;
       const prevTier = this.formTier;
       this.level += 1;
+      if (this.loadout?.levelHeal > 0) {
+        this.barrierHp = Math.min(this.barrierMaxHp, this.barrierHp + this.loadout.levelHeal);
+      }
       // Balanced 15-wave leveling curve (130 -> 208 -> 302 -> 414 -> 549...) — steady pace without popup spam
       this.expNext = Math.round(this.expNext * 1.20 + 52);
       const curForm = this.getForm();
@@ -2853,14 +3284,25 @@ export class DeepWhaleBattleEngine {
         this.pendingEvoBurst = curForm.tier;
         evolution = curForm;
       }
-      this.paused = true;
-      audio.setBgmMuffled(true);
-      if (evolution) audio.evolve?.(evolution.tier);
-      else audio.levelUp();
-      const reason = evolution
-        ? `形态进化 LV.${this.level} · ${evolution.title}`
-        : `算力升级 LV.${this.level} · 选择新词条或圣遗物`;
-      this.cb.onLevelUp?.({ reason, bonusSlot: false, evolution, nextForm, level: this.level });
+      if (this.cb.shouldAutoConvertUpgrade?.({ isChest: false, evolution })) {
+        if (evolution) {
+          this.pendingEvoBurst = 0;
+          this._triggerEvolutionBurst(evolution.tier);
+          this.cb.onWaveBanner?.(`${evolution.code} 形态进化`, evolution.title);
+          audio.evolve?.(evolution.tier);
+        }
+        this.applyOverflowSupply('满星升级转化');
+      } else {
+        this.paused = true;
+        this._clearActiveInputs();
+        audio.setBgmMuffled(true);
+        if (evolution) audio.evolve?.(evolution.tier);
+        else audio.levelUp();
+        const reason = evolution
+          ? `形态进化 LV.${this.level} · ${evolution.title}`
+          : `算力升级 LV.${this.level} · 选择新词条或圣遗物`;
+        this.cb.onLevelUp?.({ reason, bonusSlot: false, evolution, nextForm, level: this.level });
+      }
     }
   }
 
@@ -2868,19 +3310,23 @@ export class DeepWhaleBattleEngine {
     const def = MOB_DEFS[kind] || MOB_DEFS.hallucination;
     const ramp = Math.min(1, (this.wave - 1) / 4);
     const rawHp = this.diff?.hpMult || 1;
-    const effHpMult = 1 + (rawHp - 1) * (0.24 + 0.76 * ramp);
-    // Scaled mob HP growth matching 5-stage evolution power: Wave 1-5 welcoming, Wave 6-15 genuinely challenging!
+    const effHpMult = 1 + (rawHp - 1) * (0.38 + 0.62 * ramp);
+    // W.01-W.09 balanced early-mid challenge curve; W.10-W.15 +20% mob HP boost (still cleanly below W.16)
+    const earlyHpBoost = this.wave <= 9 ? (1.20 - (this.wave - 1) * 0.02) : 1;
+    const lateBandHpBoost = (this.wave >= 10 && this.wave <= 15) ? 1.20 : 1;
+    const earlySpdBoost = this.wave <= 9 ? (1.06 - (this.wave - 1) * 0.006) : 1;
+    const earlyDmgBoost = this.wave <= 9 ? (1.10 - (this.wave - 1) * 0.01) : 1;
     const midPower = this.wave > 3 ? Math.pow(1.33, Math.min(7, this.wave - 3)) : 1;
     const lateTaper = this.wave > 10 ? Math.pow(1.25, this.wave - 10) : 1;
-    const waveScale = skipHpRamp ? 1 : ((1 + Math.min(2, this.wave - 1) * 0.36) * midPower * lateTaper) * effHpMult;
+    const waveScale = skipHpRamp ? 1 : ((1 + Math.min(2, this.wave - 1) * 0.36) * midPower * lateTaper * earlyHpBoost * lateBandHpBoost) * effHpMult;
     const eliteMult = isElite ? 3.1 : 1;
     const rawSpd = this.diff?.spdMult || 1;
-    const effSpdMult = 1 + (rawSpd - 1) * (0.4 + 0.6 * ramp);
-    const spdScale = (1 + Math.min(0.28, (this.wave - 1) * 0.02)) * effSpdMult;
+    const effSpdMult = 1 + (rawSpd - 1) * (0.45 + 0.55 * ramp);
+    const spdScale = (1 + Math.min(0.28, (this.wave - 1) * 0.02)) * earlySpdBoost * effSpdMult;
     const side = Math.random() < 0.5 ? -1 : 1;
     const maxHp = Math.round(def.hp * waveScale * eliteMult);
     const maxShield = def.shieldFront ? Math.round(maxHp * 0.5) : 0;
-    const lateDmgScale = 1 + Math.max(0, this.wave - 5) * 0.07;
+    const lateDmgScale = (1 + Math.max(0, this.wave - 5) * 0.07) * earlyDmgBoost;
     const hudClear = this._hudBottomY();
     const entryBase = this.activeBoss ? Math.max(158, hudClear + 26) : Math.max(118, hudClear + 22);
 
@@ -2905,7 +3351,7 @@ export class DeepWhaleBattleEngine {
       x: kind === 'cache' ? (side < 0 ? -20 : this.w + 20) : (28 + Math.random() * (this.w - 56)),
       y: kind === 'cache' ? (132 + Math.random() * 140) : 24,
       entering: kind !== 'cache' && !skipHpRamp,
-      spawnArmorTimer: !skipHpRamp && this.wave >= 4 ? 0.75 : 0,
+      spawnArmorTimer: !skipHpRamp ? (this.wave >= 4 ? 0.75 : (this.wave >= 3 ? 0.35 : 0)) : 0,
       entryTargetY: entryBase + Math.random() * 34,
       dirX: side < 0 ? 1 : -1,
       side,
@@ -2916,7 +3362,7 @@ export class DeepWhaleBattleEngine {
       chillTimer: 0,
       shieldTimer: 0,
       phased: false,
-      skillTimer: 1.2 + Math.random() * 1.4,
+      skillTimer: this.wave <= 9 ? (0.95 + Math.random() * 1.15) : (1.2 + Math.random() * 1.4),
       kbVx: 0,
       kbVy: 0,
       dead: false
@@ -2932,6 +3378,7 @@ export class DeepWhaleBattleEngine {
       id: Math.random(),
       kind: 'boss',
       isBoss: true,
+      major: Boolean(spec.major),
       name: spec.name,
       short: spec.short,
       sprite: spec.sprite,
@@ -2947,8 +3394,8 @@ export class DeepWhaleBattleEngine {
       targetY: safeY,
       enterAlpha: 0.08,
       age: 0,
-      atkTimer: 1.4,
-      specialTimer: 3.6,
+      atkTimer: this.wave <= 9 ? 1.1 : 1.4,
+      specialTimer: this.wave <= 9 ? 2.8 : 3.6,
       hitFlash: 0,
       chillTimer: 0,
       shieldTimer: 0,
@@ -2972,9 +3419,12 @@ export class DeepWhaleBattleEngine {
     b.atkTimer -= dt;
     b.specialTimer -= dt;
     const hpPct = b.hp / Math.max(1, b.maxHp);
+    const isEarlyNine = this.wave <= 9;
     const waveTempo = Math.max(0.78, 1 - Math.max(0, this.wave - 6) * 0.025);
-    const enrage = (hpPct < 0.45 ? 0.76 : 1) * waveTempo;
-    const bossDmgBonus = Math.max(0, Math.floor((this.wave - 5) * 0.7));
+    const earlyTempo = isEarlyNine ? 0.91 : 1;
+    const earlySpdMult = isEarlyNine ? 1.07 : 1;
+    const enrage = (hpPct < 0.45 ? 0.76 : 1) * waveTempo * earlyTempo;
+    const bossDmgBonus = Math.max(0, Math.floor((this.wave - 5) * 0.7)) + (isEarlyNine ? 1 : 0);
     if (hpPct < 0.45 && !b.enraged) {
       b.enraged = true;
       this._pushEffect({ type: 'shockwave', x: b.x, y: b.y, maxR: 130, color: '#F43F5E', color2: '#FDE047', life: 0.42, maxLife: 0.42 });
@@ -2992,10 +3442,11 @@ export class DeepWhaleBattleEngine {
       const base = Math.atan2(this.player.y - b.y, this.player.x - b.x);
 
       if (b.style === 'kimi' || b.style === 'qwen' || b.style === 'cursor') {
-        const n = b.style === 'qwen' ? 5 : 4;
+        const n = b.style === 'qwen' ? (hpPct < 0.45 ? 6 : 5) : (b.style === 'kimi' ? (hpPct < 0.45 ? 5 : 4) : 4);
+        const bSpd = Math.round(190 * earlySpdMult);
         for (let i = 0; i < n; i++) {
           const off = (i - (n - 1) / 2) * 0.22;
-          this.enemyBullets.push({ x: b.x, y: b.y + 18, vx: Math.cos(base + off) * 190, vy: Math.sin(base + off) * 190, r: 6.8, color: b.aura, shape: 'diamond', dmg: 12 + bossDmgBonus, life: 5, source: `${b.short} 矩阵弹幕` });
+          this.enemyBullets.push({ x: b.x, y: b.y + 18, vx: Math.cos(base + off) * bSpd, vy: Math.sin(base + off) * bSpd, r: 6.8, color: b.aura, shape: 'diamond', dmg: 12 + bossDmgBonus, life: 5, source: `${b.short} 矩阵弹幕` });
         }
       } else if (b.style === 'gemini') {
         // Hajimi Twin-Star double-color sparkling 4-point star ring!
@@ -3030,10 +3481,11 @@ export class DeepWhaleBattleEngine {
         }
       } else {
         const n = hpPct < 0.5 ? 7 : 5;
+        const bSpd = Math.round(175 * earlySpdMult);
         const shp = (b.style === 'mistral' || b.style === 'grok' || b.style === 'llama') ? 'crescent' : (b.style === 'claude' || b.style === 'glm' ? 'diamond' : 'orb');
         for (let i = 0; i < n; i++) {
-          const off = (i - (n - 1) / 2) * 0.24;
-          this.enemyBullets.push({ x: b.x, y: b.y + 14, vx: Math.cos(base + off) * 175, vy: Math.sin(base + off) * 175, r: 6.5, color: b.aura, shape: shp, dmg: 11 + bossDmgBonus, life: 5, source: `${b.short} 专属弹幕` });
+          const off = (i - (n - 1) / 2) * 0.23;
+          this.enemyBullets.push({ x: b.x, y: b.y + 14, vx: Math.cos(base + off) * bSpd, vy: Math.sin(base + off) * bSpd, r: 6.5, color: b.aura, shape: shp, dmg: 11 + bossDmgBonus, life: 5, source: `${b.short} 专属弹幕` });
         }
       }
     }
@@ -3083,24 +3535,39 @@ export class DeepWhaleBattleEngine {
           x2: this.player.x,
           y2: this.barrierY,
           width: b.style === 'gpt' ? 38 : 30,
-          timer: 1.12,
-          maxTimer: 1.12,
+          timer: isEarlyNine ? 1.04 : 1.12,
+          maxTimer: isEarlyNine ? 1.04 : 1.12,
           dmg: 16 + bossDmgBonus,
           color: b.aura,
           source: `${b.short} 高能贯穿光柱`
         });
       } else {
+        const tgTimer = isEarlyNine ? 1.0 : 1.05;
         this.telegraphs.push({
           shape: 'circle',
           x: this.player.x,
           y: this.player.y,
           r: 52,
-          timer: 1.05,
-          maxTimer: 1.05,
+          timer: tgTimer,
+          maxTimer: tgTimer,
           dmg: 14 + bossDmgBonus,
           color: b.aura,
           source: `${b.short} 领域轰炸`
         });
+        if (isEarlyNine && this.wave >= 6 && hpPct < 0.45) {
+          const sideOff = this.player.x > this.w * 0.5 ? -76 : 76;
+          this.telegraphs.push({
+            shape: 'circle',
+            x: Math.max(44, Math.min(this.w - 44, this.player.x + sideOff)),
+            y: Math.max(140, Math.min(this.barrierY - 36, this.player.y - 24)),
+            r: 44,
+            timer: 1.12,
+            maxTimer: 1.12,
+            dmg: 12 + bossDmgBonus,
+            color: b.aura,
+            source: `${b.short} 狂暴封位轰炸`
+          });
+        }
       }
     }
   }
@@ -3159,6 +3626,10 @@ export class DeepWhaleBattleEngine {
       score: this.score,
       hp: Math.ceil(this.barrierHp),
       maxHp: this.barrierMaxHp,
+      shields: this.shieldCount || 0,
+      maxShields: this._getMaxShields(),
+      shieldCd: this.shieldProcCd || 0,
+      shieldGenLv: this.shieldGenLv || 0,
       level: this.level,
       formTier: form.tier,
       formRoman: form.roman,
@@ -3176,6 +3647,457 @@ export class DeepWhaleBattleEngine {
         pct: Math.max(0, Math.round((this.activeBoss.hp / this.activeBoss.maxHp) * 100))
       } : null
     });
+  }
+
+  _triggerAssistBark(text, color = '#38BDF8') {
+    this.assistProcFlash = 1;
+    if (!text) return;
+    this.assistBark = { text, color, life: 2.1, maxLife: 2.1 };
+  }
+
+  _fireAssistHomingBolts(count, color, dmg) {
+    if (!this.player) return;
+    for (let i = 0; i < count; i++) {
+      if (this.projectiles.length >= MAX_PROJECTILES) break;
+      const a = -Math.PI / 2 + (i - (count - 1) / 2) * 0.42;
+      this.projectiles.push({
+        x: this.player.x + Math.cos(a) * 18,
+        y: this.player.y - 12,
+        vx: Math.cos(a) * 350,
+        vy: Math.sin(a) * 350,
+        r: 7,
+        id: 'whale_tide',
+        color,
+        glow: color,
+        damage: Math.max(12, dmg),
+        pierce: 1,
+        armorPierce: false,
+        homing: 8.5,
+        split: 0,
+        bounce: 0,
+        chain: 0,
+        critChance: 0.22,
+        explodeRadius: 0,
+        chillSec: 0,
+        boomerang: false,
+        onHit: null,
+        onCrit: null,
+        depth: 1,
+        age: 0,
+        spin: 0,
+        life: 1.9,
+        hitSet: new Set(),
+        trail: [{ x: this.player.x, y: this.player.y - 12 }]
+      });
+    }
+  }
+
+  _updateAssist(dt) {
+    if (!this.loadout?.assist || !this.player) return;
+    this.assistOrbitAngle += dt * 2.1;
+    if (this.assistProcFlash > 0) this.assistProcFlash = Math.max(0, this.assistProcFlash - dt * 2.4);
+
+    // Smooth elastic trailing familiar follow (swaps to right flank if player hugs left wall)
+    const side = this.player.x < 86 ? 1 : -1;
+    const tx = Math.max(24, Math.min(this.w - 24, this.player.x + side * 48));
+    const ty = Math.max(80, Math.min(this.barrierY - 22, this.player.y - 10));
+    if (!this.assistPos) this.assistPos = { x: tx, y: ty };
+    const dx = tx - this.assistPos.x;
+    const dy = ty - this.assistPos.y;
+    const follow = Math.min(1, dt * 8.5);
+    this.assistPos.x += dx * follow;
+    this.assistPos.y += dy * follow;
+    this.assistTilt = Math.max(-0.22, Math.min(0.22, dx * 0.008));
+
+    if (this.assistBark) {
+      this.assistBark.life -= dt;
+      if (this.assistBark.life <= 0) this.assistBark = null;
+    }
+
+    const assist = this.loadout.assist;
+    const id = assist.id;
+    const p = assist.params || {};
+
+    // Claude shield cooldown recharge
+    if (id === 'assist_claude') {
+      if (!this.assistShieldReady) {
+        this.assistShieldCd -= dt;
+        if (this.assistShieldCd <= 0) {
+          this.assistShieldReady = true;
+          this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: 52, color: '#EA580C', life: 0.28, maxLife: 0.28 });
+        }
+      }
+      return;
+    }
+
+    const periodicIds = new Set(['assist_nvidia', 'assist_qwen', 'skin_rheostat', 'assist_ernie', 'assist_spark', 'assist_mistral']);
+    if (!periodicIds.has(id)) return;
+
+    const rateScale = (id === 'skin_rheostat' && this.movingBoost > 0.25) ? 1.35 : 1.0;
+    this.assistTimer -= dt * rateScale;
+    if (this.assistTimer > 0) return;
+
+    const target = this._findNearestEnemy(this.player.x, this.player.y, null, this.h * 0.85);
+    if (!target && id !== 'assist_nvidia') {
+      this.assistTimer = 0.25;
+      return;
+    }
+
+    this.assistTimer = p.cd || 6.0;
+    const waveDmg = Math.round((36 + this.wave * 15) * this.player.damageMult * (p.dmgScale || 1));
+
+    if (id === 'assist_nvidia') {
+      const clearR = 112;
+      for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+        const b = this.enemyBullets[i];
+        if (Math.hypot(b.x - this.player.x, b.y - this.player.y) <= clearR) {
+          this._spawnBurst(b.x, b.y, '#76B900', 3, true);
+          this.enemyBullets.splice(i, 1);
+        }
+      }
+      for (const e of this.enemies) {
+        if (!e || e.dead || e.entering) continue;
+        if (Math.hypot(e.x - this.player.x, e.y - this.player.y) <= clearR + 58 + e.r) {
+          this._damageEnemy(e, Math.round(waveDmg * 1.45), true, '#76B900', 0, -35, '绿厂刀法', true);
+        }
+      }
+      this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: clearR + 30, color: '#76B900', color2: '#A3E635', life: 0.36, maxLife: 0.36 });
+      audio.cast('context_blade');
+      this._triggerAssistBark(assist.card.bark, '#76B900');
+    } else if (id === 'assist_qwen' && target) {
+      const ax = this.assistPos?.x ?? (this.player.x - 46);
+      const ay = this.assistPos?.y ?? (this.player.y - 12);
+      this.assistProcFlash = 0.85;
+      this.beams.push({ x1: ax, y1: ay, x2: target.x, y2: target.y, width: 10, color: '#A855F7', life: 0.2, maxLife: 0.2 });
+      this._damageEnemy(target, Math.round(waveDmg * 0.92), false, '#A855F7', 0, -16, 'Qwen核', true);
+      this._spawnBurst(target.x, target.y, '#A855F7', 5, true);
+    } else if (id === 'skin_rheostat' && target) {
+      const visited = new Set();
+      let cur = target;
+      let prevX = this.player.x;
+      let prevY = this.player.y - 16;
+      const maxTargets = p.targets || 3;
+      for (let k = 0; k < maxTargets && cur; k++) {
+        visited.add(cur);
+        this.beams.push({ x1: prevX, y1: prevY, x2: cur.x, y2: cur.y, width: 7, color: '#22D3EE', life: 0.22, maxLife: 0.22 });
+        this._damageEnemy(cur, Math.round(waveDmg * 0.9), false, '#F59E0B', 0, -12, '电弧', false);
+        prevX = cur.x;
+        prevY = cur.y;
+        cur = this._findNearestEnemy(prevX, prevY, visited, 170);
+      }
+      audio.cast('moe_lance');
+      this._triggerAssistBark(assist.card.bark, '#F59E0B');
+    } else if (id === 'assist_ernie' && target) {
+      const r = p.radius || 92;
+      this._pushEffect({ type: 'shockwave', x: target.x, y: target.y, maxR: r, color: '#2563EB', color2: '#93C5FD', life: 0.42, maxLife: 0.42 });
+      for (const e of this.enemies) {
+        if (!e || e.dead || e.entering) continue;
+        if (Math.hypot(e.x - target.x, e.y - target.y) <= r + e.r) {
+          e.chillTimer = Math.max(e.chillTimer || 0, 2.4);
+          this._damageEnemy(e, Math.round(waveDmg * 1.05), false, '#60A5FA', 0, 0, '青花霜', false);
+        }
+      }
+      audio.cast('kv_frost');
+      this._triggerAssistBark(assist.card.bark, '#60A5FA');
+    } else if (id === 'assist_spark') {
+      const r = p.radius || 140;
+      this._pushEffect({ type: 'shockwave', x: this.player.x, y: this.player.y, maxR: r, color: '#F97316', color2: '#FDE047', life: 0.36, maxLife: 0.36 });
+      for (const e of this.enemies) {
+        if (!e || e.dead || e.entering) continue;
+        const d = Math.hypot(e.x - this.player.x, e.y - this.player.y);
+        if (d <= r + e.r) {
+          const ang = Math.atan2(e.y - this.player.y, e.x - this.player.x);
+          this._damageEnemy(e, Math.round(waveDmg * 0.95), false, '#F97316', Math.cos(ang) * 190, Math.sin(ang) * 190 - 60, '声纹波', false);
+        }
+      }
+      audio.explode();
+      this._triggerAssistBark(assist.card.bark, '#F97316');
+    } else if (id === 'assist_mistral' && target) {
+      const baseAng = Math.atan2(target.y - this.player.y, target.x - this.player.x);
+      [-0.22, 0, 0.22].forEach((off) => {
+        if (this.projectiles.length >= MAX_PROJECTILES) return;
+        const a = baseAng + off;
+        this.projectiles.push({
+          x: this.player.x,
+          y: this.player.y - 12,
+          vx: Math.cos(a) * 440,
+          vy: Math.sin(a) * 440,
+          r: 8,
+          id: 'context_blade',
+          color: '#F59E0B',
+          glow: '#F59E0B',
+          damage: Math.round(waveDmg * 0.85),
+          pierce: 2,
+          armorPierce: false,
+          homing: 0,
+          split: 0,
+          bounce: 0,
+          chain: 0,
+          critChance: 0.22,
+          explodeRadius: 0,
+          chillSec: 0,
+          boomerang: false,
+          onHit: null,
+          onCrit: null,
+          depth: 1,
+          age: 0,
+          spin: 0,
+          life: 1.4,
+          hitSet: new Set(),
+          trail: [{ x: this.player.x, y: this.player.y - 12 }]
+        });
+      });
+      audio.cast('context_blade');
+      this._triggerAssistBark(assist.card.bark, '#F59E0B');
+    }
+  }
+
+  _drawMatrixShield(ctx) {
+    if (!this.player || (this.shieldCount || 0) <= 0) return;
+    const p = this.player;
+    const count = this.shieldCount;
+    const claudeActive = this.loadout?.assist?.id === 'assist_claude' && this.assistShieldReady;
+    const sr = claudeActive ? 47 : 40;
+    const onCd = (this.shieldProcCd || 0) > 0;
+    const pulse = 0.5 + 0.5 * Math.sin(this.totalTime * 3.8);
+
+    // Tiered luminous bubble palette: 1=Ice Cyan, 2=Sunlit Gold, 3=Prism Lilac-Gold
+    const pal = count >= 3
+      ? { r: 232, g: 121, b: 249, rim: '#FDE047', pip: '#F0ABFC' }
+      : (count === 2
+        ? { r: 250, g: 204, b: 21, rim: '#BAE6FD', pip: '#FEF08A' }
+        : { r: 34, g: 211, b: 238, rim: '#BAE6FD', pip: '#7DD3FC' });
+
+    ctx.save();
+    ctx.translate(p.x, p.y - 3);
+
+    if (onCd) {
+      // Brief 4s internal recharge cue: thin translucent dashed halo
+      ctx.globalAlpha = 0.36;
+      ctx.strokeStyle = `rgb(${pal.r}, ${pal.g}, ${pal.b})`;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, sr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      return;
+    }
+
+    // Clear-center glass energy dome (never obscures character face!)
+    const dome = ctx.createRadialGradient(0, 0, sr * 0.54, 0, 0, sr);
+    dome.addColorStop(0, `rgba(${pal.r}, ${pal.g}, ${pal.b}, 0)`);
+    dome.addColorStop(0.76, `rgba(${pal.r}, ${pal.g}, ${pal.b}, 0.08)`);
+    dome.addColorStop(0.94, `rgba(${pal.r}, ${pal.g}, ${pal.b}, ${(0.22 + pulse * 0.09).toFixed(3)})`);
+    dome.addColorStop(1, `rgba(${pal.r}, ${pal.g}, ${pal.b}, 0.03)`);
+    ctx.fillStyle = dome;
+    ctx.beginPath();
+    ctx.arc(0, 0, sr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft outer halo + razor-crisp inner rim
+    ctx.strokeStyle = `rgba(${pal.r}, ${pal.g}, ${pal.b}, ${(0.22 + pulse * 0.08).toFixed(3)})`;
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, sr, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = pal.rim;
+    ctx.globalAlpha = 0.62 + pulse * 0.16;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, sr, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Glass specular arc on upper-left rim
+    ctx.globalAlpha = 0.54;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, sr - 3.2, -2.48, -1.72);
+    ctx.stroke();
+
+    // Orbiting luminous pips showing active shield layer count (1-3)
+    for (let i = 0; i < count; i++) {
+      const a = -this.totalTime * 1.55 + (Math.PI * 2 * i) / count;
+      const mx = Math.cos(a) * sr;
+      const my = Math.sin(a) * sr;
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = pal.pip;
+      ctx.beginPath();
+      ctx.arc(mx, my, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(mx, my, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawAssistCompanion(ctx) {
+    if (!this.loadout?.assist || !this.player) return;
+    const assist = this.loadout.assist;
+    const card = assist.card;
+    const p = this.player;
+    const accent = card.accent || '#38BDF8';
+
+    // Claude active "Polite Refusal" luminous energy bubble shield (clear center + warm rim glow + glass highlight)
+    if (assist.id === 'assist_claude' && this.assistShieldReady) {
+      const sr = 42;
+      const pulse = 0.5 + 0.5 * Math.sin(this.totalTime * 3.6);
+      ctx.save();
+      ctx.translate(p.x, p.y - 3);
+
+      // Clear-center radial dome fill (never clouds the character's face!)
+      const dome = ctx.createRadialGradient(0, 0, sr * 0.52, 0, 0, sr);
+      dome.addColorStop(0, 'rgba(251, 146, 60, 0)');
+      dome.addColorStop(0.76, 'rgba(251, 146, 60, 0.08)');
+      dome.addColorStop(0.94, `rgba(253, 224, 71, ${(0.22 + pulse * 0.08).toFixed(3)})`);
+      dome.addColorStop(1, 'rgba(251, 146, 60, 0.04)');
+      ctx.fillStyle = dome;
+      ctx.beginPath();
+      ctx.arc(0, 0, sr, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Delicate glowing rim ring (multi-stroke outer halo without expensive GPU shadowBlur!)
+      ctx.strokeStyle = `rgba(251, 146, 60, ${(0.22 + pulse * 0.08).toFixed(3)})`;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, sr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(253, 186, 116, ${(0.56 + pulse * 0.16).toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, sr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Curved glass specular sheen on top-left rim (instant "energy shield" readability)
+      ctx.strokeStyle = 'rgba(255, 251, 235, 0.52)';
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0, sr - 3.5, -2.52, -1.78);
+      ctx.stroke();
+
+      // Two tiny orbiting starlight motes on the shield rim
+      for (let i = 0; i < 2; i++) {
+        const a = this.totalTime * 1.4 + i * Math.PI;
+        const mx = Math.cos(a) * sr;
+        const my = Math.sin(a) * sr;
+        ctx.fillStyle = '#FEF08A';
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.arc(mx, my, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Floating Anime Familiar (transparent cutout sprite + tilted arcane foot-ring, zero clunky circle border!)
+    const rawFx = this.assistPos?.x ?? (p.x - 48);
+    const rawFy = this.assistPos?.y ?? (p.y - 10);
+    const fx = Number.isFinite(rawFx) ? rawFx : (p.x - 48);
+    const fy = Number.isFinite(rawFy) ? rawFy : (p.y - 10);
+    const bob = Math.sin(this.totalTime * 4.6 + 0.8) * 3.8;
+    const procBoost = 1 + (this.assistProcFlash || 0) * 0.18;
+    const img = IMG_CACHE[card.thumb || card.art];
+
+    // Delicate starlight tether between player and familiar
+    ctx.save();
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.22 + (this.assistProcFlash || 0) * 0.3;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - 2);
+    ctx.quadraticCurveTo((p.x + fx) * 0.5, Math.min(p.y, fy) + 14, fx, fy + 10);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(fx, fy);
+
+    // Soft radial aura behind familiar
+    const auraR = (26 + (this.assistProcFlash || 0) * 10);
+    const grad = ctx.createRadialGradient(0, bob, 3, 0, bob, auraR);
+    grad.addColorStop(0, `${accent}48`);
+    grad.addColorStop(0.6, `${accent}18`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, bob, auraR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tilted elliptical arcane foot-ring (matches the player's own magic circle style!)
+    ctx.save();
+    ctx.translate(0, 17);
+    ctx.scale(1, 0.36);
+    ctx.rotate(this.totalTime * 2.2);
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.62 + (this.assistProcFlash || 0) * 0.35;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.stroke();
+    if (card.rarity === 'UR' || card.rarity === 'SSR') {
+      ctx.rotate(-this.totalTime * 4.4);
+      ctx.strokeStyle = '#FDE047';
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Native transparent cutout familiar sprite (chibi or anime LLM spirit, 0 shadowBlur cost!)
+    ctx.save();
+    ctx.translate(0, bob);
+    ctx.rotate(this.assistTilt || 0);
+    ctx.scale(procBoost, procBoost);
+    if (img && img.naturalWidth > 0) {
+      const fh = card.kind === 'skin' ? 46 : 48;
+      const fw = fh * (img.naturalWidth / img.naturalHeight);
+      ctx.drawImage(img, -fw / 2, -fh * 0.54, fw, fh);
+    } else {
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Crisp floating bark capsule when Assist triggers its signature skill
+    if (this.assistBark) {
+      const alpha = Math.min(1, this.assistBark.life / 0.35);
+      ctx.globalAlpha = alpha;
+      ctx.font = '800 10.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+      const txt = this.assistBark.text;
+      const tw = ctx.measureText(txt).width + 18;
+      const bx = Math.max(8 - fx, Math.min(this.w - tw - 8 - fx, -tw / 2));
+      const by = -44;
+      ctx.fillStyle = 'rgba(6, 12, 28, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw, 20, 10);
+      ctx.fill();
+      ctx.strokeStyle = this.assistBark.color || accent;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = this.assistBark.color || accent;
+      ctx.beginPath();
+      ctx.arc(bx + 8, by + 10, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#F8FAFC';
+      ctx.textAlign = 'left';
+      ctx.fillText(txt, bx + 14, by + 13.5);
+    }
+    ctx.restore();
   }
 
   _finishRun(victory) {
@@ -3204,7 +4126,16 @@ export class DeepWhaleBattleEngine {
       canEndless: victory && !this.endless,
       source: this.lastHitSource,
       defeatedBossSprites: [...this.defeatedBossSprites],
+      newDefeatedBossSprites: [...this.defeatedBossSprites].filter((sp) => !this.settledDefeatedBosses?.has(sp)),
+      incrementalOnly: Boolean(this.alreadySettledVictory),
+      deltaWaves: Math.max(0, this.wave - (this.settledBaseWave || 0)),
+      deltaBossesSlain: Math.max(0, this.bossesSlain - (this.settledBossesSlain || 0)),
+      deltaGraze: Math.max(0, this.grazeCount - (this.settledGrazeCount || 0)),
       synergyIds: [...this.synergies],
+      gachaTicketsFound: this.gachaTicketsFound || 0,
+      bonusGachaTokens: this.bonusGachaTokens || 0,
+      assistId: this.loadout?.assist?.id || null,
+      assistStar: this.loadout?.assist?.star || 0,
       boss: this.activeBoss ? {
         name: this.activeBoss.name,
         sprite: this.activeBoss.sprite,
@@ -3615,6 +4546,8 @@ export class DeepWhaleBattleEngine {
       ctx.restore();
 
       ctx.restore();
+      this._drawMatrixShield(ctx);
+      this._drawAssistCompanion(ctx);
     }
 
     // 7b. Razor-Sharp Top Impact Accents (diagonal slashes, chain lightning arcs, ultimate rifts/bolts/meteors!)
@@ -3701,7 +4634,8 @@ export class DeepWhaleBattleEngine {
         ? (progress < 0.2 ? 1.45 - progress * 2.0 : 1.05)
         : (progress < 0.16 ? 1.14 - progress * 0.75 : 1);
       ctx.save();
-      ctx.translate(f.x, f.y);
+      const clampedFx = Math.max(38, Math.min(this.w - 38, f.x));
+      ctx.translate(clampedFx, f.y);
       ctx.scale(sc, sc);
       ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 2.6));
       ctx.font = `900 ${f.size}px "Cascadia Code", Consolas, monospace`;

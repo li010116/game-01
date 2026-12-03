@@ -22,9 +22,26 @@ const DIFF_LABELS = {
   nightmare: '深渊噩梦 ×1.5'
 };
 
-function calcBeatPercentile(score, wave, victory) {
-  let pct = 8 + Math.min(48, (wave - 1) * 3.1) + Math.min(39, Math.pow(Math.max(0, score) / 1000, 0.72) * 1.45);
-  if (victory) pct = Math.max(pct, 93.5);
+function calcBeatPercentile(score, wave, victory, extras = {}) {
+  const safeScore = Math.max(0, Number(score) || 0);
+  const safeWave = Math.max(1, Number(wave) || 1);
+  const diff = extras.difficulty || 'normal';
+  const graze = Math.max(0, Number(extras.grazeCount) || 0);
+  const endless = Boolean(extras.endless) || safeWave > 16;
+
+  // Smooth log-scaled curve: scales naturally from W.01 (10%) through W.16 640k+ (~98.5%) to Endless 1.5M+ (99.9%)
+  const waveTerm = Math.min(45, (safeWave - 1) * 3.0);
+  const scoreTerm = Math.min(43, Math.log10(1 + safeScore / 2500) * 16.4);
+  const victoryBonus = victory ? 4.5 : 0;
+  const endlessBonus = endless ? Math.min(3.5, Math.max(0, safeWave - 16) * 0.7) : 0;
+  const diffBonus = diff === 'nightmare' ? 2.0 : (diff === 'easy' ? -1.5 : 0);
+  const grazeBonus = Math.min(1.8, (graze / 240) * 1.3);
+
+  let pct = 6.5 + waveTerm + scoreTerm + victoryBonus + endlessBonus + diffBonus + grazeBonus;
+  if (victory) {
+    const floor = diff === 'nightmare' ? 94.5 : (diff === 'easy' ? 88.5 : 91.5);
+    pct = Math.max(pct, floor);
+  }
   return Math.max(1.2, Math.min(99.9, Number(pct.toFixed(1))));
 }
 
@@ -130,7 +147,7 @@ export function evaluateBattleRun(stats = {}) {
     defeatedBossSprites,
     grade,
     rarity,
-    beatPct: calcBeatPercentile(score, wave, victory),
+    beatPct: calcBeatPercentile(score, wave, victory, { difficulty, grazeCount, endless }),
     title,
     stamp
   };
@@ -500,7 +517,7 @@ function drawBarcode(ctx, x, y, w, h, seedText) {
   ctx.restore();
 }
 
-async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemoteAvatar) {
+async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemoteAvatar, rankInfo = null) {
   const W = 750;
   const H = 1260;
   const canvas = document.createElement('canvas');
@@ -781,7 +798,8 @@ async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemote
   ctx.shadowBlur = 14;
   ctx.fillStyle = '#FFFFFF';
   const scoreTxt = runEval.score.toLocaleString();
-  ctx.font = '900 58px "Cascadia Code", Consolas, monospace';
+  const sSz = fitFontText(ctx, scoreTxt, 286, 58, '"Cascadia Code", Consolas, monospace', '900');
+  ctx.font = `900 ${sSz}px "Cascadia Code", Consolas, monospace`;
   const scoreW = ctx.measureText(scoreTxt).width;
   drawLaurelWreath(ctx, padX + 8, 402, 1, pal.c2);
   ctx.fillText(scoreTxt, padX + 26, 420);
@@ -818,7 +836,7 @@ async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemote
   const metrics = [
     { k: '抵达波次', v: runEval.endless ? `∞ W.${runEval.wave}` : `W.${String(runEval.wave).padStart(2, '0')}/16`, col: '#38BDF8' },
     { k: '峰值秒伤', v: runEval.peakDps >= 10000 ? `${(runEval.peakDps / 1000).toFixed(1)}k` : `${runEval.peakDps}`, col: pal.c2 },
-    { k: '斩落首领', v: `${runEval.bossesSlain}/16`, col: '#A3E635' },
+    { k: '斩落首领', v: (runEval.endless || runEval.bossesSlain > 16) ? `${runEval.bossesSlain} 名` : `${runEval.bossesSlain}/16`, col: '#A3E635' },
     { k: '极限擦弹', v: `${runEval.grazeCount}`, col: '#E879F9' }
   ];
   const mColW = (W - padX * 2) / 4;
@@ -837,7 +855,8 @@ async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemote
     ctx.font = '800 14.5px "PingFang SC", sans-serif';
     ctx.fillText(m.k, cx, statStripY + 26);
     ctx.fillStyle = m.col;
-    ctx.font = '900 28px "Cascadia Code", Consolas, monospace';
+    const mvSz = fitFontText(ctx, m.v, mColW - 14, 28, '"Cascadia Code", Consolas, monospace', '900');
+    ctx.font = `900 ${mvSz}px "Cascadia Code", Consolas, monospace`;
     ctx.fillText(m.v, cx, statStripY + 60);
   });
 
@@ -870,32 +889,81 @@ async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemote
   drawRoundedRect(ctx, padX, cutY, cutW, cutH, 14);
   ctx.stroke();
 
-  const pctFlavor = runEval.beatPct >= 90
-    ? '封神级构筑 · 速来评论区当课代表！'
-    : runEval.beatPct >= 65
-      ? '硬核实力派 · 不服评论区晒图对线！'
-      : runEval.beatPct >= 35
-        ? '潜力炼丹师 · 换套推理链直接起飞！'
-        : '顶级整活局 · 发评论区让大家乐一乐！';
+  const hasRealRank = Boolean(rankInfo && rankInfo.isReal && rankInfo.ranked && rankInfo.rank > 0);
+  const hasRealPct = hasRealRank && rankInfo.percent != null;
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#F8FAFC';
-  ctx.font = '900 18px "PingFang SC", sans-serif';
-  const pPref = '本局算力超越全服';
-  ctx.fillText(pPref, padX + 20, cutY + 46);
-  const pw = ctx.measureText(pPref).width;
+  if (hasRealRank) {
+    const rPref = hasRealPct ? '全服真实排名' : 'B站全服真实排名';
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '900 18px "PingFang SC", sans-serif';
+    ctx.fillText(rPref, padX + 20, cutY + 46);
+    const rpw = ctx.measureText(rPref).width;
 
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.9)';
-  ctx.shadowBlur = 8;
-  ctx.fillStyle = pal.c2;
-  ctx.font = '900 38px "Cascadia Code", Consolas, monospace';
-  ctx.fillText(`${runEval.beatPct}%`, padX + 20 + pw + 10, cutY + 50);
-  ctx.restore();
+    const rankText = `第 ${rankInfo.rank} 名`;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = pal.c2;
+    ctx.font = '900 34px "PingFang SC", "Cascadia Code", sans-serif';
+    ctx.fillText(rankText, padX + 20 + rpw + 10, cutY + 49);
+    const rtw = ctx.measureText(rankText).width;
+    ctx.restore();
 
-  ctx.fillStyle = '#E0F2FE';
-  ctx.font = '800 16px "PingFang SC", sans-serif';
-  ctx.fillText(pctFlavor, padX + 20, cutY + 80);
+    if (hasRealPct) {
+      const pctBadge = `超越 ${rankInfo.percent}%`;
+      const bx = padX + 20 + rpw + 10 + rtw + 14;
+      ctx.font = '900 15px "Cascadia Code", "PingFang SC", sans-serif';
+      const bw = ctx.measureText(pctBadge).width + 20;
+      if (bx + bw < padX + cutW - 14) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        drawRoundedRect(ctx, bx, cutY + 24, bw, 28, 7);
+        ctx.fill();
+        ctx.strokeStyle = pal.c2;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = pal.c2;
+        ctx.textAlign = 'center';
+        ctx.fillText(pctBadge, bx + bw / 2, cutY + 43);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    const realFlavor = rankInfo.rank <= 10
+      ? 'Bilibili Toy 实时榜单认证 · 前十封神课代表！'
+      : (rankInfo.rank <= 100
+        ? 'Bilibili Toy 实时榜单认证 · 百强硬核构筑师！'
+        : 'Bilibili Toy 实时榜单认证 · 不服评论区晒图对线！');
+    ctx.fillStyle = '#E0F2FE';
+    ctx.font = '800 16px "PingFang SC", sans-serif';
+    ctx.fillText(realFlavor, padX + 20, cutY + 80);
+  } else {
+    const pctFlavor = runEval.beatPct >= 90
+      ? '封神级构筑 · 速来评论区当课代表！'
+      : runEval.beatPct >= 65
+        ? '硬核实力派 · 不服评论区晒图对线！'
+        : runEval.beatPct >= 35
+          ? '潜力炼丹师 · 换套推理链直接起飞！'
+          : '顶级整活局 · 发评论区让大家乐一乐！';
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '900 18px "PingFang SC", sans-serif';
+    const pPref = '本局算力评估超越';
+    ctx.fillText(pPref, padX + 20, cutY + 46);
+    const pw = ctx.measureText(pPref).width;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = pal.c2;
+    ctx.font = '900 38px "Cascadia Code", Consolas, monospace';
+    ctx.fillText(`${runEval.beatPct}%`, padX + 20 + pw + 10, cutY + 50);
+    ctx.restore();
+
+    ctx.fillStyle = '#E0F2FE';
+    ctx.font = '800 16px "PingFang SC", sans-serif';
+    ctx.fillText(pctFlavor, padX + 20, cutY + 80);
+  }
 
   // =========================================================================
   // 5. ANIME BOSS TROPHY / NEMESIS GALLERY (REAL BOSS ARTWORK SHOWCASE!) (y: 708..892)
@@ -977,7 +1045,7 @@ async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemote
   ctx.textAlign = 'left';
   ctx.fillStyle = '#F0F9FF';
   ctx.font = '900 17px "PingFang SC", sans-serif';
-  ctx.fillText(`终局推理链 · ${archetype}`, padX + 16, wY + 30);
+  ctx.fillText(`终局推理链 · ${archetype}`, padX + 16, wY + 30, 300);
 
   ctx.textAlign = 'right';
   const bdTxt = `BD码: ${buildCode}`;
@@ -987,6 +1055,12 @@ async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemote
   ctx.fillText(bdTxt, padX + wW - 16, wY + 30);
 
   const count = valid.length;
+  if (count === 0) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '800 18px "PingFang SC", sans-serif';
+    ctx.fillText('原生鲸跃弹 · 无词条裸装极限挑战', padX + wW / 2, wY + 124);
+  }
   const twoRows = count > 5;
   const cols = twoRows ? 5 : Math.max(1, count);
   const sW = twoRows ? 116 : 118;
@@ -1080,7 +1154,7 @@ async function drawPosterCanvas(runEval, slots, userProfile, maxSlots, useRemote
   return canvas.toDataURL('image/png');
 }
 
-export async function renderBDPosterDataURL(runEval, slots, userOrName = '深海大肥鱼', maxSlots = 6) {
+export async function renderBDPosterDataURL(runEval, slots, userOrName = '深海大肥鱼', maxSlots = 6, rankInfo = null) {
   const userProfile = (userOrName && typeof userOrName === 'object')
     ? {
         name: userOrName.name || '深海大肥鱼',
@@ -1094,8 +1168,8 @@ export async function renderBDPosterDataURL(runEval, slots, userOrName = '深海
       };
 
   try {
-    return await drawPosterCanvas(runEval, slots, userProfile, maxSlots, Boolean(userProfile.avatar));
+    return await drawPosterCanvas(runEval, slots, userProfile, maxSlots, Boolean(userProfile.avatar), rankInfo);
   } catch (_) {
-    return await drawPosterCanvas(runEval, slots, userProfile, maxSlots, false);
+    return await drawPosterCanvas(runEval, slots, userProfile, maxSlots, false, rankInfo);
   }
 }
