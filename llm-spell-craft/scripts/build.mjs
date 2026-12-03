@@ -114,6 +114,38 @@ function createZip(entries) {
   return Buffer.concat([...localParts, centralBuf, eocd]);
 }
 
+function compactCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\r?\n/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s*([{}:;,>~])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
+function compactJs(js) {
+  // Strip standalone comment lines, multi-line JSDoc blocks & leading indentation safely (verified by node --check)
+  const lines = js.replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let inBlock = false;
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (!t) continue;
+    if (inBlock) {
+      if (t.includes('*/')) inBlock = false;
+      continue;
+    }
+    if (t.startsWith('/*')) {
+      if (!t.includes('*/')) inBlock = true;
+      continue;
+    }
+    if (t.startsWith('//')) continue;
+    out.push(t);
+  }
+  return out.join('\n');
+}
+
 function build() {
   const customArt = syncArtManifest();
   fs.rmSync(DIST, { recursive: true, force: true });
@@ -137,9 +169,11 @@ function build() {
   }
 
   const emitHashed = (srcRel, transform = (s) => s) => {
-    const code = transform(readUtf8(srcRel));
-    const hash = sha8(code);
     const ext = path.posix.extname(srcRel);
+    let code = transform(readUtf8(srcRel));
+    if (ext === '.css') code = compactCss(code);
+    else if (ext === '.js') code = compactJs(code);
+    const hash = sha8(code);
     const base = srcRel.slice(0, -ext.length);
     const distRel = `${base}.${hash}${ext}`;
     const full = writeDist(distRel, code);
@@ -155,7 +189,12 @@ function build() {
   const artDist = emitHashed('js/art.js', (s) => s.replace('./art-manifest.js', `./${path.posix.basename(manifestDist)}`));
   const audioDist = emitHashed('js/audio.js');
   const spellsDist = emitHashed('js/spells.js');
-  const sdkDist = emitHashed('js/toy-sdk.js');
+  const gachaDist = emitHashed('js/gacha.js', (s) => s
+    .replace('./art.js', `./${path.posix.basename(artDist)}`)
+  );
+  const sdkDist = emitHashed('js/toy-sdk.js', (s) => s
+    .replace('./gacha.js', `./${path.posix.basename(gachaDist)}`)
+  );
   const posterDist = emitHashed('js/poster.js', (s) => s
     .replace('./art.js', `./${path.posix.basename(artDist)}`)
     .replace('./spells.js', `./${path.posix.basename(spellsDist)}`)
@@ -172,6 +211,7 @@ function build() {
     .replace('./engine.js', `./${path.posix.basename(engineDist)}`)
     .replace('./poster.js', `./${path.posix.basename(posterDist)}`)
     .replace('./toy-sdk.js', `./${path.posix.basename(sdkDist)}`)
+    .replace('./gacha.js', `./${path.posix.basename(gachaDist)}`)
   );
 
   const htmlCode = readUtf8('index.html')

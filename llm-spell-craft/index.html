@@ -53,28 +53,38 @@
         <img id="titleHeroImg" class="title-hero-img img-lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
         <button class="hero-nav-arrow left" id="btnPrevSkin" type="button" aria-label="上一个皮肤">‹</button>
         <button class="hero-nav-arrow right" id="btnNextSkin" type="button" aria-label="下一个皮肤">›</button>
-        <button class="hero-mystery-pill hidden" id="heroMysteryPill" type="button">? 黑影里藏了谁 · 点我揭晓</button>
       </div>
 
       <header class="title-top-bar">
-        <span class="title-kicker">BILIBILI TOY // LLM ARENA</span>
+        <span class="title-kicker">DEEPWHALE</span>
         <div class="title-top-actions">
-          <button class="nav-btn nav-btn-egg" id="btnTitleSupport" type="button">彩蛋</button>
+          <button class="nav-btn nav-btn-gacha" id="btnTitleGacha" type="button">炼丹<span class="gacha-nav-badge" id="gachaNavBadge">20</span></button>
+          <button class="nav-btn nav-btn-egg" id="btnTitleSupport" type="button">福利</button>
           <button class="nav-btn" id="btnTitleGuide" type="button">玩法</button>
           <button class="nav-btn" id="btnTitleCodex" type="button">图鉴</button>
           <button class="nav-btn" id="btnTitleRank" type="button"><span id="icoTitleTrophy"></span>榜单</button>
-          <button class="nav-btn" id="btnTitleMute" type="button">静音:关</button>
+          <button class="nav-btn" id="btnTitleMute" type="button">音效</button>
         </div>
       </header>
 
       <div class="title-bottom-deck">
+        <button class="hero-mystery-pill hidden" id="heroMysteryPill" type="button">? 黑影里藏了谁 · 点我揭晓</button>
         <div class="title-lockup">
           <div class="title-eyebrow">OPEN-SOURCE PROTOCOL // 16 BOSSES · 14 ANOMALIES</div>
           <h1 class="title-main">深度拼装<span class="title-sub-accent">大肥鱼单挑大模型</span></h1>
         </div>
 
-        <!-- 5-Skin Protagonist Outfit Switcher -->
+        <!-- 11-Skin Protagonist Outfit Switcher -->
         <div class="skin-bar" id="skinBar" role="radiogroup" aria-label="主角装扮选择"></div>
+
+        <!-- Compact Gacha Assist & Chips Loadout Strip -->
+        <button class="gacha-loadout-strip" id="gachaLoadoutStrip" type="button" aria-label="打开算力炼丹池与助战装配">
+          <div class="gls-left" id="glsContent">
+            <span class="gls-badge">算力外挂</span>
+            <span class="gls-empty">去炼丹抽大模型助战 &amp; 限定皮肤</span>
+          </div>
+          <span class="gls-cta" id="glsCta">炼丹抽卡 →</span>
+        </button>
 
         <!-- Starter Loadout Selector -->
         <div class="starter-section">
@@ -137,6 +147,7 @@
                 <i class="bar-fill hp" id="hudHpFill" style="width:100%"></i>
               </div>
               <span class="bar-val tabular" id="hudHpText">100/100</span>
+              <span class="hud-shield-pill hidden tabular" id="hudShieldPill" data-lv="0">盾0/2</span>
             </div>
             <div class="bhud-meta-right">
               <span class="bhud-lv mono" id="hudLvText">LV.1</span>
@@ -241,7 +252,14 @@
         <div class="evo-banner hidden" id="upgradeEvoBanner"></div>
         <div class="upgrade-chain-preview" id="upgradeChainPreview"></div>
         <div class="upgrade-cards" id="upgradeCards"></div>
-        <button class="btn-outline-sm" id="btnUpgradeWorkshop" type="button">打开推理链工坊调整顺序</button>
+        <div class="upgrade-overflow-bar hidden" id="upgradeOverflowBar">
+          <button class="btn-upgrade-convert" id="btnUpgradeConvert" type="button">跳过技能 · 转为算力补给 (+3%伤 · +25%奥义 · +50算力)</button>
+          <button class="btn-auto-convert-toggle" id="btnToggleAutoConvert" type="button" aria-pressed="false">☐ 以后宝箱/升级自动转化（不再弹窗）</button>
+        </div>
+        <div class="upgrade-foot-actions">
+          <button class="btn-reroll-tab hidden" id="btnUpgradeReroll" type="button">Tab 重随词条 (1)</button>
+          <button class="btn-outline-sm" id="btnUpgradeWorkshop" type="button">打开推理链工坊调整顺序</button>
+        </div>
       </div>
     </div>
 
@@ -349,28 +367,64 @@
       <div class="result-panel">
         <div class="poster-stage">
           <img id="bdPosterImg" class="poster-img img-lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
-          <div class="poster-tip">长按战报图片保存高清档，可附带底部 BUILD CODE 供评论区抄作业</div>
         </div>
+        <div class="poster-tip">长按战报图保存高清原图 · 附带底部 BD 码发评论区抄作业</div>
 
-        <div class="name-row">
-          <label for="playerNameInput">署名</label>
-          <input id="playerNameInput" type="text" maxlength="14" placeholder="输入昵称重新盖章" />
-          <button class="ws-tool-btn" id="btnRenamePoster" type="button">刷新战报</button>
-        </div>
-
-        <div class="result-btn-stack">
-          <button class="btn-arcade-primary hidden" id="btnEnterEndless" type="button">
-            <span>保留当前神装 · 挑战无尽深渊</span>
-            <span class="btn-arrow">→</span>
-          </button>
-          <button class="btn-arcade-retry" id="btnResultQuickRetry" type="button">再来一局 →</button>
-          <div class="result-btn-row">
-            <button class="btn-result-copy" id="btnCopyBD" type="button">复制战绩 / BD码</button>
-            <button class="btn-sec" id="btnDownloadBD" type="button">保存战报 PNG</button>
+        <div class="result-deck">
+          <!-- Tier 1: Compact Post-Run Gacha Harvest Strip -->
+          <div class="result-gacha-strip hidden" id="resultGachaStrip">
+            <div class="rgs-info">
+              <div class="rgs-head">
+                <span class="rgs-kicker">炼丹收获</span>
+                <strong class="rgs-gain tabular" id="rgsGainText">+0 算力晶石</strong>
+              </div>
+              <div class="rgs-sub" id="rgsSubText">攒够 1600 即可十连炼丹</div>
+            </div>
+            <button class="rgs-btn" id="btnResultGoGacha" type="button">去抽卡 →</button>
           </div>
-          <div class="result-btn-row">
-            <button class="btn-sec" id="btnResultRank" type="button">高分周榜</button>
-            <button class="btn-sec" id="btnBackTitle" type="button">返回标题换装</button>
+
+          <!-- Tier 2: Single Clear Primary Action Row -->
+          <div class="result-primary-row" id="resultPrimaryRow">
+            <button class="btn-result-primary hidden" id="btnEnterEndless" type="button">
+              <span>保留神装 · 无尽深渊</span>
+              <span class="btn-arrow">→</span>
+            </button>
+            <button class="btn-result-retry" id="btnResultQuickRetry" type="button">再来一局 →</button>
+          </div>
+
+          <!-- Tier 3: Uniform Share & Export Row -->
+          <div class="result-share-row">
+            <button class="btn-result-tool" id="btnDownloadBD" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>保存战报 PNG</span>
+            </button>
+            <button class="btn-result-tool" id="btnCopyBD" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制战绩 / BD码</span>
+            </button>
+          </div>
+
+          <!-- Tier 4: Minimal 3-Item Utility Footer -->
+          <div class="result-foot-nav">
+            <button class="btn-result-ghost" id="btnToggleRename" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>改署名</span>
+            </button>
+            <button class="btn-result-ghost" id="btnResultRank" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span>排行榜</span>
+            </button>
+            <button class="btn-result-ghost" id="btnBackTitle" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>回标题</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Inline Rename Drawer (zero clutter by default) -->
+          <div class="name-row hidden" id="resultRenameRow">
+            <label for="playerNameInput">署名</label>
+            <input id="playerNameInput" type="text" maxlength="14" placeholder="输入昵称重新盖章" />
+            <button class="btn-rename-apply" id="btnRenamePoster" type="button">盖章刷新</button>
           </div>
         </div>
       </div>
@@ -429,6 +483,7 @@
             <button class="btn-sec" id="btnPauseGuide" type="button">玩法说明</button>
             <button class="btn-sec" id="btnPauseRetry" type="button">重开本局</button>
           </div>
+          <button class="btn-auto-convert-toggle hidden" id="btnPauseAutoConvert" type="button" aria-pressed="false">☑ 满星自动转化补给：已开启（点此关闭恢复选卡）</button>
           <button class="btn-outline-sm danger" id="btnPauseBackTitle" type="button">放弃本局 · 返回主界面</button>
         </div>
       </div>
@@ -525,16 +580,23 @@
         <p class="reveal-desc" id="revealDesc"></p>
 
         <div class="reveal-unlock-panel" id="revealUnlockPanel">
+          <div class="egg-gift-banner" id="eggGiftBanner">
+            <span class="egb-tag">全面融合福利</span>
+            <span class="egb-text">6 套限定皮肤已入驻「开源整活池」与「粉尘黑市」；关注 UP 主直接送 <strong>50 抽（稳出 UR！）</strong>，不同暗号还能继续领！</span>
+          </div>
           <div class="egg-code-row">
-            <input class="egg-code-input" id="eggCodeInput" type="text" maxlength="24" placeholder="输入 UP 主视频置顶评论里的暗号" autocomplete="off" />
-            <button class="btn-egg-redeem" id="btnRedeemEggCode" type="button">揭晓</button>
+            <input class="egg-code-input" id="eggCodeInput" type="text" maxlength="24" placeholder="输入暗号 · 首码领 10 连，不同暗号各领 5 连" autocomplete="off" />
+            <button class="btn-egg-redeem" id="btnRedeemEggCode" type="button">领10连</button>
           </div>
           <div class="follow-actions">
             <button class="btn-arcade-primary" id="btnDoFollowUp" type="button">
-              <span>关注 UP 主 · 直接掀黑影</span>
+              <span>关注 UP 主 · 领 50 抽大礼包</span>
               <span class="btn-arrow">→</span>
             </button>
-            <button class="btn-sec" id="btnCheckFollowUp" type="button">已经关注啦 · 刷新看看</button>
+            <div class="reveal-sub-row">
+              <button class="btn-sec" id="btnCheckFollowUp" type="button">已关注 · 刷新领礼</button>
+              <button class="btn-sec gold" id="btnRevealGoGacha" type="button">去炼丹池抽取 / 兑换 →</button>
+            </div>
           </div>
         </div>
 
@@ -631,6 +693,200 @@
             <span>保存并应用</span>
             <span class="btn-arrow">→</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 9: CYBER ALCHEMY MODEL GACHA HUB (PULL / LOADOUT / SHARD SHOP)
+         =================================================================== -->
+    <div class="modal-mask hidden" id="gachaModal">
+      <div class="modal-box gacha-box">
+        <div class="gacha-head">
+          <div>
+            <div class="modal-eyebrow">MODEL ALCHEMY // 零氪算力炼丹池</div>
+            <h2 class="modal-title">大肥鱼抽卡工坊</h2>
+          </div>
+          <button class="nav-btn" id="btnCloseGacha" type="button">关闭</button>
+        </div>
+
+        <div class="gacha-wallet-bar" id="gachaWalletBar">
+          <div class="gw-pill tokens"><span class="gw-lbl">算力</span><strong class="tabular" id="gwTokens">3200</strong></div>
+          <div class="gw-pill tickets"><span class="gw-lbl">抽卡券</span><strong class="tabular" id="gwTickets">0</strong></div>
+          <div class="gw-pill shards"><span class="gw-lbl">粉尘</span><strong class="tabular" id="gwShards">0</strong></div>
+          <button class="gw-gift-btn" id="btnGachaOpenGifts" type="button">+ 免费福利</button>
+        </div>
+
+        <div class="gacha-main-tabs" id="gachaMainTabs" role="tablist">
+          <button class="gacha-mtab active" data-gtab="pull" type="button">炼丹抽卡</button>
+          <button class="gacha-mtab" data-gtab="vault" type="button">助战装配</button>
+          <button class="gacha-mtab" data-gtab="shop" type="button">粉尘黑市</button>
+        </div>
+
+        <!-- TAB 1: PULL BANNERS -->
+        <div class="gacha-panel" id="gachaPanelPull">
+          <div class="gacha-banner-tabs" id="gachaBannerTabs"></div>
+
+          <div class="gacha-stage-card" id="gachaStageCard">
+            <div class="gsc-glow"></div>
+            <div class="gsc-art-wrap">
+              <img class="gsc-hero-img img-lazy" id="gscHeroImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+              <div class="gsc-sub-row" id="gscSubRow"></div>
+            </div>
+            <div class="gsc-meta">
+              <div class="gsc-eyebrow" id="gscEyebrow">CLOSED TEMPLE // 算力巨头概率 UP</div>
+              <strong class="gsc-name" id="gscName">闭源神殿 · 收编打工池</strong>
+              <p class="gsc-tag" id="gscTag">打不过英伟达和女帝？直接抽出来给大肥鱼打工！</p>
+              <div class="gsc-up-chips" id="gscUpChips"></div>
+            </div>
+          </div>
+
+          <div class="gacha-pity-box">
+            <div class="gp-row">
+              <span class="gp-lbl">SSR 保底 <strong class="tabular" id="gpSsrText">0/20</strong></span>
+              <span class="gp-lbl ur">UR 大保底 <strong class="tabular" id="gpUrText">0/50</strong></span>
+              <button class="gp-rate-btn" id="btnGachaRates" type="button">概率与规则</button>
+            </div>
+            <div class="gp-bar-track"><i class="gp-bar-fill" id="gpUrFill" style="width:0%"></i></div>
+            <div class="gacha-rates-drawer hidden" id="gachaRatesDrawer">
+              <div><b>透明概率：</b>UR <code>1.4%</code>（42抽起软保底递增，<b>50抽必出UR</b>）· SSR <code>10%</code>（<b>20抽必出SSR+</b>）· SR <code>28%</code>（十连保底SR+）· R <code>60.6%</code>。</div>
+              <div><b>双池共享保底：</b>当期 UP 卡占对应稀有度 <code>58%</code>；重复卡自动升星（最高 ★5）并返还蒸馏粉尘，可在「粉尘黑市」直接指定兑换！</div>
+              <div><b>算力获取：</b>每局结算必送 <code>600~2200</code> 算力，每位首领首杀另奖 <code>+320</code>，局内击破「脏缓存宝箱怪」可爆抽卡券！</div>
+            </div>
+          </div>
+
+          <div class="gacha-pull-actions">
+            <button class="btn-pull-one" id="btnPullOne" type="button">
+              <span class="bp-title">单抽炼丹</span>
+              <span class="bp-cost tabular" id="pullOneCost">160 算力</span>
+            </button>
+            <button class="btn-pull-ten" id="btnPullTen" type="button">
+              <span class="bp-badge">必出 SR+</span>
+              <span class="bp-title">十连炼丹</span>
+              <span class="bp-cost tabular" id="pullTenCost">1600 算力</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: VAULT & COMBAT LOADOUT -->
+        <div class="gacha-panel hidden" id="gachaPanelVault">
+          <div class="vault-loadout-dock" id="vaultLoadoutDock"></div>
+          <div class="vault-filter-row" id="vaultFilterRow">
+            <button class="vf-btn active" data-vf="all" type="button">全部 (36)</button>
+            <button class="vf-btn" data-vf="assist" type="button">大模型 &amp; 皮肤</button>
+            <button class="vf-btn" data-vf="chip" type="button">调参芯片</button>
+            <button class="vf-btn" data-vf="owned" type="button">已拥有</button>
+          </div>
+          <div class="vault-scroll">
+            <div class="vault-grid" id="vaultGrid"></div>
+          </div>
+          <div class="vault-inspect" id="vaultInspect">点击任意卡牌查看机制详情，已拥有卡牌可直接装配出战。</div>
+        </div>
+
+        <!-- TAB 3: SHARD EXCHANGE BLACK MARKET -->
+        <div class="gacha-panel hidden" id="gachaPanelShop">
+          <div class="shop-intro">重复抽卡自动返还<strong>蒸馏粉尘</strong>，可直接定向兑换任意限定皮肤、UR/SSR 巨头或调参芯片（也可用于升星）。</div>
+          <div class="vault-filter-row" id="shopFilterRow">
+            <button class="vf-btn active" data-sf="all" type="button">全部</button>
+            <button class="vf-btn" data-sf="UR" type="button">UR·180</button>
+            <button class="vf-btn" data-sf="SSR" type="button">SSR·80</button>
+            <button class="vf-btn" data-sf="SR" type="button">SR·30</button>
+            <button class="vf-btn" data-sf="R" type="button">R·10</button>
+          </div>
+          <div class="vault-scroll">
+            <div class="shop-list" id="shopList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         OVERLAY: 60FPS CANVAS GACHA SUMMON, HERO ARRIVAL & FULL-BLEED GRID
+         =================================================================== -->
+    <div class="gacha-ritual-overlay hidden" id="gachaRitualOverlay">
+      <canvas class="ritual-canvas" id="ritualCanvas"></canvas>
+
+      <!-- Phase 1: 60fps Warp & 429 Shatter Caption Overlay -->
+      <div class="ritual-charge-view" id="ritualChargeView">
+        <button class="ritual-skip-btn" id="btnRitualSkip" type="button">跳过 ⏭</button>
+        <div class="ritual-fakeout-banner hidden" id="ritualFakeoutBanner">
+          <span class="rfb-code" id="rfbCode">HTTP 429 // SERVER BUSY</span>
+          <strong class="rfb-msg" id="rfbMsg">服务器繁忙，请稍后再试…？</strong>
+        </div>
+        <div class="ritual-caption" id="ritualCaption">
+          <span class="rc-dot"></span>
+          <span id="ritualCaptionText">DEEPWHALE // 算力星门跃迁中…</span>
+        </div>
+      </div>
+
+      <!-- Phase 2: Full-Screen UR/SSR Anime Hero Arrival Showcase -->
+      <div class="ritual-hero-view hidden" id="ritualHeroView">
+        <div class="rh-top-bar">
+          <span class="rh-counter mono" id="rhCounter">HIGHLIGHT 1/1</span>
+          <button class="ritual-skip-btn inline" id="btnHeroSkipAll" type="button">跳过至总览 ⏭</button>
+        </div>
+        <div class="rh-stage" id="rhStage">
+          <div class="rh-ring"></div>
+          <img class="rh-art-img" id="rhArtImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+        </div>
+        <div class="rh-plate" id="rhPlate">
+          <div class="rh-rar-row">
+            <span class="rh-rar-seal" id="rhRarSeal">UR</span>
+            <span class="rh-faction" id="rhFaction">硬件霸主</span>
+            <span class="rh-status-tag" id="rhStatusTag">NEW!</span>
+          </div>
+          <h2 class="rh-name" id="rhName">英伟达 · B200 女皇</h2>
+          <div class="rh-skill" id="rhSkill"></div>
+          <p class="rh-quote" id="rhQuote"></p>
+          <div class="rh-tap-hint">轻触任意处继续 →</div>
+        </div>
+      </div>
+
+      <!-- Phase 3: Full-Bleed Collectible 10-Pull Grid -->
+      <div class="ritual-reveal-view hidden" id="ritualRevealView">
+        <div class="rr-head">
+          <div>
+            <div class="modal-eyebrow" id="rrBannerName">MODEL ALCHEMY RESULT</div>
+            <h2 class="modal-title" id="rrTitle">本次炼丹出货总览</h2>
+          </div>
+          <span class="rr-count-pill mono" id="rrCountPill">×10</span>
+        </div>
+
+        <div class="rr-spotlight hidden" id="rrSpotlight"></div>
+
+        <div class="rr-grid" id="rrGrid"></div>
+
+        <div class="rr-foot-actions">
+          <button class="btn-sec" id="btnRitualBack" type="button">返回炼丹池</button>
+          <button class="btn-sec gold" id="btnRitualPoster" type="button">生成十连晒卡图</button>
+          <button class="btn-arcade-primary rr-again-btn" id="btnRitualAgain" type="button">
+            <span id="rrAgainText">再来十连</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 10: 10-PULL SHAREABLE HOLOGRAPHIC POSTER PREVIEW
+         =================================================================== -->
+    <div class="modal-mask hidden" id="gachaPosterModal">
+      <div class="modal-box gacha-poster-box">
+        <div class="ws-head">
+          <div>
+            <div class="modal-eyebrow">LUCK REPORT // 欧气战报</div>
+            <h2 class="modal-title" id="gachaPosterTitle">十连晒卡长图</h2>
+          </div>
+          <button class="nav-btn" id="btnCloseGachaPoster" type="button">关闭</button>
+        </div>
+        <div class="gp-img-stage">
+          <img id="gachaPosterImg" class="gacha-poster-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+        </div>
+        <div class="gp-picker hidden" id="gachaPosterPicker"></div>
+        <div class="gp-tip">长按保存高清晒卡图，点击上方小头像可随时换 C 位主角！</div>
+        <div class="result-btn-row">
+          <button class="btn-result-copy" id="btnCopyGachaText" type="button">复制欧气文案</button>
+          <button class="btn-sec gold" id="btnDownloadGachaPoster" type="button">保存晒卡 PNG</button>
         </div>
       </div>
     </div>

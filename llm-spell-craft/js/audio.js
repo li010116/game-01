@@ -72,8 +72,9 @@ class DeepWhaleAudio {
     // Mobile haptic vibration disabled
   }
 
-  toggleMute() {
-    this.muted = !this.muted;
+  setMuted(flag, playFeedback = false) {
+    const next = Boolean(flag);
+    this.muted = next;
     if (this.muted) {
       this._stopBgmLoop();
       if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
@@ -81,9 +82,13 @@ class DeepWhaleAudio {
       const ctx = this.ensureCtx();
       if (ctx && this.masterGain) this.masterGain.gain.setTargetAtTime(0.88, ctx.currentTime, 0.04);
       if (this.bgmEnabled && this.bgmMode !== 'silent') this._startBgmLoop();
-      this.uiClick();
+      if (playFeedback) this.uiClick();
     }
     return this.muted;
+  }
+
+  toggleMute() {
+    return this.setMuted(!this.muted, true);
   }
 
   setBgmMode(mode) {
@@ -751,6 +756,155 @@ class DeepWhaleAudio {
       osc.connect(g).connect(this.masterGain);
       osc.start(t + off);
       osc.stop(t + off + 0.2);
+    });
+  }
+
+  gachaCharge() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const sweep = ctx.createOscillator();
+    const sg = ctx.createGain();
+    sweep.type = 'triangle';
+    sweep.frequency.setValueAtTime(180, t);
+    sweep.frequency.exponentialRampToValueAtTime(1180, t + 0.72);
+    sg.gain.setValueAtTime(0.01, t);
+    sg.gain.linearRampToValueAtTime(0.14, t + 0.55);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.78);
+    sweep.connect(sg).connect(this.masterGain);
+    sweep.start(t);
+    sweep.stop(t + 0.8);
+
+    [440, 554.37, 659.25, 880, 1108.73].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      const st = t + i * 0.11;
+      osc.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.07, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.16);
+      osc.connect(g).connect(this.masterGain);
+      osc.start(st);
+      osc.stop(st + 0.17);
+    });
+  }
+
+  gachaFakeout() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    // Brief 429 error buzz
+    const buzz = ctx.createOscillator();
+    const bg = ctx.createGain();
+    buzz.type = 'sawtooth';
+    buzz.frequency.setValueAtTime(160, t);
+    buzz.frequency.setValueAtTime(125, t + 0.08);
+    bg.gain.setValueAtTime(0.14, t);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    buzz.connect(bg).connect(this.masterGain);
+    buzz.start(t);
+    buzz.stop(t + 0.24);
+
+    // Glass-crack noise burst at +0.36s
+    const crackAt = t + 0.36;
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = this.getNoise(ctx);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(2400, crackAt);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.24, crackAt);
+    ng.gain.exponentialRampToValueAtTime(0.001, crackAt + 0.26);
+    nSrc.connect(hp).connect(ng).connect(this.masterGain);
+    nSrc.start(crackAt);
+    nSrc.stop(crackAt + 0.28);
+
+    // Dramatic sub impact + rainbow override riser
+    const sub = ctx.createOscillator();
+    const sg = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(140, crackAt);
+    sub.frequency.exponentialRampToValueAtTime(38, crackAt + 0.34);
+    sg.gain.setValueAtTime(0.28, crackAt);
+    sg.gain.exponentialRampToValueAtTime(0.001, crackAt + 0.38);
+    sub.connect(sg).connect(this.masterGain);
+    sub.start(crackAt);
+    sub.stop(crackAt + 0.4);
+  }
+
+  gachaReveal(rarity = 'R') {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const notesByRarity = {
+      R:   [523.25, 659.25],
+      SR:  [523.25, 659.25, 783.99, 1046.5],
+      SSR: [523.25, 659.25, 783.99, 987.77, 1318.51, 1567.98],
+      UR:  [392.0, 523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98, 2093.0]
+    };
+    const notes = notesByRarity[rarity] || notesByRarity.R;
+    const step = rarity === 'UR' ? 0.055 : (rarity === 'SSR' ? 0.065 : 0.075);
+
+    if (rarity === 'UR' || rarity === 'SSR') {
+      const sub = ctx.createOscillator();
+      const sg = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(rarity === 'UR' ? 130 : 105, t);
+      sub.frequency.exponentialRampToValueAtTime(42, t + 0.32);
+      sg.gain.setValueAtTime(rarity === 'UR' ? 0.26 : 0.18, t);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      sub.connect(sg).connect(this.masterGain);
+      sub.start(t);
+      sub.stop(t + 0.38);
+    }
+
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = rarity === 'UR' ? 'triangle' : 'sine';
+      const st = t + i * step;
+      const dur = rarity === 'UR' ? 0.52 : (rarity === 'SSR' ? 0.42 : 0.26);
+      osc.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(rarity === 'UR' ? 0.13 : 0.1, st);
+      g.gain.exponentialRampToValueAtTime(0.0008, st + dur);
+      osc.connect(g).connect(this.masterGain);
+      osc.start(st);
+      osc.stop(st + dur + 0.02);
+    });
+  }
+
+  gachaFlip(rarity = 'R') {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const base = rarity === 'UR' ? 1174.66 : (rarity === 'SSR' ? 987.77 : (rarity === 'SR' ? 783.99 : 622.25));
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(base * 0.72, t);
+    osc.frequency.exponentialRampToValueAtTime(base, t + 0.08);
+    g.gain.setValueAtTime(0.11, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.connect(g).connect(this.masterGain);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  }
+
+  gachaTicket() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [880, 1108.73, 1318.51, 1760].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      const st = t + i * 0.055;
+      osc.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.12, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.24);
+      osc.connect(g).connect(this.masterGain);
+      osc.start(st);
+      osc.stop(st + 0.26);
     });
   }
 }
