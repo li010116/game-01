@@ -11,6 +11,38 @@
   <div class="cabinet-shell" id="cabinetShell">
 
     <!-- ===================================================================
+         BOOT LOADER OVERLAY (ZERO EXTERNAL IMAGE DEPENDENCY)
+         =================================================================== -->
+    <div class="boot-loader" id="bootLoader" role="status" aria-live="polite">
+      <div class="boot-loader-inner">
+        <div class="boot-emblem" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="68" height="68" fill="none">
+            <circle cx="40" cy="40" r="34" stroke="url(#bootGrad)" stroke-width="2.5" stroke-dasharray="10 6" opacity="0.85"/>
+            <circle cx="40" cy="40" r="24" stroke="#38BDF8" stroke-width="1.5" opacity="0.45"/>
+            <path d="M22 44c0-11 8.5-18 19-18 9.5 0 16 5.5 17 13.5 1.5-2.5 4.2-4.2 7-4.5-1 4.5-3.2 8-6.8 9.8-2.4 6-8.6 9.7-17.2 9.7-11.5 0-19-4.5-19-10.5Z" fill="url(#bootGrad)"/>
+            <circle cx="33" cy="39" r="2.6" fill="#081122"/>
+            <defs>
+              <linearGradient id="bootGrad" x1="12" y1="14" x2="68" y2="66" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38BDF8"/>
+                <stop offset="0.55" stop-color="#818CF8"/>
+                <stop offset="1" stop-color="#FACC15"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="boot-kicker">BILIBILI TOY // DEEPWHALE PROTOCOL</div>
+        <div class="boot-title">深度拼装 · 大肥鱼单挑大模型</div>
+        <div class="boot-bar-track">
+          <i class="boot-bar-fill" id="bootBarFill" style="width:8%"></i>
+        </div>
+        <div class="boot-meta">
+          <span id="bootStatus">正在预热深海算力资源…</span>
+          <span class="tabular" id="bootPct">8%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
          SCREEN 1: EDITORIAL ANIME TITLE COVER (DUAL SKIN + LOADOUT DECK)
          =================================================================== -->
     <section class="title-screen" id="titleScreen">
@@ -18,7 +50,7 @@
       <div class="title-scrim"></div>
       <div class="title-hero-stage" id="titleHeroStage">
         <div class="title-bg-word" id="titleBgWord">DEEPWHALE</div>
-        <img id="titleHeroImg" class="title-hero-img" alt="大肥鱼" />
+        <img id="titleHeroImg" class="title-hero-img img-lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
         <button class="hero-nav-arrow left" id="btnPrevSkin" type="button" aria-label="上一个皮肤">‹</button>
         <button class="hero-nav-arrow right" id="btnNextSkin" type="button" aria-label="下一个皮肤">›</button>
         <button class="hero-mystery-pill hidden" id="heroMysteryPill" type="button">? 黑影里藏了谁 · 点我揭晓</button>
@@ -120,7 +152,7 @@
 
         <!-- Slim Boss HP Strip -->
         <div class="boss-hud hidden" id="bossHud">
-          <img class="boss-portrait" id="bossPortrait" alt="Boss" />
+          <img class="boss-portrait img-lazy" id="bossPortrait" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
           <div class="boss-hud-body">
             <div class="boss-hud-top">
               <span class="boss-name-wrap"><span class="boss-badge">BOSS</span><span class="boss-name" id="bossName">ChatGPT · 终焉闭源女帝</span></span>
@@ -146,7 +178,7 @@
         <div class="cutin-speedlines"></div>
         <div class="cutin-flash"></div>
         <div class="cutin-strip">
-          <img id="cutinImg" class="cutin-img" alt="奥义特写" />
+          <img id="cutinImg" class="cutin-img img-lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
           <div class="cutin-shine"></div>
           <div class="cutin-caption">
             <div class="cutin-tag-row">
@@ -264,7 +296,7 @@
          =================================================================== -->
     <div class="modal-mask defeat-mask hidden" id="defeatModal">
       <div class="defeat-stage">
-        <img class="defeat-bg-hero" id="defeatHeroImg" alt="" />
+        <img class="defeat-bg-hero img-lazy" id="defeatHeroImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
         <div class="defeat-vignette"></div>
 
         <div class="defeat-panel">
@@ -278,7 +310,7 @@
           </div>
 
           <div class="defeat-killer-line">
-            <img class="defeat-boss-thumb" id="defeatNemesisImg" alt="" />
+            <img class="defeat-boss-thumb img-lazy" id="defeatNemesisImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
             <div class="defeat-killer-meta">
               <span class="defeat-killer-lbl">致命来源 / BLOCKED BY</span>
               <strong class="defeat-cause-val" id="defeatCause">幻觉史莱姆 突破算力防线</strong>
@@ -315,14 +347,8 @@
          =================================================================== -->
     <section class="result-screen hidden" id="resultScreen">
       <div class="result-panel">
-        <div class="result-head">
-          <div class="result-kicker" id="resultBadge">VICTORY // 16/16 终焉踏破</div>
-          <h2 class="result-title" id="resultTitle">闭源神殿单通完成</h2>
-          <p class="result-sub tabular" id="resultSub">积分 0 · 峰值 0 DPS · 擦弹 0</p>
-        </div>
-
         <div class="poster-stage">
-          <img id="bdPosterImg" class="poster-img" alt="大模型算力实测战报" />
+          <img id="bdPosterImg" class="poster-img img-lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
           <div class="poster-tip">长按战报图片保存高清档，可附带底部 BUILD CODE 供评论区抄作业</div>
         </div>
 
@@ -489,7 +515,7 @@
         </div>
         <div class="reveal-stage" id="revealStage">
           <div class="reveal-spotlight" id="revealSpotlight"></div>
-          <img class="reveal-poster-img" id="revealPosterImg" alt="皮肤海报" />
+          <img class="reveal-poster-img img-lazy" id="revealPosterImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
           <div class="reveal-mystery-mark hidden" id="revealMysteryMark">
             <strong>?</strong>
             <span>黑影封印中 · 猜猜是谁</span>

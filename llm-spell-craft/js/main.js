@@ -1,5 +1,17 @@
 import { audio } from './audio.js';
-import { getArtUrl, preloadGameArt, renderIconHtml, SKIN_LIST, getSkinDef, normalizeSkinId } from './art.js';
+import {
+  getArtUrl,
+  preloadBootArt,
+  preloadSkinArt,
+  startBackgroundArtPreload,
+  installGlobalImageGuard,
+  setSafeImgSrc,
+  loadArtImage,
+  renderIconHtml,
+  SKIN_LIST,
+  getSkinDef,
+  normalizeSkinId
+} from './art.js';
 import {
   RUNE_DEFS,
   RELIC_DEFS,
@@ -325,7 +337,7 @@ function renderRevealPoster(skinId) {
   const info = MEME_SKIN_INFO[id];
   const locked = isSkinLocked(id);
   if (els.revealPosterImg) {
-    els.revealPosterImg.src = getArtUrl(sk.standing);
+    setSafeImgSrc(els.revealPosterImg, sk.standing);
   }
   els.revealStage?.classList.toggle('locked', locked);
   els.revealMysteryMark?.classList.toggle('hidden', !locked);
@@ -384,6 +396,7 @@ function selectSkin(skinId, animate = true) {
     app.equippedSkin = next;
     toySDK.setSkin(next);
   }
+  preloadSkinArt(next);
   applySkinVisuals(animate);
   const activeBtn = els.skinBar?.querySelector(`.skin-tab[data-skin="${next}"]`);
   activeBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -404,7 +417,7 @@ function renderSkinBar() {
     const label = locked ? (MEME_SKIN_INFO[sk.id]?.lockedTab || '黑影嘉宾') : sk.short;
     return `
       <button class="skin-tab ${sk.id === app.skin ? 'active' : ''} ${locked ? 'locked' : ''}" data-skin="${sk.id}" type="button" style="--skin-accent:${sk.accent}">
-        <img class="skin-tab-ava" src="${getArtUrl(sk.chibi)}" alt="${label}" decoding="sync" />
+        <img class="skin-tab-ava img-lazy" src="${getArtUrl(sk.chibi)}" data-art-slot="${sk.chibi}" alt="" decoding="async" />
         <span class="skin-tab-meta">
           <span class="skin-code">${sk.code}${badgeText ? `<span class="skin-lock-tag">${badgeText}</span>` : ''}</span>
           <strong>${label}</strong>
@@ -429,9 +442,7 @@ function applySkinVisuals(animate = false) {
   const locked = isSkinLocked(app.skin);
   if (!locked) app.equippedSkin = app.skin;
   const sk = getSkinDef(app.skin);
-  const standingUrl = getArtUrl(sk.standing);
-  const cutinUrl = getArtUrl(sk.cutin);
-  if (els.cutinImg) els.cutinImg.src = cutinUrl;
+  if (els.cutinImg) setSafeImgSrc(els.cutinImg, sk.cutin);
   if (els.titleBgWord) els.titleBgWord.textContent = locked ? 'CLASSIFIED // ???' : sk.bgWord;
   els.titleScreen?.classList.toggle('is-mystery-skin', locked);
   if (els.heroMysteryPill) {
@@ -449,11 +460,11 @@ function applySkinVisuals(animate = false) {
     if (animate) {
       els.titleHeroImg.classList.add('switching');
       setTimeout(() => {
-        els.titleHeroImg.src = standingUrl;
+        setSafeImgSrc(els.titleHeroImg, sk.standing);
         els.titleHeroImg.classList.remove('switching');
       }, 130);
     } else {
-      els.titleHeroImg.src = standingUrl;
+      setSafeImgSrc(els.titleHeroImg, sk.standing);
     }
   }
   if (els.skinBar) {
@@ -1139,15 +1150,6 @@ async function showResultPoster(res, ev = evaluateBattleRun(res)) {
   els.workshopModal.classList.add('hidden');
   els.resultScreen.classList.remove('hidden');
 
-  els.resultBadge.textContent = ev.victory
-    ? 'VICTORY // 16/16 终焉神殿踏破'
-    : `STAGE ${String(ev.wave).padStart(2, '0')} // 推理防线失守`;
-  els.resultTitle.textContent = ev.victory
-    ? '闭源神殿单通完成'
-    : `${ev.title}（${ev.grade} 级）`;
-  els.resultSub.textContent = !ev.victory && res?.source
-    ? `致命来源：${res.source} · 积分 ${ev.score.toLocaleString()} · 峰值 ${ev.peakDps} DPS`
-    : `积分 ${ev.score.toLocaleString()} · 峰值 ${ev.peakDps} DPS · 擦弹 ${ev.grazeCount}`;
   els.btnEnterEndless.classList.toggle('hidden', !res?.canEndless);
   if (!toySDK.getUserProfile().isReal) {
     await toySDK.fetchUserProfile();
@@ -1475,13 +1477,31 @@ function fitViewport() {
 }
 
 async function boot() {
+  installGlobalImageGuard();
   fitViewport();
   window.addEventListener('resize', fitViewport);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitViewport);
 
-  await Promise.all([toySDK.init(), preloadGameArt()]);
+  const bootLoader = document.getElementById('bootLoader');
+  const bootBarFill = document.getElementById('bootBarFill');
+  const bootPct = document.getElementById('bootPct');
+  const bootStatus = document.getElementById('bootStatus');
+  const setBootProgress = (pct, msg) => {
+    const p = Math.max(5, Math.min(100, Math.round(pct)));
+    if (bootBarFill) bootBarFill.style.width = `${p}%`;
+    if (bootPct) bootPct.textContent = `${p}%`;
+    if (msg && bootStatus) bootStatus.textContent = msg;
+  };
+
+  setBootProgress(12, '正在连接平台环境…');
+  await toySDK.init();
   await toySDK.checkFollowUp();
   app.skin = toySDK.getSkin();
+
+  setBootProgress(20, '正在加载首屏核心美术…');
+  await preloadBootArt(app.skin, (ratio, done, total) => {
+    setBootProgress(20 + ratio * 75, `正在加载首屏核心美术 (${done}/${total})…`);
+  });
 
   const bgTitle = getArtUrl('bg-title');
   if (bgTitle) els.titleBg.style.backgroundImage = `url("${bgTitle}")`;
@@ -1499,6 +1519,16 @@ async function boot() {
   renderTitleStarters();
   syncMuteIcons();
   audio.setBgmMode('title');
+
+  // Ensure hero standing image is decoded before revealing title screen
+  await loadArtImage(getSkinDef(app.skin).standing);
+  setBootProgress(100, '算力回路就绪！');
+  if (bootLoader) {
+    bootLoader.classList.add('leaving');
+    setTimeout(() => bootLoader.classList.add('hidden'), 380);
+  }
+  // Gently preload battle & remaining art in background with low concurrency
+  startBackgroundArtPreload(app.skin);
 
   // Difficulty Selector
   const diffBar = document.getElementById('diffBar');
@@ -1550,7 +1580,7 @@ async function boot() {
       }
       els.cutinTitle.textContent = theme.title;
       els.cutinDesc.textContent = theme.desc;
-      els.cutinImg.src = getArtUrl(getSkinDef(app.skin).cutin);
+      setSafeImgSrc(els.cutinImg, getSkinDef(app.skin).cutin);
 
       clearTimeout(app.cutinTimer);
       clearTimeout(app.cutinExitTimer);
@@ -1632,7 +1662,7 @@ async function boot() {
         }
         if (isNewBoss) {
           els.bossPortrait.dataset.slot = h.boss.sprite;
-          els.bossPortrait.src = getArtUrl(h.boss.sprite);
+          setSafeImgSrc(els.bossPortrait, h.boss.sprite);
         }
       } else {
         els.bossHud.classList.add('hidden');
