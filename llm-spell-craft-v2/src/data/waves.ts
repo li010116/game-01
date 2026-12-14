@@ -1,0 +1,165 @@
+import type { BossCodexEntry, MobCodexEntry, MobDef, MobId, WaveConfig } from '@/types';
+
+export const WAVE_CONFIGS: WaveConfig[] = [
+  {
+    name: '第 01 关 · 豆包',
+    duration: 8.5,
+    rate: 0.76,
+    types: ['hallucination', 'hallucination', 'tokenbat', 'tokenbat'],
+    boss: { name: '豆包 · 软萌蒸笼娘', short: '豆包', faction: '国产', tag: '软糯连环蒸笼弹', sprite: 'boss-doubao', hp: 5100, style: 'doubao', aura: '#38BDF8', major: false },
+  },
+  {
+    name: '第 02 关 · Kimi',
+    duration: 8.8,
+    rate: 0.72,
+    types: ['hallucination', 'tokenbat', 'busy', 'oom'],
+    boss: { name: 'Kimi · 月之暗面', short: 'Kimi', faction: '国产', tag: '200万字超长卷轴幕墙', sprite: 'boss-kimi', hp: 9200, style: 'kimi', aura: '#94A3B8', major: false },
+  },
+  {
+    name: '第 03 关 · 通义千问',
+    duration: 9.0,
+    rate: 0.69,
+    types: ['tokenbat', 'ratelimit', 'busy', 'crawler'],
+    boss: { name: '通义千问 · Qwen', short: '千问', faction: '国产', tag: '7B/32B/72B 全家桶齐射', sprite: 'boss-qwen', hp: 16000, style: 'qwen', aura: '#A855F7', major: true },
+  },
+  {
+    name: '第 04 关 · 文心一言',
+    duration: 9.0,
+    rate: 0.66,
+    cacheRaid: true,
+    types: ['hallucination', 'ratelimit', 'oom', 'crawler'],
+    boss: { name: '文心一言 · 青花墨韵', short: '文心', faction: '国产', tag: '青花墨韵旋转诗环', sprite: 'boss-ernie', hp: 23500, style: 'ernie', aura: '#2563EB', major: false },
+  },
+  {
+    name: '第 05 关 · 智谱清言',
+    duration: 9.2,
+    rate: 0.64,
+    types: ['ratelimit', 'busy', 'crawler', 'worm'],
+    boss: { name: '智谱清言 · GLM 青鸟', short: '智谱', faction: '国产', tag: '多模态双轨交叉激光', sprite: 'boss-glm', hp: 34000, style: 'glm', aura: '#10B981', major: false },
+  },
+  {
+    name: '第 06 关 · 腾讯混元',
+    duration: 9.5,
+    rate: 0.62,
+    types: ['ratelimit', 'oom', 'worm', 'busy', 'paywall'],
+    boss: { name: '腾讯混元 · 太极双生', short: '混元', faction: '国产', tag: '企鹅浮游炮 × 阴阳太极环', sprite: 'boss-hunyuan', hp: 50000, style: 'hunyuan', aura: '#E2E8F0', major: true },
+  },
+  {
+    name: '第 07 关 · 讯飞星火',
+    duration: 9.2,
+    rate: 0.59,
+    types: ['tokenbat', 'oom', 'crawler', 'worm', 'paywall'],
+    boss: { name: '讯飞星火 · 炽翼声纹', short: '星火', faction: '国产', tag: '高频语音转写声波圈', sprite: 'boss-spark', hp: 78000, style: 'spark', aura: '#F97316', major: false },
+  },
+  {
+    name: '第 08 关 · MiniMax 海螺',
+    duration: 9.2,
+    rate: 0.57,
+    cacheRaid: true,
+    types: ['busy', 'crawler', 'paywall', 'censor'],
+    boss: { name: 'MiniMax · 珊瑚海螺姬', short: '海螺', faction: '国产', tag: '音画气泡陷阱 × 镜像瞬移', sprite: 'boss-hailuo', hp: 112000, style: 'hailuo', aura: '#FB7185', major: false },
+  },
+  {
+    name: '第 09 关 · Llama 羊驼',
+    duration: 9.5,
+    rate: 0.55,
+    types: ['ratelimit', 'oom', 'paywall', 'quant', 'censor'],
+    boss: { name: 'Llama · 开源羊驼骑士', short: 'Llama', faction: '海外', tag: '开源战旗冲锋 × 羊驼突击', sprite: 'boss-llama', hp: 156000, style: 'llama', aura: '#60A5FA', major: true },
+  },
+  {
+    name: '第 10 关 · Mistral 疾风狐',
+    duration: 9.1,
+    rate: 0.55,
+    types: ['tokenbat', 'crawler', 'censor', 'gradient'],
+    boss: { name: 'Mistral · 法式疾风狐', short: 'Mistral', faction: '海外', tag: '极速闪现 × 敏捷风刃连射', sprite: 'boss-mistral', hp: 200000, style: 'mistral', aura: '#F59E0B', major: false },
+  },
+  {
+    name: '第 11 关 · Grok 黑洞辣妹',
+    duration: 9.1,
+    rate: 0.55,
+    types: ['oom', 'paywall', 'quant', 'gradient'],
+    boss: { name: 'Grok · 黑洞机车辣妹', short: 'Grok', faction: '海外', tag: '火箭暴躁冲撞 × 毒舌弹幕雨', sprite: 'boss-grok', hp: 270000, style: 'grok', aura: '#EAB308', major: false },
+  },
+  {
+    name: '第 12 关 · Cursor 代码姬',
+    duration: 9.5,
+    rate: 0.53,
+    cacheRaid: true,
+    types: ['busy', 'crawler', 'censor', 'paywall', 'quant'],
+    boss: { name: 'Cursor · 代码魔导姬', short: 'Cursor', faction: '海外', tag: 'Tab 瞬移 × 全屏 Diff 激光网', sprite: 'boss-cursor', hp: 365000, style: 'cursor', aura: '#22D3EE', major: true },
+  },
+  {
+    name: '第 13 关 · Claude 圣女',
+    duration: 9.3,
+    rate: 0.52,
+    types: ['ratelimit', 'censor', 'paywall', 'quant', 'gradient'],
+    boss: { name: 'Claude · 克劳德圣女', short: 'Claude', faction: '海外', tag: '几何星芒阵 × 优雅拒答护盾', sprite: 'boss-claude', hp: 495000, style: 'claude', aura: '#EA580C', major: false },
+  },
+  {
+    name: '第 14 关 · Gemini 哈吉咪',
+    duration: 9.6,
+    rate: 0.5,
+    types: ['tokenbat', 'censor', 'paywall', 'quant', 'gradient'],
+    boss: { name: 'Gemini · 双子星哈吉咪', short: '哈吉咪', faction: '海外', tag: '1M 星环双生螺旋 × 全屏扫描线', sprite: 'boss-gemini', hp: 660000, style: 'gemini', aura: '#818CF8', major: true },
+  },
+  {
+    name: '第 15 关 · ChatGPT 终焉女帝',
+    duration: 10.0,
+    rate: 0.48,
+    types: ['ratelimit', 'oom', 'paywall', 'censor', 'quant', 'gradient', 'cuda'],
+    boss: { name: 'ChatGPT · 终焉闭源女帝', short: 'ChatGPT', faction: '海外', tag: '4o 魅惑环 → o1 慢思考审判光柱', sprite: 'boss-gpt', hp: 920000, style: 'gpt', aura: '#FDE047', major: true },
+  },
+  {
+    name: '第 16 关 · 英伟达 B200',
+    duration: 10.5,
+    rate: 0.46,
+    cacheRaid: true,
+    types: ['cuda', 'vram', 'cuda', 'vram', 'paywall', 'censor', 'gradient'],
+    boss: { name: '英伟达 · B200 皮衣算力女皇', short: '英伟达', faction: '硬件霸主', tag: '绿厂刀法双旋刃 × NVLink 十字激光网', sprite: 'boss-nvidia', hp: 1250000, style: 'nvidia', aura: '#76B900', major: true },
+  },
+];
+
+export const BOSS_CODEX: BossCodexEntry[] = WAVE_CONFIGS.map((w, i) => ({
+  wave: i + 1,
+  ...w.boss,
+}));
+
+export const MOB_DEFS: Record<MobId, MobDef> = {
+  hallucination: { label: '幻觉史莱姆', sprite: 'enemy-hallucination', r: 19, hp: 86, spd: 62, exp: 6, score: 48, barrierDmg: 9, color: '#67E8F9' },
+  tokenbat: { label: '吞Token蝙蝠', sprite: 'enemy-tokenbat', r: 17, hp: 66, spd: 94, exp: 7, score: 64, barrierDmg: 8, color: '#C084FC' },
+  ratelimit: { label: '429限流盾卫', sprite: 'enemy-ratelimit', r: 23, hp: 260, spd: 46, exp: 13, score: 110, barrierDmg: 16, color: '#60A5FA', shieldFront: true },
+  busy: { label: '繁忙加载法师', sprite: 'enemy-busy', r: 20, hp: 155, spd: 50, exp: 11, score: 95, barrierDmg: 11, color: '#93C5FD', ranged: 'telegraph' },
+  oom: { label: 'OOM爆显存小鬼', sprite: 'enemy-oom', r: 18, hp: 112, spd: 102, exp: 9, score: 88, barrierDmg: 15, color: '#FB7185', deathBurst: 4 },
+  crawler: { label: '爬虫机械蛛', sprite: 'enemy-crawler', r: 19, hp: 145, spd: 64, exp: 10, score: 92, barrierDmg: 10, color: '#22D3EE', wallRunner: true },
+  worm: { label: '上下文截断虫', sprite: 'enemy-worm', r: 22, hp: 240, spd: 46, exp: 13, score: 115, barrierDmg: 14, color: '#38BDF8', kbResist: 0.25, dropMine: true },
+  cache: { label: '脏缓存宝箱怪', sprite: 'enemy-cache', r: 23, hp: 240, spd: 88, exp: 22, score: 260, barrierDmg: 0, color: '#FBBF24', treasureRun: true },
+  paywall: { label: '付费墙浮游炮', sprite: 'enemy-paywall', r: 22, hp: 210, spd: 42, exp: 14, score: 140, barrierDmg: 13, color: '#F59E0B', turret: true },
+  censor: { label: '审查灯笼幽灵', sprite: 'enemy-censor', r: 20, hp: 165, spd: 58, exp: 12, score: 120, barrierDmg: 12, color: '#F43F5E', blinker: true },
+  quant: { label: '4-Bit量化魔像', sprite: 'enemy-quant', r: 25, hp: 310, spd: 42, exp: 15, score: 155, barrierDmg: 18, color: '#818CF8', splitHalf: true },
+  gradient: { label: '梯度爆炸飞蛾', sprite: 'enemy-gradient', r: 21, hp: 185, spd: 54, exp: 13, score: 135, barrierDmg: 12, color: '#E879F9', deathRing: 8 },
+  cuda: { label: 'CUDA显卡小鬼', sprite: 'enemy-cuda', r: 20, hp: 235, spd: 86, exp: 16, score: 170, barrierDmg: 15, color: '#76B900' },
+  vram: { label: 'HBM显存炮台', sprite: 'enemy-vram', r: 24, hp: 365, spd: 44, exp: 18, score: 195, barrierDmg: 17, color: '#84CC16', shieldFront: true },
+};
+
+const MOB_LORE: Record<MobId, { tag: string; desc: string }> = {
+  hallucination: { tag: '分裂史莱姆', desc: '看似软萌但极易胡说八道，被击杀时有概率（精英必发）分裂成 2 只迷你幻觉体继续突进。' },
+  tokenbat: { tag: '高速俯冲', desc: '成群高速蛇形俯冲的小型妖精，血量较薄但移动极快，适合用并发/追踪弹幕清场。' },
+  ratelimit: { tag: '可破防前盾', desc: '自带正面「429 限流」蓝色护盾吸收 72% 伤害；打破护盾可触发 BREAK!! 眩晕 1.25 秒，穿透矛与弹射可绕后无视护盾。' },
+  busy: { tag: '延迟轰炸', desc: '停留在中上场吟唱「服务器繁忙」，在主角脚下生成红色预警圆环，1.05 秒后引爆。' },
+  oom: { tag: '亡语四向弹', desc: '高速冲锋自爆怪；被击杀若未处于冰冻减速状态，会向四周溅射 4 枚高危余烬弹幕。' },
+  crawler: { tag: '贴边封路', desc: '沿左右墙壁高速爬行并朝主角斜向发射青色封路激光弹，走位时注意两侧边界。' },
+  worm: { tag: '高抗击退', desc: '身躯沉重拥有 75% 击退抗性，会持续向下钻行并在身后留下定时引爆的算力地雷。' },
+  cache: { tag: '黄金补给怪', desc: '不伤害防线，只会横向快速逃窜；击破必掉全图吸附/超频核/防线热修或黄金词条箱！' },
+  paywall: { tag: '光环炮台', desc: '悬停后场发射三向金扇弹幕，并给周围 120px 内的友军附加 +28% 移速光环，建议优先点杀。' },
+  censor: { tag: '隐身瞬移狙', desc: '周期性进入半透明隐身态躲避直飞弹道，随后横向瞬移并发射高速红色自机狙（RAG 追踪可克制）。' },
+  quant: { tag: '半血一分二', desc: '高血量重装魔像；血量降至 50% 以下时会触发「量化压缩」，分裂出 2 只高速迷你魔像。' },
+  gradient: { tag: '8向环形亡语', desc: '振翅发射高危魔物，被击杀瞬间会向八个方向爆发 8 枚环形弹幕，注意拉开距离或趁奥义消弹。' },
+  cuda: { tag: '绿厂超频突击', desc: '怀抱 RTX 显卡高速折线突进，周期向主角发射双发绿光 CUDA 飞刃，击杀可获得高额经验。' },
+  vram: { tag: '双扇重甲炮台', desc: '自带正面液冷护盾，悬停中上场发射 4 向翡翠显存扇形弹幕，建议用贯穿矛或弹射绕后破盾。' },
+};
+
+export const MOB_CODEX: MobCodexEntry[] = (Object.entries(MOB_DEFS) as Array<[MobId, MobDef]>).map(([id, def]) => ({
+  id,
+  ...def,
+  ...(MOB_LORE[id] ?? { tag: '异常魔物', desc: '来自闭源算力深渊的异常实体。' }),
+}));
